@@ -1229,7 +1229,7 @@ export default function LoadAnalysisPage() {
             ) : (
               <ul className="mt-4 space-y-2 text-sm leading-6 text-amber-900">
                 {analysis.warnings.map((warning) => (
-                  <li key={warning}>â€¢ {warning}</li>
+                  <li key={warning}>• {warning}</li>
                 ))}
               </ul>
             )}
@@ -1242,21 +1242,21 @@ export default function LoadAnalysisPage() {
 
             <ul className="mt-4 space-y-3 text-sm leading-6 text-slate-600">
               <li>
-                â€¢ Demand and diversity factors are user-defined engineering
+                • Demand and diversity factors are user-defined engineering
                 assumptions and should reflect the actual project operating
                 characteristics.
               </li>
               <li>
-                â€¢ Transformer, generator and inverter values are preliminary
+                • Transformer, generator and inverter values are preliminary
                 planning recommendations, not final equipment selections.
               </li>
               <li>
-                â€¢ Final electrical design should verify cable ampacity,
+                • Final electrical design should verify cable ampacity,
                 voltage drop, short-circuit withstand, protection coordination,
                 earthing, harmonics and applicable standards.
               </li>
               <li>
-                â€¢ The analysis does not replace drawings, site measurements,
+                • The analysis does not replace drawings, site measurements,
                 utility requirements or statutory approvals.
               </li>
             </ul>
