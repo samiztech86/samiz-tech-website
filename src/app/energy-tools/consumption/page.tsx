@@ -366,7 +366,7 @@ export default function EnergyConsumptionPage() {
                     {calculations.largestConsumer && (
                       <p className="mt-1 text-sm text-slate-400">
                         {calculations.largestConsumer.dailyKwh.toFixed(2)} kWh/day
-                        {" Â· "}
+                        {" · "}
                         {calculations.largestConsumerPercentage.toFixed(1)}% of
                         identified usage
                       </p>
@@ -488,7 +488,7 @@ export default function EnergyConsumptionPage() {
                           {index + 1}. {appliance.name}
                         </p>
                         <p className="text-xs text-slate-500">
-                          {appliance.quantity} Ã— {appliance.watts} W Ã—{" "}
+                          {appliance.quantity} × {appliance.watts} W ×{" "}
                           {appliance.hoursPerDay} h/day
                         </p>
                       </div>
