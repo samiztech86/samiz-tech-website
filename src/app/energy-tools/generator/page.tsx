@@ -334,7 +334,7 @@ export default function GeneratorPage() {
     });
 
   const formatCurrency = (value: number) =>
-    `Ã¢â€šÂ¦${value.toLocaleString("en-NG", {
+    `₦${value.toLocaleString("en-NG", {
       minimumFractionDigits: 0,
       maximumFractionDigits: 2,
     })}`;
@@ -444,7 +444,7 @@ export default function GeneratorPage() {
                       {generator.name || "Unnamed Generator"}
                     </h3>
                     <p className="mt-1 text-sm text-slate-500">
-                      {generator.capacityKva} kVA Ã‚Â·{" "}
+                      {generator.capacityKva} kVA ·{" "}
                       {generator.fuelType}
                     </p>
                   </div>
@@ -516,7 +516,7 @@ export default function GeneratorPage() {
                   </label>
 
                   <label className="text-sm font-medium">
-                    Fuel Price (Ã¢â€šÂ¦/L)
+                    Fuel Price (₦/L)
                     <input
                       type="number"
                       min="0"
