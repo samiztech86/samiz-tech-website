@@ -58,12 +58,12 @@ export default function MarketplaceProductShare({
   }
 
   const iconButtonClass =
-    "inline-flex h-9 w-9 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-600 transition hover:border-blue-500 hover:bg-blue-50 hover:text-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2";
+    "inline-flex h-9 w-9 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-700 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 transition hover:border-blue-500 hover:bg-blue-50 dark:hover:bg-slate-700 hover:text-blue-700 dark:hover:text-blue-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2";
 
   return (
-    <div className={compact ? "mt-3" : "mt-6 border-t border-slate-700 pt-5"}>
+    <div className={compact ? "mt-3" : "mt-6 border-t border-slate-200 dark:border-slate-700 pt-5"}>
       {!compact && (
-        <p className="mb-3 text-sm font-semibold text-white">
+        <p className="mb-3 text-sm font-semibold text-slate-950 dark:text-white">
           Share this product
         </p>
       )}
@@ -140,7 +140,7 @@ export default function MarketplaceProductShare({
       </div>
 
       {status ? (
-        <p role="status" aria-live="polite" className="mt-2 text-xs text-slate-500">
+        <p role="status" aria-live="polite" className="mt-2 text-xs text-slate-600 dark:text-slate-400">
           {status}
         </p>
       ) : null}

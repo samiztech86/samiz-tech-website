@@ -99,28 +99,28 @@ export default function MarketplaceProductQuoteForm({
   return (
     <section
       aria-labelledby="product-quote-heading"
-      className="border border-slate-600 bg-slate-900/70 p-5 sm:p-6"
+      className="border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900/70 p-5 sm:p-6"
     >
       <h2
         id="product-quote-heading"
-        className="text-xl font-bold text-white"
+        className="text-xl font-bold text-slate-950 dark:text-white"
       >
         Request a quotation
       </h2>
-      <p className="mt-2 text-sm leading-6 text-slate-300">
+      <p className="mt-2 text-sm leading-6 text-slate-700 dark:text-slate-300">
         Send an enquiry for this specific product. Provide your organisation,
         quantity and delivery details where available.
       </p>
       {supplierName ? (
-        <p className="mt-2 text-sm text-slate-300">
-          Supplier: <span className="font-semibold text-white">{supplierName}</span>
+        <p className="mt-2 text-sm text-slate-700 dark:text-slate-300">
+          Supplier: <span className="font-semibold text-slate-950 dark:text-white">{supplierName}</span>
         </p>
       ) : null}
 
       {success ? (
         <div
           role="status"
-          className="mt-5 border border-emerald-700 bg-emerald-950/50 p-4 text-sm text-emerald-200"
+          className="mt-5 border border-emerald-300 bg-emerald-50 p-4 text-sm text-emerald-800 dark:border-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-200"
         >
           <p className="font-semibold">{success}</p>
           {requestId ? (
@@ -131,7 +131,7 @@ export default function MarketplaceProductQuoteForm({
         <form onSubmit={submitRequest} className="mt-5 space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="product-quote-name" className="mb-1 block text-sm font-medium text-slate-200">
+              <label htmlFor="product-quote-name" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
                 Full name *
               </label>
               <input
@@ -142,11 +142,11 @@ export default function MarketplaceProductQuoteForm({
                 maxLength={120}
                 value={customerName}
                 onChange={(event) => setCustomerName(event.target.value)}
-                className="w-full border border-slate-500 bg-white px-3 py-2.5 text-slate-900 outline-none focus:border-blue-500"
+                className="w-full border border-slate-300 bg-white px-3 py-2.5 text-slate-900 placeholder:text-slate-400 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400"
               />
             </div>
             <div>
-              <label htmlFor="product-quote-organization" className="mb-1 block text-sm font-medium text-slate-200">
+              <label htmlFor="product-quote-organization" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
                 Company / organisation
               </label>
               <input
@@ -156,11 +156,11 @@ export default function MarketplaceProductQuoteForm({
                 maxLength={160}
                 value={organizationName}
                 onChange={(event) => setOrganizationName(event.target.value)}
-                className="w-full border border-slate-500 bg-white px-3 py-2.5 text-slate-900 outline-none focus:border-blue-500"
+                className="w-full border border-slate-300 bg-white px-3 py-2.5 text-slate-900 placeholder:text-slate-400 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400"
               />
             </div>
             <div>
-              <label htmlFor="product-quote-email" className="mb-1 block text-sm font-medium text-slate-200">
+              <label htmlFor="product-quote-email" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
                 Business or contact email *
               </label>
               <input
@@ -172,11 +172,11 @@ export default function MarketplaceProductQuoteForm({
                 maxLength={254}
                 value={customerEmail}
                 onChange={(event) => setCustomerEmail(event.target.value)}
-                className="w-full border border-slate-500 bg-white px-3 py-2.5 text-slate-900 outline-none focus:border-blue-500"
+                className="w-full border border-slate-300 bg-white px-3 py-2.5 text-slate-900 placeholder:text-slate-400 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400"
               />
             </div>
             <div>
-              <label htmlFor="product-quote-phone" className="mb-1 block text-sm font-medium text-slate-200">
+              <label htmlFor="product-quote-phone" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
                 Phone number *
               </label>
               <input
@@ -188,11 +188,11 @@ export default function MarketplaceProductQuoteForm({
                 maxLength={40}
                 value={customerPhone}
                 onChange={(event) => setCustomerPhone(event.target.value)}
-                className="w-full border border-slate-500 bg-white px-3 py-2.5 text-slate-900 outline-none focus:border-blue-500"
+                className="w-full border border-slate-300 bg-white px-3 py-2.5 text-slate-900 placeholder:text-slate-400 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400"
               />
             </div>
             <div>
-              <label htmlFor="product-quote-quantity" className="mb-1 block text-sm font-medium text-slate-200">
+              <label htmlFor="product-quote-quantity" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
                 Quantity
               </label>
               <input
@@ -204,11 +204,11 @@ export default function MarketplaceProductQuoteForm({
                 max="1000000000"
                 value={quantity}
                 onChange={(event) => setQuantity(event.target.value)}
-                className="w-full border border-slate-500 bg-white px-3 py-2.5 text-slate-900 outline-none focus:border-blue-500"
+                className="w-full border border-slate-300 bg-white px-3 py-2.5 text-slate-900 placeholder:text-slate-400 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400"
               />
             </div>
             <div>
-              <label htmlFor="product-quote-unit" className="mb-1 block text-sm font-medium text-slate-200">
+              <label htmlFor="product-quote-unit" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
                 Quantity unit
               </label>
               <input
@@ -218,13 +218,13 @@ export default function MarketplaceProductQuoteForm({
                 placeholder="e.g. units, pieces, sets"
                 value={quantityUnit}
                 onChange={(event) => setQuantityUnit(event.target.value)}
-                className="w-full border border-slate-500 bg-white px-3 py-2.5 text-slate-900 outline-none focus:border-blue-500"
+                className="w-full border border-slate-300 bg-white px-3 py-2.5 text-slate-900 placeholder:text-slate-400 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400"
               />
             </div>
           </div>
 
           <div>
-            <label htmlFor="product-quote-location" className="mb-1 block text-sm font-medium text-slate-200">
+            <label htmlFor="product-quote-location" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
               Delivery location
             </label>
             <input
@@ -235,12 +235,12 @@ export default function MarketplaceProductQuoteForm({
               placeholder="Town, state or delivery address"
               value={deliveryLocation}
               onChange={(event) => setDeliveryLocation(event.target.value)}
-              className="w-full border border-slate-500 bg-white px-3 py-2.5 text-slate-900 outline-none focus:border-blue-500"
+              className="w-full border border-slate-300 bg-white px-3 py-2.5 text-slate-900 placeholder:text-slate-400 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400"
             />
           </div>
 
           <div>
-            <label htmlFor="product-quote-message" className="mb-1 block text-sm font-medium text-slate-200">
+            <label htmlFor="product-quote-message" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
               Requirements or project details
             </label>
             <textarea
@@ -251,7 +251,7 @@ export default function MarketplaceProductQuoteForm({
               placeholder="Tell the supplier about your application, required specifications, delivery timeline or project."
               value={customerMessage}
               onChange={(event) => setCustomerMessage(event.target.value)}
-              className="w-full border border-slate-500 bg-white px-3 py-2.5 text-slate-900 outline-none focus:border-blue-500"
+              className="w-full border border-slate-300 bg-white px-3 py-2.5 text-slate-900 placeholder:text-slate-400 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400"
             />
           </div>
 
@@ -271,24 +271,24 @@ export default function MarketplaceProductQuoteForm({
           </div>
 
           {error ? (
-            <p role="alert" className="text-sm text-red-300">{error}</p>
+            <p role="alert" className="text-sm text-red-700 dark:text-red-300">{error}</p>
           ) : null}
 
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex w-full items-center justify-center bg-blue-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex w-full items-center justify-center bg-blue-700 px-5 py-3 text-sm font-semibold text-slate-950 dark:text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {submitting ? "Submitting enquiry..." : "Submit product enquiry"}
           </button>
-          <p className="text-xs leading-5 text-slate-400">
+          <p className="text-xs leading-5 text-slate-600 dark:text-slate-400">
             Your enquiry is submitted to the existing Samiz Tech Marketplace
             quote system. Submission does not confirm stock, final pricing or
             delivery terms.
           </p>
         </form>
       )}
-      <p className="mt-4 text-xs text-slate-400">
+      <p className="mt-4 text-xs text-slate-600 dark:text-slate-400">
         Product: {productName}
       </p>
     </section>

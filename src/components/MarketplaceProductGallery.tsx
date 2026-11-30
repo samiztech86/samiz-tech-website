@@ -96,7 +96,7 @@ export default function MarketplaceProductGallery({
 
   if (validImages.length === 0) {
     return (
-      <div className={`flex items-center justify-center bg-slate-100 p-6 text-center text-sm text-slate-500 ${className}`}>
+      <div className={`flex items-center justify-center bg-slate-100 p-6 text-center text-sm text-slate-600 dark:bg-slate-900 dark:text-slate-400 ${className}`}>
         Product image unavailable
       </div>
     );

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import MarketplaceProductGallery from "@/components/MarketplaceProductGallery";
 import Link from "next/link";
 import MarketplaceProductShare from "@/components/MarketplaceProductShare";
@@ -169,6 +170,86 @@ export async function generateMetadata({
   };
 }
 
+
+function renderInlineMarkdown(text: string): ReactNode[] {
+  return text.split(/(\*\*[^*]+\*\*)/g).map((part, index) => {
+    if (part.startsWith("**") && part.endsWith("**")) {
+      return <strong key={index}>{part.slice(2, -2)}</strong>;
+    }
+    return part;
+  });
+}
+
+function ProductDescription({
+  description,
+}: {
+  description: string;
+}) {
+  const lines = description.split(/\r?\n/);
+  const elements: ReactNode[] = [];
+  let bullets: string[] = [];
+
+  const flushBullets = () => {
+    if (bullets.length === 0) return;
+
+    elements.push(
+      <ul
+        key={`list-${elements.length}`}
+        className="my-3 list-disc space-y-2 pl-6 text-sm leading-7 text-slate-900 dark:text-slate-100"
+      >
+        {bullets.map((item, index) => (
+          <li key={index}>{renderInlineMarkdown(item)}</li>
+        ))}
+      </ul>
+    );
+
+    bullets = [];
+  };
+
+  lines.forEach((rawLine) => {
+    const line = rawLine.trim();
+
+    if (!line) {
+      flushBullets();
+      return;
+    }
+
+    const heading = line.match(/^\*\*(.+?):\*\*$/);
+
+    if (heading) {
+      flushBullets();
+      elements.push(
+        <h3
+          key={`heading-${elements.length}`}
+          className="mt-6 text-base font-bold text-slate-950 dark:text-white"
+        >
+          {heading[1]}
+        </h3>
+      );
+      return;
+    }
+
+    if (/^[-ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢]\s+/.test(line)) {
+      bullets.push(line.replace(/^[-ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢]\s+/, ""));
+      return;
+    }
+
+    flushBullets();
+
+    elements.push(
+      <p
+        key={`paragraph-${elements.length}`}
+        className="my-3 text-sm leading-7 text-slate-900 dark:text-slate-100"
+      >
+        {renderInlineMarkdown(line)}
+      </p>
+    );
+  });
+
+  flushBullets();
+
+  return <div className="mt-3">{elements}</div>;
+}
 export default async function MarketplaceProductPage({
   params,
 }: PageProps) {
@@ -188,22 +269,22 @@ export default async function MarketplaceProductPage({
     <main className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
       <nav
         aria-label="Breadcrumb"
-        className="mb-8 text-sm text-slate-300"
+        className="mb-8 text-sm text-slate-700 dark:text-slate-300"
       >
         <Link
           href="/marketplace"
-          className="hover:text-blue-300 hover:underline"
+          className="hover:text-blue-800 dark:hover:text-blue-200 hover:underline"
         >
           Marketplace
         </Link>
         <span className="mx-2" aria-hidden="true">/</span>
-        <span aria-current="page" className="text-slate-100">
+        <span aria-current="page" className="text-slate-900 dark:text-slate-100">
           {product.name}
         </span>
       </nav>
 
       <article className="grid gap-8 md:grid-cols-2 md:gap-12">
-        <div className="relative min-h-72 overflow-hidden border border-slate-200 bg-white md:min-h-96">
+        <div className="relative min-h-72 overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 md:min-h-96">
           <MarketplaceProductGallery
             images={product.image_urls ?? []}
             alt={product.name}
@@ -213,11 +294,11 @@ export default async function MarketplaceProductPage({
         </div>
 
         <div>
-          <p className="text-sm font-semibold uppercase tracking-wide text-blue-300">
+          <p className="text-sm font-semibold uppercase tracking-wide text-blue-700 dark:text-blue-300">
             {formatCategory(product.category)}
           </p>
 
-          <h1 className="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+          <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-950 dark:text-white sm:text-4xl">
             {product.name}
           </h1>
 
@@ -228,16 +309,16 @@ export default async function MarketplaceProductPage({
           />
 
           {supplierName ? (
-            <p className="mt-3 text-sm text-slate-300">
+            <p className="mt-3 text-sm text-slate-700 dark:text-slate-300">
               Listed by{" "}
-              <span className="font-semibold text-slate-100">
+              <span className="font-semibold text-slate-900 dark:text-slate-100">
                 {supplierName}
               </span>
             </p>
           ) : null}
 
           {product.brand || product.model_number ? (
-            <p className="mt-3 text-sm text-slate-300">
+            <p className="mt-3 text-sm text-slate-700 dark:text-slate-300">
               {[
                 product.brand ? `Brand: ${product.brand}` : null,
                 product.model_number
@@ -245,27 +326,25 @@ export default async function MarketplaceProductPage({
                   : null,
               ]
                 .filter(Boolean)
-                .join(" · ")}
+                .join(" | ")}
             </p>
           ) : null}
 
-          <p className="mt-6 text-2xl font-bold text-white">
+          <p className="mt-6 text-2xl font-bold text-slate-950 dark:text-white">
             {formatPrice(product)}
           </p>
 
-          <p className="mt-2 text-sm text-slate-300">
+          <p className="mt-2 text-sm text-slate-700 dark:text-slate-300">
             {product.is_available
               ? "Confirm final specifications and availability with the supplier."
               : "Currently marked as unavailable. Contact Samiz Tech to enquire about alternatives."}
           </p>
 
-          <div className="mt-8 border-t border-slate-700 pt-6">
-            <h2 className="text-lg font-semibold text-white">
+          <div className="mt-8 border-t border-slate-200 dark:border-slate-700 pt-6">
+            <h2 className="text-lg font-semibold text-slate-950 dark:text-white">
               Product description
             </h2>
-            <p className="mt-3 whitespace-pre-line text-sm leading-7 text-slate-200">
-              {product.description}
-            </p>
+            <ProductDescription description={product.description} />
           </div>
 
           {product.price_type === "quote_only" && product.is_available ? (
@@ -280,7 +359,7 @@ export default async function MarketplaceProductPage({
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link
                 href="/marketplace"
-                className="inline-flex items-center justify-center bg-blue-700 px-5 py-3 text-center text-sm font-semibold text-white hover:bg-blue-800"
+                className="inline-flex items-center justify-center bg-blue-700 px-5 py-3 text-center text-sm font-semibold text-slate-950 dark:text-white hover:bg-blue-800"
               >
                 {product.is_available
                   ? "Continue to marketplace to buy"
@@ -288,7 +367,7 @@ export default async function MarketplaceProductPage({
               </Link>
               <Link
                 href="/marketplace/how-it-works"
-                className="inline-flex items-center justify-center border border-slate-600 px-5 py-3 text-center text-sm font-semibold text-slate-100 hover:bg-slate-800"
+                className="inline-flex items-center justify-center border border-slate-300 dark:border-slate-600 px-5 py-3 text-center text-sm font-semibold text-slate-900 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800"
               >
                 How it works
               </Link>
