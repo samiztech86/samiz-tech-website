@@ -689,20 +689,30 @@ export default function MarketplacePage() {
                       compact
                     />
                   ) : null}
-                  <div className="mt-3 flex-1">
-                    <p className="hidden text-sm leading-6 text-slate-600 md:block">
+                  <details className="group mt-3 flex-1">
+                    <summary
+                      aria-label="Show or hide product description"
+                      title="Show or hide product description"
+                      className="flex w-fit cursor-pointer list-none items-center gap-2 text-xs font-semibold text-blue-700 [&::-webkit-details-marker]:hidden"
+                    >
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="h-4 w-4 transition-transform group-open:rotate-90"
+                      >
+                        <path d="m9 18 6-6-6-6" />
+                      </svg>
+                      <span>Product description</span>
+                    </summary>
+                    <p className="mt-2 text-sm leading-6 text-slate-600">
                       {product.description}
                     </p>
-                    <details className="group md:hidden">
-                      <summary className="cursor-pointer list-none text-sm font-semibold text-blue-700 [&::-webkit-details-marker]:hidden">
-                        <span className="group-open:hidden">Read full description</span>
-                        <span className="hidden group-open:inline">Show less</span>
-                      </summary>
-                      <p className="mt-2 text-sm leading-6 text-slate-600">
-                        {product.description}
-                      </p>
-                    </details>
-                  </div>
+                  </details>
 
                   <div className="mt-5 border-t border-slate-100 pt-4">
                     <p className="text-sm font-semibold text-slate-900">

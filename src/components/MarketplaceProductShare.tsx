@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 
@@ -33,7 +33,7 @@ export default function MarketplaceProductShare({
       await navigator.clipboard.writeText(productUrl);
       setStatus("Product link copied.");
     } catch {
-      setStatus("Copy failed. Use the WhatsApp or Share option.");
+      setStatus("Copy failed. Please try WhatsApp or Share.");
     }
   }
 
@@ -52,13 +52,13 @@ export default function MarketplaceProductShare({
       setStatus("");
     } catch (error) {
       if (error instanceof Error && error.name !== "AbortError") {
-        setStatus("Sharing was unsuccessful. Try WhatsApp or Copy link.");
+        setStatus("Sharing was unsuccessful. Please try again.");
       }
     }
   }
 
-  const buttonClass =
-    "inline-flex items-center justify-center border border-slate-500 bg-slate-800 px-3 py-2 text-sm font-semibold text-white transition-colors hover:border-blue-400 hover:bg-slate-700";
+  const iconButtonClass =
+    "inline-flex h-9 w-9 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-600 transition hover:border-blue-500 hover:bg-blue-50 hover:text-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2";
 
   return (
     <div className={compact ? "mt-3" : "mt-6 border-t border-slate-700 pt-5"}>
@@ -67,24 +67,80 @@ export default function MarketplaceProductShare({
           Share this product
         </p>
       )}
-      <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={copyLink} className={buttonClass}>
-          Copy link
+
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={copyLink}
+          className={iconButtonClass}
+          aria-label="Copy product link"
+          title="Copy link"
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="h-4 w-4"
+          >
+            <rect x="8" y="8" width="12" height="12" rx="2" />
+            <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" />
+          </svg>
         </button>
+
         <a
           href={`https://wa.me/?text=${encodeURIComponent(message)}`}
           target="_blank"
           rel="noopener noreferrer"
-          className={buttonClass}
+          className={iconButtonClass}
+          aria-label="Share product on WhatsApp"
+          title="WhatsApp"
         >
-          WhatsApp
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="h-4 w-4"
+          >
+            <path d="M20 11.5a8.5 8.5 0 0 1-12.6 7.4L4 20l1.1-3.3A8.5 8.5 0 1 1 20 11.5Z" />
+            <path d="M9 8.5c.3-.5.6-.5.9-.5.2 0 .4 0 .5.4l.7 1.6c.1.3.1.5-.1.7l-.6.7c.7 1.3 1.5 2.1 2.8 2.8l.7-.6c.2-.2.4-.2.7-.1l1.6.7c.3.1.4.3.4.5 0 .3 0 .6-.5.9-.5.4-1.2.5-1.9.3-2.4-.7-4.8-3.1-5.5-5.5-.2-.7-.1-1.4.3-1.9Z" />
+          </svg>
         </a>
-        <button type="button" onClick={shareProduct} className={buttonClass}>
-          Share
+
+        <button
+          type="button"
+          onClick={shareProduct}
+          className={iconButtonClass}
+          aria-label="Share product"
+          title="Share"
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="h-4 w-4"
+          >
+            <circle cx="18" cy="5" r="3" />
+            <circle cx="6" cy="12" r="3" />
+            <circle cx="18" cy="19" r="3" />
+            <path d="m8.7 10.7 6.6-4.4M8.7 13.3l6.6 4.4" />
+          </svg>
         </button>
       </div>
+
       {status ? (
-        <p role="status" aria-live="polite" className="mt-2 text-xs text-slate-300">
+        <p role="status" aria-live="polite" className="mt-2 text-xs text-slate-500">
           {status}
         </p>
       ) : null}
