@@ -12,6 +12,9 @@ type Supplier = {
   business_address: string | null;
   website_url: string | null;
   verification_status: string;
+  payout_method: string;
+  payout_status: string;
+  international_payout_review_status: string;
   admin_review_note: string | null;
   created_at: string;
   updated_at: string;
@@ -87,7 +90,49 @@ type QueueResponse = {
   error?: string;
 };
 
-type QueueTab = "suppliers" | "products" | "orders" | "agreements" | "communications" | "advertising";
+type InternationalPayoutQueueRecord = {
+  supplierId: string;
+  businessName: string;
+  contactName: string | null;
+  contactEmail: string | null;
+  bankCountry: string;
+  settlementCurrency: string;
+  accountLast4: string;
+  reviewStatus: string;
+  submittedAt: string;
+  reviewedAt: string | null;
+  adminNote: string | null;
+};
+
+type InternationalPayoutDetails = {
+  bankCountry: string;
+  settlementCurrency: string;
+  accountLast4: string;
+  reviewStatus: string;
+  submittedAt: string;
+  reviewedAt: string | null;
+  reviewedBy: string | null;
+  adminNote: string | null;
+  details: Record<string, unknown>;
+};
+
+type InternationalPayoutQueueResponse = {
+  records?: InternationalPayoutQueueRecord[];
+  error?: string;
+};
+
+type InternationalPayoutDetailResponse = {
+  supplier?: {
+    id: string;
+    businessName: string | null;
+    contactName: string | null;
+    contactEmail: string | null;
+  };
+  payout?: InternationalPayoutDetails;
+  error?: string;
+};
+
+type QueueTab = "suppliers" | "products" | "orders" | "agreements" | "communications" | "advertising" | "international-payouts";
 
 type AdminNotification = {
   id: string;
@@ -259,6 +304,23 @@ export default function MarketplaceDashboard() {
   const [error, setError] = useState("");
   const [moderatingId, setModeratingId] = useState<string | null>(null);
   const [moderationMessage, setModerationMessage] = useState("");
+
+  const [payoutMethodDraft, setPayoutMethodDraft] = useState("not_configured");
+  const [payoutMethodNote, setPayoutMethodNote] = useState("");
+  const [payoutMethodSaving, setPayoutMethodSaving] = useState(false);
+  const [payoutMethodError, setPayoutMethodError] = useState("");
+  const [payoutMethodMessage, setPayoutMethodMessage] = useState("");
+
+  const [internationalPayoutRecords, setInternationalPayoutRecords] =
+    useState<InternationalPayoutQueueRecord[]>([]);
+  const [internationalPayoutLoading, setInternationalPayoutLoading] = useState(false);
+  const [internationalPayoutError, setInternationalPayoutError] = useState("");
+  const [internationalPayoutMessage, setInternationalPayoutMessage] = useState("");
+  const [selectedInternationalSupplier, setSelectedInternationalSupplier] = useState<string | null>(null);
+  const [internationalPayoutDetails, setInternationalPayoutDetails] =
+    useState<InternationalPayoutDetailResponse | null>(null);
+  const [internationalPayoutDetailLoading, setInternationalPayoutDetailLoading] = useState(false);
+  const [internationalPayoutActionId, setInternationalPayoutActionId] = useState<string | null>(null);
 
   const [adminNotifications, setAdminNotifications] = useState<AdminNotification[]>([]);
   const [notificationUnreadCount, setNotificationUnreadCount] = useState(0);
@@ -445,6 +507,165 @@ export default function MarketplaceDashboard() {
     }
   }, []);
 
+  const loadInternationalPayoutQueue = useCallback(async () => {
+    setInternationalPayoutLoading(true);
+    setInternationalPayoutError("");
+
+    try {
+      const response = await fetch(
+        "/api/admin/marketplace/international-payout/queue",
+        { cache: "no-store" },
+      );
+
+      const result =
+        (await response.json()) as InternationalPayoutQueueResponse;
+
+      if (!response.ok) {
+        throw new Error(
+          result.error || "Unable to load international payout queue.",
+        );
+      }
+
+      setInternationalPayoutRecords(result.records ?? []);
+    } catch (error) {
+      setInternationalPayoutError(
+        error instanceof Error
+          ? error.message
+          : "Unable to load international payout queue.",
+      );
+    } finally {
+      setInternationalPayoutLoading(false);
+    }
+  }, []);
+
+  const loadInternationalPayoutDetails = useCallback(
+    async (supplierId: string) => {
+      setSelectedInternationalSupplier(supplierId);
+      setInternationalPayoutDetails(null);
+      setInternationalPayoutDetailLoading(true);
+      setInternationalPayoutError("");
+      setInternationalPayoutMessage("");
+
+      try {
+        const response = await fetch(
+          `/api/admin/marketplace/international-payout?supplierId=${encodeURIComponent(supplierId)}`,
+          { cache: "no-store" },
+        );
+
+        const result =
+          (await response.json()) as InternationalPayoutDetailResponse;
+
+        if (!response.ok) {
+          throw new Error(
+            result.error || "Unable to retrieve payout details.",
+          );
+        }
+
+        setInternationalPayoutDetails(result);
+      } catch (error) {
+        setInternationalPayoutError(
+          error instanceof Error
+            ? error.message
+            : "Unable to retrieve payout details.",
+        );
+      } finally {
+        setInternationalPayoutDetailLoading(false);
+      }
+    },
+    [],
+  );
+
+  const reviewInternationalPayout = useCallback(
+    async (
+      supplierId: string,
+      action: "approve" | "reject" | "disable",
+      supplierName: string,
+    ) => {
+      let note = "";
+
+      if (action === "reject" || action === "disable") {
+        const actionLabel =
+          action === "reject" ? "rejecting" : "disabling";
+
+        const enteredNote = window.prompt(
+          `Enter the reason for ${actionLabel} international payout details for ${supplierName}:`,
+        );
+
+        if (enteredNote === null) return;
+
+        note = enteredNote.trim();
+
+        if (action === "reject" && !note) {
+          setInternationalPayoutError(
+            "A reason is required when rejecting payout details.",
+          );
+          return;
+        }
+
+        if (note.length > 1000) {
+          setInternationalPayoutError(
+            "The review note must not exceed 1,000 characters.",
+          );
+          return;
+        }
+      }
+
+      const confirmation =
+        action === "approve"
+          ? `Approve the international bank details for ${supplierName}?`
+          : action === "reject"
+            ? `Reject the international bank details for ${supplierName}?`
+            : `Disable the international payout details for ${supplierName}?`;
+
+      if (!window.confirm(confirmation)) return;
+
+      setInternationalPayoutActionId(supplierId);
+      setInternationalPayoutError("");
+      setInternationalPayoutMessage("");
+
+      try {
+        const response = await fetch(
+          "/api/admin/marketplace/international-payout",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ supplierId, action, note }),
+          },
+        );
+
+        const result = (await response.json()) as {
+          success?: boolean;
+          message?: string;
+          error?: string;
+        };
+
+        if (!response.ok) {
+          throw new Error(
+            result.error || "Unable to update payout review status.",
+          );
+        }
+
+        setInternationalPayoutMessage(
+          result.message || "Payout review status updated successfully.",
+        );
+
+        setInternationalPayoutDetails(null);
+        setSelectedInternationalSupplier(null);
+
+        await loadInternationalPayoutQueue();
+      } catch (error) {
+        setInternationalPayoutError(
+          error instanceof Error
+            ? error.message
+            : "Unable to update payout review status.",
+        );
+      } finally {
+        setInternationalPayoutActionId(null);
+      }
+    },
+    [loadInternationalPayoutQueue],
+  );
+
   const loadAgreementRecords = useCallback(async (refresh = false) => {
     if (refresh) {
       setRefreshing(true);
@@ -606,6 +827,16 @@ export default function MarketplaceDashboard() {
   }, [loadQueues]);
 
   useEffect(() => {
+    if (tab !== "international-payouts") return;
+
+    const timer = window.setTimeout(() => {
+      void loadInternationalPayoutQueue();
+    }, 0);
+
+    return () => window.clearTimeout(timer);
+  }, [tab, loadInternationalPayoutQueue]);
+
+  useEffect(() => {
     if (tab !== "agreements") return;
 
     const timer = window.setTimeout(() => {
@@ -713,6 +944,135 @@ export default function MarketplaceDashboard() {
     (product) => product.id === selectedProduct,
   );
 
+  async function updateSupplierPayoutMethod() {
+    if (!supplierDetail) return;
+
+    const supplier = supplierDetail;
+    const newMethod = payoutMethodDraft;
+    const note = payoutMethodNote.trim();
+
+    setPayoutMethodError("");
+    setPayoutMethodMessage("");
+
+    if (
+      supplier.verification_status !== "approved" &&
+      newMethod !== "not_configured"
+    ) {
+      setPayoutMethodError(
+        "Only approved suppliers can have an active payout route.",
+      );
+      return;
+    }
+
+    if (
+      newMethod === "paystack_subaccount" &&
+      supplier.payout_status !== "active"
+    ) {
+      setPayoutMethodError(
+        "This supplier does not have an active Paystack subaccount.",
+      );
+      return;
+    }
+
+    if (
+      newMethod === "international_bank" &&
+      supplier.international_payout_review_status !== "approved"
+    ) {
+      setPayoutMethodError(
+        "International bank details must be approved before this route can be selected.",
+      );
+      return;
+    }
+
+    if (
+      ![
+        "not_configured",
+        "paystack_subaccount",
+        "international_bank",
+      ].includes(newMethod)
+    ) {
+      setPayoutMethodError("Invalid payout method selected.");
+      return;
+    }
+
+    if (note.length > 1000) {
+      setPayoutMethodError(
+        "The administrator note must not exceed 1,000 characters.",
+      );
+      return;
+    }
+
+    if (newMethod === supplier.payout_method) {
+      setPayoutMethodMessage(
+        "This payout method is already selected.",
+      );
+      return;
+    }
+
+    const labels: Record<string, string> = {
+      not_configured: "Not configured",
+      paystack_subaccount: "Paystack subaccount",
+      international_bank: "International bank",
+    };
+
+    const confirmed = window.confirm(
+      `Change the payout route for "${supplier.business_name}" from ` +
+      `"${labels[supplier.payout_method] || supplier.payout_method}" to ` +
+      `"${labels[newMethod]}"?`,
+    );
+
+    if (!confirmed) return;
+
+    setPayoutMethodSaving(true);
+
+    try {
+      const response = await fetch(
+        "/api/admin/marketplace/payout-method",
+        {
+          method: "POST",
+          credentials: "same-origin",
+          cache: "no-store",
+          headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            supplierId: supplier.id,
+            newMethod,
+            note,
+          }),
+        },
+      );
+
+      const result = (await response.json()) as {
+        success?: boolean;
+        message?: string;
+        error?: string;
+      };
+
+      if (!response.ok || result.success !== true) {
+        throw new Error(
+          result.error ||
+          "Unable to update the supplier payout route.",
+        );
+      }
+
+      setPayoutMethodMessage(
+        result.message ||
+        "Supplier payout method updated successfully.",
+      );
+
+      await loadQueues(true);
+    } catch (error) {
+      setPayoutMethodError(
+        error instanceof Error
+          ? error.message
+          : "Unable to update the supplier payout route.",
+      );
+    } finally {
+      setPayoutMethodSaving(false);
+    }
+  }
   return (
     <main className="mx-auto min-h-screen w-full max-w-7xl bg-slate-950 px-5 py-10 text-white">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -761,6 +1121,8 @@ export default function MarketplaceDashboard() {
                 void loadAdvertisingCampaigns(true);
               } else if (tab === "agreements") {
                 void loadAgreementRecords(true);
+              } else if (tab === "international-payouts") {
+                void loadInternationalPayoutQueue();
               } else {
                 void loadQueues(true);
               }
@@ -768,11 +1130,25 @@ export default function MarketplaceDashboard() {
             disabled={
               tab === "advertising"
                 ? advertisingLoading || advertisingRefreshing
-                : loading || refreshing
+                : tab === "international-payouts"
+                  ? internationalPayoutLoading
+                  : loading || refreshing
             }
             className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold hover:bg-blue-500 disabled:opacity-60"
           >
-            {tab === "advertising" ? (advertisingRefreshing ? "Refreshing ads..." : "Refresh advertising") : refreshing ? "Refreshing..." : tab === "agreements" ? "Refresh agreements" : "Refresh queues"}
+            {tab === "advertising"
+              ? advertisingRefreshing
+                ? "Refreshing ads..."
+                : "Refresh advertising"
+              : tab === "international-payouts"
+                ? internationalPayoutLoading
+                  ? "Refreshing international payouts..."
+                  : "Refresh international payouts"
+                : refreshing
+                  ? "Refreshing..."
+                  : tab === "agreements"
+                    ? "Refresh agreements"
+                    : "Refresh queues"}
           </button>
         </div>
       </header>
@@ -916,7 +1292,7 @@ export default function MarketplaceDashboard() {
         </div>
       </section>
 
-      <div className="mt-8 flex flex-wrap gap-3 border-b border-slate-700 pb-4">
+      <div className="mt-8 flex flex-nowrap gap-3 overflow-x-auto border-b border-slate-700 pb-4">
         <button
           type="button"
           onClick={() => setTab("suppliers")}
@@ -976,6 +1352,18 @@ export default function MarketplaceDashboard() {
           }`}
         >
           Supplier Communications
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab("international-payouts")}
+          aria-pressed={tab === "international-payouts"}
+          className={`rounded-lg px-4 py-2 text-sm font-semibold ${
+            tab === "international-payouts"
+              ? "bg-blue-600 text-white"
+              : "bg-slate-800 text-slate-200 hover:bg-slate-700"
+          }`}
+        >
+          International Payouts ({internationalPayoutRecords.filter((record) => record.reviewStatus === "pending").length} pending)
         </button>
         <button
           type="button"
@@ -1105,15 +1493,15 @@ export default function MarketplaceDashboard() {
                         </div>
                         <div>
                           <dt className="text-slate-400">Paid at</dt>
-                          <dd className="mt-1">{campaign.paid_at ? formatDate(campaign.paid_at) : "—"}</dd>
+                          <dd className="mt-1">{campaign.paid_at ? formatDate(campaign.paid_at) : "â€”"}</dd>
                         </div>
                         <div>
                           <dt className="text-slate-400">Campaign starts</dt>
-                          <dd className="mt-1">{campaign.starts_at ? formatDate(campaign.starts_at) : "—"}</dd>
+                          <dd className="mt-1">{campaign.starts_at ? formatDate(campaign.starts_at) : "â€”"}</dd>
                         </div>
                         <div>
                           <dt className="text-slate-400">Campaign ends</dt>
-                          <dd className="mt-1">{campaign.ends_at ? formatDate(campaign.ends_at) : "—"}</dd>
+                          <dd className="mt-1">{campaign.ends_at ? formatDate(campaign.ends_at) : "â€”"}</dd>
                         </div>
                         <div className="sm:col-span-2">
                           <dt className="text-slate-400">Payment reference</dt>
@@ -1164,6 +1552,227 @@ export default function MarketplaceDashboard() {
               })}
             </div>
           )}
+        </section>
+      ) : tab === "international-payouts" ? (
+        <section className="mt-6 space-y-6">
+          <div>
+            <h2 className="text-xl font-bold">International supplier bank details</h2>
+            <p className="mt-2 text-sm text-slate-400">
+              Review international supplier beneficiary and bank information. Approval confirms that the details passed Samiz review; it does not initiate a transfer or guarantee that a payment provider will accept the beneficiary.
+            </p>
+          </div>
+
+          {internationalPayoutError && (
+            <div role="alert" className="rounded-lg border border-red-800 bg-red-950 p-4 text-sm text-red-200">
+              {internationalPayoutError}
+            </div>
+          )}
+
+          {internationalPayoutMessage && (
+            <div role="status" className="rounded-lg border border-emerald-800 bg-emerald-950 p-4 text-sm text-emerald-200">
+              {internationalPayoutMessage}
+            </div>
+          )}
+
+          {internationalPayoutDetailLoading && (
+            <p className="rounded-lg border border-slate-700 p-4 text-sm text-slate-300">
+              Loading and recording access to supplier bank details...
+            </p>
+          )}
+
+          {internationalPayoutDetails?.payout && internationalPayoutDetails.supplier && selectedInternationalSupplier === internationalPayoutDetails.supplier.id && (
+            <article className="rounded-xl border border-blue-700 bg-slate-900 p-5">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h3 className="text-lg font-semibold">
+                    {internationalPayoutDetails.supplier.businessName || "Supplier"}
+                  </h3>
+                  <p className="mt-1 text-sm text-slate-300">
+                    {internationalPayoutDetails.supplier.contactName || "Contact unavailable"}
+                  </p>
+                  <p className="mt-1 break-all text-sm text-slate-400">
+                    {internationalPayoutDetails.supplier.contactEmail || "Email unavailable"}
+                  </p>
+                </div>
+                <span className="rounded-full border border-blue-700 px-3 py-1 text-xs font-semibold text-blue-200">
+                  {humanize(internationalPayoutDetails.payout.reviewStatus)}
+                </span>
+              </div>
+
+              <h4 className="mt-6 font-semibold">Beneficiary and bank information</h4>
+              <dl className="mt-3 grid gap-4 text-sm sm:grid-cols-2">
+                {([
+                  ["Beneficiary legal name", "beneficiaryName"],
+                  ["Bank country", "bankCountry"],
+                  ["Bank name", "bankName"],
+                  ["Bank branch", "bankBranch"],
+                  ["Account number", "accountNumber"],
+                  ["IBAN", "iban"],
+                  ["SWIFT / BIC", "swiftBic"],
+                  ["Settlement currency", "settlementCurrency"],
+                  ["Bank address", "bankAddress"],
+                  ["Beneficiary registered address", "beneficiaryAddress"],
+                ] as const).map(([label, key]) => (
+                  <div key={key} className="min-w-0">
+                    <dt className="text-slate-400">{label}</dt>
+                    <dd className="mt-1 break-words font-medium">
+                      {String(internationalPayoutDetails.payout?.details?.[key] ?? "Not provided")}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+
+              <div className="mt-5 grid gap-3 text-sm sm:grid-cols-2">
+                <p>
+                  <span className="text-slate-400">Submitted:</span>{" "}
+                  {formatDate(internationalPayoutDetails.payout.submittedAt)}
+                </p>
+                <p>
+                  <span className="text-slate-400">Last reviewed:</span>{" "}
+                  {internationalPayoutDetails.payout.reviewedAt
+                    ? formatDate(internationalPayoutDetails.payout.reviewedAt)
+                    : "Not reviewed"}
+                </p>
+                <p>
+                  <span className="text-slate-400">Reviewed by:</span>{" "}
+                  {internationalPayoutDetails.payout.reviewedBy || "Not reviewed"}
+                </p>
+                <p>
+                  <span className="text-slate-400">Admin note:</span>{" "}
+                  {internationalPayoutDetails.payout.adminNote || "None"}
+                </p>
+              </div>
+
+              <div className="mt-6 flex flex-wrap gap-3">
+                {internationalPayoutDetails.payout.reviewStatus === "pending" && (
+                  <>
+                    <button
+                      type="button"
+                      disabled={internationalPayoutActionId === internationalPayoutDetails.supplier.id}
+                      onClick={() => reviewInternationalPayout(
+                        internationalPayoutDetails.supplier!.id,
+                        "approve",
+                        internationalPayoutDetails.supplier!.businessName || "Supplier",
+                      )}
+                      className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-600 disabled:opacity-50"
+                    >
+                      Approve bank details
+                    </button>
+                    <button
+                      type="button"
+                      disabled={internationalPayoutActionId === internationalPayoutDetails.supplier.id}
+                      onClick={() => reviewInternationalPayout(
+                        internationalPayoutDetails.supplier!.id,
+                        "reject",
+                        internationalPayoutDetails.supplier!.businessName || "Supplier",
+                      )}
+                      className="rounded-lg border border-red-700 px-4 py-2 text-sm font-semibold text-red-200 hover:bg-red-950 disabled:opacity-50"
+                    >
+                      Reject details
+                    </button>
+                  </>
+                )}
+
+                {internationalPayoutDetails.payout.reviewStatus !== "disabled" && (
+                  <button
+                    type="button"
+                    disabled={internationalPayoutActionId === internationalPayoutDetails.supplier.id}
+                    onClick={() => reviewInternationalPayout(
+                      internationalPayoutDetails.supplier!.id,
+                      "disable",
+                      internationalPayoutDetails.supplier!.businessName || "Supplier",
+                    )}
+                    className="rounded-lg border border-amber-700 px-4 py-2 text-sm font-semibold text-amber-200 hover:bg-amber-950 disabled:opacity-50"
+                  >
+                    Disable payout details
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setInternationalPayoutDetails(null);
+                    setSelectedInternationalSupplier(null);
+                  }}
+                  className="rounded-lg border border-slate-600 px-4 py-2 text-sm font-semibold text-slate-200 hover:bg-slate-800"
+                >
+                  Close details
+                </button>
+              </div>
+            </article>
+          )}
+
+          <div>
+            <h3 className="mb-3 text-lg font-semibold">Supplier submissions</h3>
+
+            {internationalPayoutLoading ? (
+              <p className="rounded-xl border border-slate-700 p-6 text-slate-300">
+                Loading international payout submissions...
+              </p>
+            ) : internationalPayoutRecords.length === 0 ? (
+              <p className="rounded-xl border border-slate-700 p-6 text-slate-300">
+                No international supplier bank details have been submitted yet.
+              </p>
+            ) : (
+              <div className="grid gap-4 lg:grid-cols-2">
+                {internationalPayoutRecords.map((record) => (
+                  <article
+                    key={record.supplierId}
+                    className="rounded-xl border border-slate-700 bg-slate-900 p-5"
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <h4 className="font-semibold">{record.businessName}</h4>
+                        <p className="mt-1 text-sm text-slate-300">
+                          {record.contactName || "Contact unavailable"}
+                        </p>
+                        <p className="mt-1 break-all text-sm text-slate-400">
+                          {record.contactEmail || "Email unavailable"}
+                        </p>
+                      </div>
+                      <span className="rounded-full border border-slate-600 px-3 py-1 text-xs font-semibold">
+                        {humanize(record.reviewStatus)}
+                      </span>
+                    </div>
+
+                    <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
+                      <div>
+                        <dt className="text-slate-400">Bank country</dt>
+                        <dd className="mt-1">{record.bankCountry}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-slate-400">Currency</dt>
+                        <dd className="mt-1">{record.settlementCurrency}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-slate-400">Account ending</dt>
+                        <dd className="mt-1">â€¢â€¢â€¢â€¢ {record.accountLast4}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-slate-400">Submitted</dt>
+                        <dd className="mt-1">{formatDate(record.submittedAt)}</dd>
+                      </div>
+                    </dl>
+
+                    {record.adminNote && (
+                      <p className="mt-3 text-sm text-slate-400">
+                        Admin note: {record.adminNote}
+                      </p>
+                    )}
+
+                    <button
+                      type="button"
+                      disabled={internationalPayoutDetailLoading}
+                      onClick={() => void loadInternationalPayoutDetails(record.supplierId)}
+                      className="mt-5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-50"
+                    >
+                      View bank details
+                    </button>
+                  </article>
+                ))}
+              </div>
+            )}
+          </div>
         </section>
       ) : loading ? (
         <p className="py-12 text-slate-300">Loading marketplace queues...</p>
@@ -1240,7 +1849,13 @@ export default function MarketplaceDashboard() {
                   <div className="mt-5 flex flex-wrap gap-3">
                     <button
                       type="button"
-                      onClick={() => setSelectedSupplier(supplier.id)}
+                      onClick={() => {
+                        setSelectedSupplier(supplier.id);
+                        setPayoutMethodDraft(supplier.payout_method);
+                        setPayoutMethodNote("");
+                        setPayoutMethodError("");
+                        setPayoutMethodMessage("");
+                      }}
                       className="rounded-lg border border-blue-500 px-4 py-2 text-sm font-semibold text-blue-200 hover:bg-slate-800"
                     >
                       View full application
@@ -1710,6 +2325,160 @@ export default function MarketplaceDashboard() {
             <p className="mt-6 text-sm text-amber-200">
               Use the application card to approve or reject a pending supplier.
             </p>
+
+            <section className="mt-6 rounded-xl border border-slate-700 bg-slate-950 p-4">
+              <h3 className="text-base font-semibold">
+                Supplier payout configuration
+              </h3>
+
+              <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
+                <div>
+                  <dt className="text-slate-400">Current payout method</dt>
+                  <dd className="mt-1 font-medium">
+                    {{
+                      not_configured: "Not configured",
+                      paystack_subaccount: "Paystack subaccount",
+                      international_bank: "International bank",
+                    }[supplierDetail.payout_method] || supplierDetail.payout_method}
+                  </dd>
+                </div>
+
+                <div>
+                  <dt className="text-slate-400">Paystack payout status</dt>
+                  <dd className="mt-1">
+                    {supplierDetail.payout_status || "Not available"}
+                  </dd>
+                </div>
+
+                <div>
+                  <dt className="text-slate-400">International bank review</dt>
+                  <dd className="mt-1">
+                    {supplierDetail.international_payout_review_status || "not_submitted"}
+                  </dd>
+                </div>
+
+                <div>
+                  <dt className="text-slate-400">Supplier approval</dt>
+                  <dd className="mt-1">
+                    {supplierDetail.verification_status}
+                  </dd>
+                </div>
+              </dl>
+
+              <div className="mt-4">
+                <label
+                  htmlFor="supplier-payout-method"
+                  className="mb-2 block text-sm font-medium text-slate-200"
+                >
+                  Select payout method
+                </label>
+
+                <select
+                  id="supplier-payout-method"
+                  value={payoutMethodDraft}
+                  onChange={(event) => {
+                    setPayoutMethodDraft(event.target.value);
+                    setPayoutMethodError("");
+                    setPayoutMethodMessage("");
+                  }}
+                  disabled={payoutMethodSaving}
+                  className="w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-sm text-white"
+                >
+                  <option value="not_configured">
+                    Not configured
+                  </option>
+
+                  <option
+                    value="paystack_subaccount"
+                    disabled={
+                      supplierDetail.verification_status !== "approved" ||
+                      supplierDetail.payout_status !== "active"
+                    }
+                  >
+                    Paystack subaccount
+                  </option>
+
+                  <option
+                    value="international_bank"
+                    disabled={
+                      supplierDetail.verification_status !== "approved" ||
+                      supplierDetail.international_payout_review_status !== "approved"
+                    }
+                  >
+                    International bank
+                  </option>
+                </select>
+
+                <p className="mt-2 text-xs text-slate-400">
+                  Paystack requires an active Paystack subaccount.
+                  International bank requires approved international bank
+                  details. Opening this panel does not change the supplier&apos;s
+                  payout route.
+                </p>
+              </div>
+
+              <div className="mt-4">
+                <label
+                  htmlFor="supplier-payout-note"
+                  className="mb-2 block text-sm font-medium text-slate-200"
+                >
+                  Administrator note (optional)
+                </label>
+
+                <textarea
+                  id="supplier-payout-note"
+                  value={payoutMethodNote}
+                  onChange={(event) => setPayoutMethodNote(event.target.value)}
+                  maxLength={1000}
+                  rows={3}
+                  disabled={payoutMethodSaving}
+                  placeholder="Record the reason for this payout-route change..."
+                  className="w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-sm text-white"
+                />
+
+                <p className="mt-1 text-right text-xs text-slate-500">
+                  {payoutMethodNote.length}/1000
+                </p>
+              </div>
+
+              {payoutMethodError && (
+                <p
+                  role="alert"
+                  className="mt-3 rounded-lg border border-red-800 bg-red-950 p-3 text-sm text-red-200"
+                >
+                  {payoutMethodError}
+                </p>
+              )}
+
+              {payoutMethodMessage && (
+                <p
+                  role="status"
+                  className="mt-3 rounded-lg border border-emerald-800 bg-emerald-950 p-3 text-sm text-emerald-200"
+                >
+                  {payoutMethodMessage}
+                </p>
+              )}
+
+              <div className="mt-4 flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={updateSupplierPayoutMethod}
+                  disabled={
+                    payoutMethodSaving ||
+                    payoutMethodDraft === supplierDetail.payout_method
+                  }
+                  className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {payoutMethodSaving
+                    ? "Saving..."
+                    : "Save payout method"}
+                </button>
+
+                <span className="text-xs text-slate-400">
+                  A confirmation is required before the route is changed.
+                </span>
+              </div>
+            </section>
           </section>
         </div>
       )}

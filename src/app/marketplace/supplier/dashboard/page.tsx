@@ -101,6 +101,29 @@ export default function SupplierDashboardPage() {
   const [payoutError, setPayoutError] = useState("");
   const [payoutSuccess, setPayoutSuccess] = useState("");
   const [payoutChangeMode, setPayoutChangeMode] = useState(false);
+  const [internationalPayout, setInternationalPayout] = useState<{
+    bankCountry: string;
+    settlementCurrency: string;
+    accountLast4: string;
+    reviewStatus: string;
+    submittedAt: string;
+    reviewedAt: string | null;
+  } | null>(null);
+  const [internationalPayoutLoading, setInternationalPayoutLoading] = useState(false);
+  const [internationalPayoutSubmitting, setInternationalPayoutSubmitting] = useState(false);
+  const [internationalPayoutError, setInternationalPayoutError] = useState("");
+  const [internationalPayoutSuccess, setInternationalPayoutSuccess] = useState("");
+
+  const [beneficiaryName, setBeneficiaryName] = useState("");
+  const [internationalBankCountry, setInternationalBankCountry] = useState("CN");
+  const [internationalBankName, setInternationalBankName] = useState("");
+  const [internationalBankBranch, setInternationalBankBranch] = useState("");
+  const [internationalAccountNumber, setInternationalAccountNumber] = useState("");
+  const [internationalIban, setInternationalIban] = useState("");
+  const [internationalSwiftBic, setInternationalSwiftBic] = useState("");
+  const [internationalBankAddress, setInternationalBankAddress] = useState("");
+  const [beneficiaryAddress, setBeneficiaryAddress] = useState("");
+  const [settlementCurrency, setSettlementCurrency] = useState("USD");
   const [productName, setProductName] = useState("");
   const [productCategory, setProductCategory] = useState("solar_backup_power");
   const [productCustomCategory, setProductCustomCategory] = useState("");
@@ -639,6 +662,57 @@ export default function SupplierDashboardPage() {
 
   const payoutVerificationStatus = data?.profile?.verification_status;
   const payoutStatus = data?.profile?.payout_status;
+  useEffect(() => {
+    if (payoutVerificationStatus !== "approved") {
+      setInternationalPayout(null);
+      return;
+    }
+
+    let cancelled = false;
+
+    const loadInternationalPayout = async () => {
+      setInternationalPayoutLoading(true);
+      setInternationalPayoutError("");
+
+      try {
+        const result = await fetch(
+          "/api/marketplace/supplier/international-payout",
+          { method: "GET", cache: "no-store" },
+        );
+        const payload = await result.json();
+
+        if (!result.ok) {
+          throw new Error(
+            typeof payload.error === "string"
+              ? payload.error
+              : "Unable to load international payout status.",
+          );
+        }
+
+        if (!cancelled) {
+          setInternationalPayout(payload.payout ?? null);
+        }
+      } catch (cause) {
+        if (!cancelled) {
+          setInternationalPayoutError(
+            cause instanceof Error
+              ? cause.message
+              : "Unable to load international payout status.",
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setInternationalPayoutLoading(false);
+        }
+      }
+    };
+
+    void loadInternationalPayout();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [payoutVerificationStatus]);
 
   useEffect(() => {
     if (
@@ -754,6 +828,63 @@ export default function SupplierDashboardPage() {
       );
     } finally {
       setPayoutSubmitting(false);
+    }
+  };
+  const handleInternationalPayoutSubmit = async (
+    event: React.FormEvent<HTMLFormElement>,
+  ) => {
+    event.preventDefault();
+    setInternationalPayoutError("");
+    setInternationalPayoutSuccess("");
+    setInternationalPayoutSubmitting(true);
+
+    try {
+      const result = await fetch(
+        "/api/marketplace/supplier/international-payout",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            beneficiaryName,
+            bankCountry: internationalBankCountry,
+            bankName: internationalBankName,
+            bankBranch: internationalBankBranch,
+            accountNumber: internationalAccountNumber,
+            iban: internationalIban || null,
+            swiftBic: internationalSwiftBic,
+            bankAddress: internationalBankAddress,
+            beneficiaryAddress,
+            settlementCurrency,
+          }),
+        },
+      );
+
+      const payload = await result.json();
+
+      if (!result.ok || payload.success !== true) {
+        throw new Error(
+          typeof payload.error === "string"
+            ? payload.error
+            : "International payout details could not be submitted.",
+        );
+      }
+
+      setInternationalPayout(payload.payout ?? null);
+      setInternationalAccountNumber("");
+      setInternationalIban("");
+      setInternationalPayoutSuccess(
+        typeof payload.message === "string"
+          ? payload.message
+          : "International payout details submitted for review.",
+      );
+    } catch (cause) {
+      setInternationalPayoutError(
+        cause instanceof Error
+          ? cause.message
+          : "A network error occurred. Please check the payout status before retrying.",
+      );
+    } finally {
+      setInternationalPayoutSubmitting(false);
     }
   };
   useEffect(() => {
@@ -1138,6 +1269,254 @@ export default function SupplierDashboardPage() {
               )}
             </section>
 
+            <section className="mt-8 border border-slate-200 bg-white p-6">
+              <h2 className="text-xl font-bold">International Bank Account</h2>
+              <p className="mt-2 text-sm leading-6 text-slate-600">
+                Suppliers with international bank accounts can submit their
+                beneficiary and bank details here. Details are encrypted and
+                submitted for Samiz admin review. This is separate from the
+                Nigerian Paystack payout account above.
+              </p>
+
+              {data.profile?.verification_status !== "approved" ? (
+                <p className="mt-4 border-l-4 border-amber-400 bg-amber-50 p-4 text-sm leading-6 text-amber-900">
+                  International payout setup is available only to approved suppliers.
+                </p>
+              ) : (
+                <>
+                  {internationalPayoutLoading ? (
+                    <p className="mt-4 text-sm text-slate-600">
+                      Loading international payout status...
+                    </p>
+                  ) : null}
+
+                  {internationalPayout ? (
+                    <div className="mt-5 border border-slate-200 bg-slate-50 p-4">
+                      <p className="font-semibold text-slate-900">
+                        International payout details: {internationalPayout.reviewStatus}
+                      </p>
+                      <p className="mt-2 text-sm text-slate-600">
+                        Bank country: {internationalPayout.bankCountry}
+                      </p>
+                      <p className="text-sm text-slate-600">
+                        Settlement currency: {internationalPayout.settlementCurrency}
+                      </p>
+                      <p className="text-sm text-slate-600">
+                        Account ending: ****{internationalPayout.accountLast4}
+                      </p>
+                      <p className="mt-2 text-xs leading-5 text-slate-500">
+                        Submitted: {new Date(internationalPayout.submittedAt).toLocaleString()}
+                      </p>
+                      {internationalPayout.reviewStatus === "approved" ? (
+                        <p className="mt-3 text-sm leading-6 text-emerald-800">
+                          Your international bank details have been approved.
+                        </p>
+                      ) : internationalPayout.reviewStatus === "pending" ? (
+                        <p className="mt-3 text-sm leading-6 text-amber-800">
+                          Your details are awaiting admin review.
+                        </p>
+                      ) : (
+                        <p className="mt-3 text-sm leading-6 text-slate-700">
+                          You may submit corrected details below. A new submission
+                          will return the record to pending review.
+                        </p>
+                      )}
+                    </div>
+                  ) : null}
+
+                  {internationalPayoutError ? (
+                    <p role="alert" className="mt-4 border-l-4 border-red-400 bg-red-50 p-3 text-sm leading-6 text-red-800">
+                      {internationalPayoutError}
+                    </p>
+                  ) : null}
+
+                  {internationalPayoutSuccess ? (
+                    <p role="status" className="mt-4 border-l-4 border-emerald-400 bg-emerald-50 p-3 text-sm leading-6 text-emerald-800">
+                      {internationalPayoutSuccess}
+                    </p>
+                  ) : null}
+
+                  <form
+                    onSubmit={handleInternationalPayoutSubmit}
+                    className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2"
+                  >
+                    <div>
+                      <label htmlFor="international-beneficiary-name" className="mb-1 block text-sm font-semibold">
+                        Beneficiary legal name *
+                      </label>
+                      <input
+                        id="international-beneficiary-name"
+                        required
+                        maxLength={160}
+                        value={beneficiaryName}
+                        onChange={(event) => setBeneficiaryName(event.target.value)}
+                        className="w-full border border-slate-300 px-3 py-3 text-sm"
+                        autoComplete="organization"
+                      />
+                    </div>
+
+                    <div>
+                      <label htmlFor="international-bank-country" className="mb-1 block text-sm font-semibold">
+                        Bank country (2-letter ISO code) *
+                      </label>
+                      <input
+                        id="international-bank-country"
+                        required
+                        minLength={2}
+                        maxLength={2}
+                        pattern="[A-Za-z]{2}"
+                        value={internationalBankCountry}
+                        onChange={(event) => setInternationalBankCountry(event.target.value.toUpperCase())}
+                        className="w-full border border-slate-300 px-3 py-3 text-sm"
+                        placeholder="CN"
+                      />
+                    </div>
+
+                    <div>
+                      <label htmlFor="international-bank-name" className="mb-1 block text-sm font-semibold">
+                        Bank name *
+                      </label>
+                      <input
+                        id="international-bank-name"
+                        required
+                        maxLength={160}
+                        value={internationalBankName}
+                        onChange={(event) => setInternationalBankName(event.target.value)}
+                        className="w-full border border-slate-300 px-3 py-3 text-sm"
+                        autoComplete="off"
+                      />
+                    </div>
+
+                    <div>
+                      <label htmlFor="international-bank-branch" className="mb-1 block text-sm font-semibold">
+                        Bank branch *
+                      </label>
+                      <input
+                        id="international-bank-branch"
+                        required
+                        maxLength={120}
+                        value={internationalBankBranch}
+                        onChange={(event) => setInternationalBankBranch(event.target.value)}
+                        className="w-full border border-slate-300 px-3 py-3 text-sm"
+                      />
+                    </div>
+
+                    <div>
+                      <label htmlFor="international-account-number" className="mb-1 block text-sm font-semibold">
+                        Account number *
+                      </label>
+                      <input
+                        id="international-account-number"
+                        required
+                        maxLength={64}
+                        value={internationalAccountNumber}
+                        onChange={(event) => setInternationalAccountNumber(event.target.value)}
+                        className="w-full border border-slate-300 px-3 py-3 text-sm"
+                        autoComplete="off"
+                      />
+                    </div>
+
+                    <div>
+                      <label htmlFor="international-iban" className="mb-1 block text-sm font-semibold">
+                        IBAN (if applicable)
+                      </label>
+                      <input
+                        id="international-iban"
+                        maxLength={34}
+                        value={internationalIban}
+                        onChange={(event) => setInternationalIban(event.target.value.toUpperCase())}
+                        className="w-full border border-slate-300 px-3 py-3 text-sm"
+                        autoComplete="off"
+                      />
+                    </div>
+
+                    <div>
+                      <label htmlFor="international-swift" className="mb-1 block text-sm font-semibold">
+                        SWIFT / BIC *
+                      </label>
+                      <input
+                        id="international-swift"
+                        required
+                        minLength={8}
+                        maxLength={11}
+                        value={internationalSwiftBic}
+                        onChange={(event) => setInternationalSwiftBic(event.target.value.toUpperCase())}
+                        className="w-full border border-slate-300 px-3 py-3 text-sm"
+                        placeholder="8 or 11 characters"
+                        autoComplete="off"
+                      />
+                    </div>
+
+                    <div>
+                      <label htmlFor="international-currency" className="mb-1 block text-sm font-semibold">
+                        Settlement currency (3-letter code) *
+                      </label>
+                      <input
+                        id="international-currency"
+                        required
+                        minLength={3}
+                        maxLength={3}
+                        pattern="[A-Za-z]{3}"
+                        value={settlementCurrency}
+                        onChange={(event) => setSettlementCurrency(event.target.value.toUpperCase())}
+                        className="w-full border border-slate-300 px-3 py-3 text-sm"
+                        placeholder="USD, CNY, EUR..."
+                      />
+                    </div>
+
+                    <div className="sm:col-span-2">
+                      <label htmlFor="international-bank-address" className="mb-1 block text-sm font-semibold">
+                        Bank address *
+                      </label>
+                      <textarea
+                        id="international-bank-address"
+                        required
+                        maxLength={300}
+                        rows={2}
+                        value={internationalBankAddress}
+                        onChange={(event) => setInternationalBankAddress(event.target.value)}
+                        className="w-full border border-slate-300 px-3 py-3 text-sm"
+                      />
+                    </div>
+
+                    <div className="sm:col-span-2">
+                      <label htmlFor="international-beneficiary-address" className="mb-1 block text-sm font-semibold">
+                        Beneficiary registered address *
+                      </label>
+                      <textarea
+                        id="international-beneficiary-address"
+                        required
+                        maxLength={300}
+                        rows={2}
+                        value={beneficiaryAddress}
+                        onChange={(event) => setBeneficiaryAddress(event.target.value)}
+                        className="w-full border border-slate-300 px-3 py-3 text-sm"
+                      />
+                    </div>
+
+                    <div className="sm:col-span-2">
+                      <button
+                        type="submit"
+                        disabled={internationalPayoutSubmitting || internationalPayoutLoading}
+                        className="bg-blue-700 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
+                      >
+                        {internationalPayoutSubmitting
+                          ? "Submitting details..."
+                          : internationalPayout
+                            ? "Submit updated bank details for review"
+                            : "Submit international bank details"}
+                      </button>
+                      <p className="mt-3 text-xs leading-5 text-slate-500">
+                        Bank details are encrypted before storage. Only the
+                        country, currency, last four account characters and
+                        review status are shown in this dashboard. Do not submit
+                        details until you have confirmed them with your bank.
+                      </p>
+                    </div>
+                  </form>
+                </>
+              )}
+            </section>
             <section className="mt-8 border border-slate-200 bg-white p-6">
               <h2 className="text-xl font-bold">{editingProductId ? "Edit product listing" : "Add a product listing"}</h2>
               <p className="mt-2 text-sm leading-6 text-slate-600">

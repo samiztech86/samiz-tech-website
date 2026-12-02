@@ -1,4 +1,4 @@
-﻿import { NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/admin/session";
 import { supabaseServer } from "@/lib/supabase/server";
 
@@ -16,7 +16,7 @@ export async function GET() {
       );
     }
 
-    const [supplierResult, productResult, orderResult] = await Promise.all([
+    const [supplierResult, productResult, orderResult, internationalPayoutResult] = await Promise.all([
       supabaseServer
         .from("marketplace_supplier_profiles")
         .select(
@@ -29,6 +29,8 @@ export async function GET() {
             "business_address",
             "website_url",
             "verification_status",
+            "payout_method",
+            "payout_status",
             "admin_review_note",
             "created_at",
             "updated_at",
@@ -70,13 +72,23 @@ export async function GET() {
         )
         .order("created_at", { ascending: false })
         .limit(200),
+
+      supabaseServer
+        .from("marketplace_supplier_international_payouts")
+        .select("supplier_id, review_status"),
     ]);
 
-    if (supplierResult.error || productResult.error || orderResult.error) {
+    if (
+      supplierResult.error ||
+      productResult.error ||
+      orderResult.error ||
+      internationalPayoutResult.error
+    ) {
       console.error("Admin marketplace queue query failed:", {
         suppliers: supplierResult.error?.message,
         products: productResult.error?.message,
         orders: orderResult.error?.message,
+        internationalPayouts: internationalPayoutResult.error?.message,
       });
 
       return NextResponse.json(
@@ -84,6 +96,33 @@ export async function GET() {
         { status: 500, headers: responseHeaders },
       );
     }
+
+    type SupplierQueueRow = {
+      id: string;
+      business_name: string;
+      contact_name: string;
+      contact_email: string;
+      contact_phone: string;
+      business_address: string | null;
+      website_url: string | null;
+      verification_status: string;
+      payout_method: string;
+      payout_status: string;
+      admin_review_note: string | null;
+      created_at: string;
+      updated_at: string;
+    };
+
+    type InternationalPayoutQueueRow = {
+      supplier_id: string;
+      review_status: string;
+    };
+
+    const supplierRows =
+      (supplierResult.data ?? []) as unknown as SupplierQueueRow[];
+
+    const internationalPayoutRows =
+      (internationalPayoutResult.data ?? []) as unknown as InternationalPayoutQueueRow[];
 
     const orderIds = (orderResult.data ?? []).map((order) => order.id);
 
@@ -123,7 +162,13 @@ export async function GET() {
 
     return NextResponse.json(
       {
-        suppliers: supplierResult.data ?? [],
+        suppliers: supplierRows.map((supplier) => ({
+          ...supplier,
+          international_payout_review_status:
+            internationalPayoutRows.find(
+              (payout) => payout.supplier_id === supplier.id,
+            )?.review_status ?? "not_submitted",
+        })),
         products: productResult.data ?? [],
         orders: orderResult.data ?? [],
         auditEvents,
