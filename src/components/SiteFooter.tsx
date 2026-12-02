@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { ArrowRight, Mail, MapPin, MessageCircle } from "lucide-react";
 
 export default function SiteFooter() {
   return (
@@ -71,23 +72,35 @@ export default function SiteFooter() {
                 rel="noopener noreferrer"
                 className="hover:text-white"
               >
-                +234 815 572 1739
+                <span className="inline-flex items-center gap-2">
+                  <MessageCircle aria-hidden="true" size={16} />
+                  +234 815 572 1739
+                </span>
               </a>
 
               <a
                 href="mailto:info@samiztech.com.ng"
                 className="hover:text-white"
               >
-                info@samiztech.com.ng
+                <span className="inline-flex items-center gap-2">
+                  <Mail aria-hidden="true" size={16} />
+                  info@samiztech.com.ng
+                </span>
               </a>
 
-              <span>Lagos, Nigeria</span>
+              <span className="inline-flex items-center gap-2">
+  <MapPin aria-hidden="true" size={16} />
+  Lagos, Nigeria
+</span>
 
               <a
                 href="/contact"
                 className="mt-2 inline-block bg-blue-700 px-5 py-3 text-center text-xs font-bold text-white hover:bg-blue-600"
               >
-                Start a Project
+                <span className="inline-flex items-center justify-center gap-2">
+                  Start a Project
+                  <ArrowRight aria-hidden="true" size={16} />
+                </span>
               </a>
             </div>
           </div>

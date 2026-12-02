@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowRight, Menu, MessageCircle, X } from "lucide-react";
 import { useState } from "react";
 
 const navigation = [
@@ -25,7 +26,7 @@ export default function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-white/30 bg-white/55 shadow-sm backdrop-blur-2xl">
+    <header className="sticky top-0 z-50 border-b border-[#686C71] bg-[#777B80] shadow-sm">
       <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-10">
         {/* TOP ROW: LOGO AND PROJECT ACTION */}
         <div className="flex h-[64px] items-center justify-between sm:h-[72px] lg:h-[76px]">
@@ -47,9 +48,10 @@ export default function SiteHeader() {
           {/* DESKTOP PROJECT ACTION */}
           <Link
             href="/contact"
-            className="hidden rounded-sm bg-slate-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 xl:inline-flex"
+            className="hidden items-center gap-2 rounded-sm bg-slate-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 xl:inline-flex"
           >
-            Start a Project
+            <span>Start a Project</span>
+            <ArrowRight aria-hidden="true" size={16} />
           </Link>
 
           {/* MOBILE AND TABLET MENU BUTTON */}
@@ -61,33 +63,17 @@ export default function SiteHeader() {
             onClick={() => setMenuOpen((open) => !open)}
             className="flex h-10 w-10 items-center justify-center rounded-md border border-slate-300/80 bg-white/70 backdrop-blur xl:hidden"
           >
-            <div className="relative h-5 w-5">
-              <span
-                className={`absolute left-0 top-1 block h-0.5 w-5 bg-slate-900 transition ${
-                  menuOpen ? "top-2 rotate-45" : ""
-                }`}
-              />
-              <span
-                className={`absolute left-0 top-2 block h-0.5 w-5 bg-slate-900 transition ${
-                  menuOpen ? "opacity-0" : ""
-                }`}
-              />
-              <span
-                className={`absolute left-0 top-3 block h-0.5 w-5 bg-slate-900 transition ${
-                  menuOpen ? "top-2 -rotate-45" : ""
-                }`}
-              />
-            </div>
+            <>{menuOpen ? <X aria-hidden="true" size={21} /> : <Menu aria-hidden="true" size={21} />}</>
           </button>
         </div>
 
         {/* DESKTOP NAVIGATION: SECOND ROW */}
-        <nav className="hidden flex-wrap items-center justify-center gap-x-5 gap-y-2 border-t border-slate-300/40 py-3 xl:flex 2xl:gap-x-8">
+        <nav className="hidden flex-wrap items-center justify-center gap-x-6 gap-y-3 border-t border-[#686C71] py-4 xl:flex 2xl:gap-x-8">
           {navigation.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              className="whitespace-nowrap text-sm font-medium text-slate-700 transition hover:text-blue-700"
+              className="whitespace-nowrap text-sm font-semibold text-[#E2E5E9] transition-colors duration-200 hover:text-[#8DB7FF]"
             >
               {item.label}
             </Link>
@@ -108,7 +94,7 @@ export default function SiteHeader() {
               key={item.href}
               href={item.href}
               onClick={() => setMenuOpen(false)}
-              className="block border-b border-slate-100 py-4 text-sm font-semibold text-slate-700 transition hover:text-blue-700"
+              className="block border-b border-slate-100 py-4 text-sm font-semibold text-[#333538] transition hover:text-blue-900"
             >
               {item.label}
             </Link>
@@ -118,9 +104,10 @@ export default function SiteHeader() {
             <Link
               href="/contact"
               onClick={() => setMenuOpen(false)}
-              className="rounded-md bg-slate-950 px-4 py-3 text-center text-xs font-bold text-white transition hover:bg-blue-700"
+              className="inline-flex items-center justify-center gap-2 rounded-md bg-slate-950 px-4 py-3 text-center text-xs font-bold text-white transition hover:bg-blue-700"
             >
-              Start a Project
+              <span>Start a Project</span>
+            <ArrowRight aria-hidden="true" size={16} />
             </Link>
 
             <a
@@ -128,9 +115,10 @@ export default function SiteHeader() {
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => setMenuOpen(false)}
-              className="rounded-md bg-[#25D366] px-4 py-3 text-center text-xs font-bold text-white"
+              className="inline-flex items-center justify-center gap-2 rounded-md bg-[#25D366] px-4 py-3 text-center text-xs font-bold text-white"
             >
-              WhatsApp
+              <MessageCircle aria-hidden="true" size={16} />
+              <span>WhatsApp</span>
             </a>
           </div>
         </nav>

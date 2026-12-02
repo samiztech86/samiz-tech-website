@@ -1,4 +1,6 @@
-﻿export default function WhatsAppButton({
+import { MessageCircle } from "lucide-react";
+
+export default function WhatsAppButton({
   label = "WhatsApp",
   message = "Hello Samiz Tech, I would like to discuss a project.",
   className = "",
@@ -14,9 +16,10 @@
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className={`transition ${className}`}
+      className={`inline-flex items-center gap-2 transition ${className}`}
     >
-      {label}
+      <MessageCircle aria-hidden="true" size={17} />
+      <span>{label}</span>
     </a>
   );
 }
