@@ -1,3 +1,4 @@
+
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import MarketplaceProductGallery from "@/components/MarketplaceProductGallery";
@@ -92,6 +93,81 @@ type PageProps = {
   params: Promise<{ slug: string }>;
 };
 
+const oukamuSeo: Record<
+  string,
+  {
+    title: string;
+    description: string;
+    keywords: string[];
+  }
+> = {
+  "OKJX-240": {
+    title: "OUKAMU OKJX-240 Straight-Through Cable Joint Nigeria",
+    description:
+      "Source the OUKAMU OKJX-240 straight-through cable joint in Nigeria. For 0.6/1kV cables, with a listed 70–240 mm² range. Request specifications and a supply quotation from Samiz Tech.",
+    keywords: [
+      "OUKAMU OKJX-240 Nigeria",
+      "OKJX-240 cable joint",
+      "straight-through cable joint Nigeria",
+      "0.6/1kV cable joint",
+      "70-240 mm2 cable joint",
+      "cable joint supplier Nigeria",
+    ],
+  },
+  "D-JFZ-300/50": {
+    title: "OUKAMU D-JFZ-300/50 Cable Splitter Nigeria",
+    description:
+      "Source the OUKAMU D-JFZ-300/50 single-core cable splitter in Nigeria. Listed for 240–300 mm² main cables and 6–50 mm² branch cables. Request project pricing and supply details.",
+    keywords: [
+      "OUKAMU D-JFZ-300/50 Nigeria",
+      "D-JFZ-300/50 cable splitter",
+      "single-core cable splitter Nigeria",
+      "240-300 mm2 main cable splitter",
+      "6-50 mm2 branch cable",
+      "cable splitter supplier Nigeria",
+    ],
+  },
+  "FH-YFQ-70/16": {
+    title: "OUKAMU FH-YFQ-70/16 Fire-Resistant Cable Joint",
+    description:
+      "Enquire about the OUKAMU FH-YFQ-70/16 fire-resistant cable branch joint in Nigeria. A 0.6/1kV product listed with an integrated T-connector. Request specifications and a quotation.",
+    keywords: [
+      "OUKAMU FH-YFQ-70/16",
+      "FH-YFQ-70/16 Nigeria",
+      "fire-resistant cable joint Nigeria",
+      "fire-resistant cable branch joint",
+      "0.6/1kV cable branch joint",
+      "OUKAMU cable products Nigeria",
+    ],
+  },
+  "ZR-YFQ-95/35": {
+    title: "OUKAMU ZR-YFQ-95/35 Flame-Retardant Cable Joint",
+    description:
+      "Enquire about the OUKAMU ZR-YFQ-95/35 flame-retardant low-voltage cable branch joint in Nigeria. Contact Samiz Tech for model-specific specifications, pricing and project supply.",
+    keywords: [
+      "OUKAMU ZR-YFQ-95/35",
+      "ZR-YFQ-95/35 Nigeria",
+      "flame-retardant cable joint Nigeria",
+      "low-voltage cable branch joint",
+      "0.6/1kV cable branch joint",
+      "industrial cable accessories Nigeria",
+    ],
+  },
+  "T-GJFZ-50/35": {
+    title: "OUKAMU T-GJFZ-50/35 Underground Waterproof Cable Joint",
+    description:
+      "Enquire about the OUKAMU T-GJFZ-50/35 underground waterproof cable branch joint in Nigeria. Request the manufacturer datasheet, confirmed cable compatibility, pricing and project supply details.",
+    keywords: [
+      "OUKAMU T-GJFZ-50/35",
+      "T-GJFZ-50/35 Nigeria",
+      "underground waterproof cable joint",
+      "waterproof cable branch joint Nigeria",
+      "underground cable accessories Nigeria",
+      "OUKAMU cable joint supplier Nigeria",
+    ],
+  },
+};
+
 export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
@@ -107,31 +183,49 @@ export async function generateMetadata({
 
   const { product, supplierName } = listing;
   const category = formatCategory(product.category);
-  const productDetails = [
-    product.brand ? `Brand: ${product.brand}.` : "",
-    product.model_number ? `Model: ${product.model_number}.` : "",
-  ].filter(Boolean).join(" ");
+
+  const modelNumber = product.model_number?.trim().toUpperCase() ?? "";
+
+  const isOukamu =
+    product.brand?.trim().toUpperCase() === "OUKAMU";
+
+  const specificSeo = isOukamu
+    ? oukamuSeo[modelNumber]
+    : undefined;
 
   const sourceDescription = product.description
+    .replace(/<[^>]*>/g, " ")
     .replace(/\s+/g, " ")
     .trim();
 
-  const description = [
-    `${product.name} in ${category}.`,
-    productDetails,
-    sourceDescription,
-    "Request product specifications, pricing and supply information from Samiz Tech Marketplace in Nigeria.",
+  const productDetails = [
+    product.brand ? `Brand: ${product.brand}.` : "",
+    product.model_number ? `Model: ${product.model_number}.` : "",
   ]
     .filter(Boolean)
-    .join(" ")
-    .slice(0, 300);
+    .join(" ");
+
+  const description = specificSeo?.description ??
+    [
+      `${product.name} in ${category}.`,
+      productDetails,
+      sourceDescription,
+      "Request product specifications, pricing and supply information from Samiz Tech Engineering Ltd in Nigeria.",
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .slice(0, 300);
 
   const canonical = `${siteUrl}/marketplace/products/${product.slug}`;
+
   const image = product.image_urls?.find(
     (url) => typeof url === "string" && /^https?:\/\//i.test(url),
   );
 
-  const title = `${product.name} | Samiz Tech Marketplace`;
+  const title =
+    specificSeo?.title ??
+    `${product.name} | Samiz Tech Marketplace`;
+
   const keywords = [
     product.name,
     product.brand ?? "",
@@ -142,22 +236,41 @@ export async function generateMetadata({
     `${product.name} price Nigeria`,
     "industrial equipment procurement Nigeria",
     "electrical equipment suppliers Nigeria",
-    "Samiz Tech Marketplace",
+    "electrical contractors Nigeria",
+    "electrical EPC companies Nigeria",
+    "industrial facilities Nigeria",
+    "real estate developers Nigeria",
+    "building contractors Nigeria",
+    "MEP contractors Nigeria",
+    "electrical wholesalers Nigeria",
+    "Samiz Tech Engineering Ltd",
     supplierName ?? "",
+    ...(specificSeo?.keywords ?? []),
   ].filter(Boolean);
 
   return {
     title,
     description,
-    alternates: { canonical },
+    alternates: {
+      canonical,
+    },
     openGraph: {
       type: "website",
       url: canonical,
-      siteName: "Samiz Tech Engineering Ltd.",
+      siteName: "Samiz Tech Engineering Ltd",
       locale: "en_NG",
       title,
       description,
-      ...(image ? { images: [{ url: image, alt: product.name }] } : {}),
+      ...(image
+        ? {
+            images: [
+              {
+                url: image,
+                alt: product.name,
+              },
+            ],
+          }
+        : {}),
     },
     twitter: {
       card: "summary_large_image",
@@ -165,17 +278,20 @@ export async function generateMetadata({
       description,
       ...(image ? { images: [image] } : {}),
     },
-    robots: { index: true, follow: true },
+    robots: {
+      index: true,
+      follow: true,
+    },
     keywords,
   };
 }
-
 
 function renderInlineMarkdown(text: string): ReactNode[] {
   return text.split(/(\*\*[^*]+\*\*)/g).map((part, index) => {
     if (part.startsWith("**") && part.endsWith("**")) {
       return <strong key={index}>{part.slice(2, -2)}</strong>;
     }
+
     return part;
   });
 }
@@ -218,6 +334,7 @@ function ProductDescription({
 
     if (heading) {
       flushBullets();
+
       elements.push(
         <h3
           key={`heading-${elements.length}`}
@@ -226,11 +343,12 @@ function ProductDescription({
           {heading[1]}
         </h3>
       );
+
       return;
     }
 
-    if (/^[-ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢]\s+/.test(line)) {
-      bullets.push(line.replace(/^[-ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢]\s+/, ""));
+    if (/^[-•]\s+/.test(line)) {
+      bullets.push(line.replace(/^[-•]\s+/, ""));
       return;
     }
 
@@ -250,6 +368,7 @@ function ProductDescription({
 
   return <div className="mt-3">{elements}</div>;
 }
+
 export default async function MarketplaceProductPage({
   params,
 }: PageProps) {
@@ -261,6 +380,7 @@ export default async function MarketplaceProductPage({
   }
 
   const { product, supplierName } = listing;
+
   const image = product.image_urls?.find(
     (url) => typeof url === "string" && /^https?:\/\//i.test(url),
   );
@@ -277,8 +397,15 @@ export default async function MarketplaceProductPage({
         >
           Marketplace
         </Link>
-        <span className="mx-2" aria-hidden="true">/</span>
-        <span aria-current="page" className="text-slate-900 dark:text-slate-100">
+
+        <span className="mx-2" aria-hidden="true">
+          /
+        </span>
+
+        <span
+          aria-current="page"
+          className="text-slate-900 dark:text-slate-100"
+        >
           {product.name}
         </span>
       </nav>
@@ -344,6 +471,7 @@ export default async function MarketplaceProductPage({
             <h2 className="text-lg font-semibold text-slate-950 dark:text-white">
               Product description
             </h2>
+
             <ProductDescription description={product.description} />
           </div>
 
@@ -365,6 +493,7 @@ export default async function MarketplaceProductPage({
                   ? "Continue to marketplace to buy"
                   : "Browse marketplace for alternatives"}
               </Link>
+
               <Link
                 href="/marketplace/how-it-works"
                 className="inline-flex items-center justify-center border border-slate-300 dark:border-slate-600 px-5 py-3 text-center text-sm font-semibold text-slate-900 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800"
@@ -374,6 +503,7 @@ export default async function MarketplaceProductPage({
             </div>
           )}
         </div>
+
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -383,8 +513,17 @@ export default async function MarketplaceProductPage({
               name: product.name,
               description: product.description,
               category: formatCategory(product.category),
-              ...(product.brand ? { brand: { "@type": "Brand", name: product.brand } } : {}),
-              ...(product.model_number ? { model: product.model_number } : {}),
+              ...(product.brand
+                ? {
+                    brand: {
+                      "@type": "Brand",
+                      name: product.brand,
+                    },
+                  }
+                : {}),
+              ...(product.model_number
+                ? { model: product.model_number }
+                : {}),
               ...(image ? { image: [image] } : {}),
               ...(product.price_type === "indicative" &&
               typeof product.indicative_price === "number" &&
