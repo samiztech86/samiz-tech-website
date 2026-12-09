@@ -1,5 +1,4 @@
-
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import MarketplaceProductGallery from "@/components/MarketplaceProductGallery";
 import Link from "next/link";
@@ -289,7 +288,11 @@ export async function generateMetadata({
 function renderInlineMarkdown(text: string): ReactNode[] {
   return text.split(/(\*\*[^*]+\*\*)/g).map((part, index) => {
     if (part.startsWith("**") && part.endsWith("**")) {
-      return <strong key={index}>{part.slice(2, -2)}</strong>;
+      return (
+        <strong key={index} className="font-bold text-slate-950">
+          {part.slice(2, -2)}
+        </strong>
+      );
     }
 
     return part;
@@ -311,7 +314,7 @@ function ProductDescription({
     elements.push(
       <ul
         key={`list-${elements.length}`}
-        className="my-3 list-disc space-y-2 pl-6 text-sm leading-7 text-slate-900 dark:text-slate-100"
+        className="my-4 list-disc space-y-3 pl-6 text-base leading-8 text-slate-800"
       >
         {bullets.map((item, index) => (
           <li key={index}>{renderInlineMarkdown(item)}</li>
@@ -338,7 +341,7 @@ function ProductDescription({
       elements.push(
         <h3
           key={`heading-${elements.length}`}
-          className="mt-6 text-base font-bold text-slate-950 dark:text-white"
+          className="mt-7 text-lg font-bold leading-7 text-slate-950"
         >
           {heading[1]}
         </h3>
@@ -357,7 +360,7 @@ function ProductDescription({
     elements.push(
       <p
         key={`paragraph-${elements.length}`}
-        className="my-3 text-sm leading-7 text-slate-900 dark:text-slate-100"
+        className="my-4 text-base leading-8 text-slate-800"
       >
         {renderInlineMarkdown(line)}
       </p>
@@ -366,7 +369,7 @@ function ProductDescription({
 
   flushBullets();
 
-  return <div className="mt-3">{elements}</div>;
+  return <div className="mt-4">{elements}</div>;
 }
 
 export default async function MarketplaceProductPage({
@@ -386,14 +389,14 @@ export default async function MarketplaceProductPage({
   );
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+    <main className="mx-auto w-full max-w-6xl bg-white px-4 py-10 text-slate-900 sm:px-6 lg:px-8">
       <nav
         aria-label="Breadcrumb"
-        className="mb-8 text-sm text-slate-700 dark:text-slate-300"
+        className="mb-8 text-sm font-medium text-slate-700"
       >
         <Link
           href="/marketplace"
-          className="hover:text-blue-800 dark:hover:text-blue-200 hover:underline"
+          className="hover:text-blue-800 hover:underline"
         >
           Marketplace
         </Link>
@@ -404,14 +407,14 @@ export default async function MarketplaceProductPage({
 
         <span
           aria-current="page"
-          className="text-slate-900 dark:text-slate-100"
+          className="text-slate-950"
         >
           {product.name}
         </span>
       </nav>
 
       <article className="grid gap-8 md:grid-cols-2 md:gap-12">
-        <div className="relative min-h-72 overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 md:min-h-96">
+        <div className="relative min-h-72 overflow-hidden border border-slate-300 bg-white md:min-h-96">
           <MarketplaceProductGallery
             images={product.image_urls ?? []}
             alt={product.name}
@@ -421,11 +424,11 @@ export default async function MarketplaceProductPage({
         </div>
 
         <div>
-          <p className="text-sm font-semibold uppercase tracking-wide text-blue-700 dark:text-blue-300">
+          <p className="text-sm font-bold uppercase tracking-wide text-blue-800">
             {formatCategory(product.category)}
           </p>
 
-          <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-950 dark:text-white sm:text-4xl">
+          <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
             {product.name}
           </h1>
 
@@ -436,16 +439,16 @@ export default async function MarketplaceProductPage({
           />
 
           {supplierName ? (
-            <p className="mt-3 text-sm text-slate-700 dark:text-slate-300">
+            <p className="mt-3 text-base font-medium text-slate-800">
               Listed by{" "}
-              <span className="font-semibold text-slate-900 dark:text-slate-100">
+              <span className="font-bold text-slate-950">
                 {supplierName}
               </span>
             </p>
           ) : null}
 
           {product.brand || product.model_number ? (
-            <p className="mt-3 text-sm text-slate-700 dark:text-slate-300">
+            <p className="mt-3 text-base font-medium text-slate-800">
               {[
                 product.brand ? `Brand: ${product.brand}` : null,
                 product.model_number
@@ -457,18 +460,18 @@ export default async function MarketplaceProductPage({
             </p>
           ) : null}
 
-          <p className="mt-6 text-2xl font-bold text-slate-950 dark:text-white">
+          <p className="mt-6 text-2xl font-bold text-slate-950">
             {formatPrice(product)}
           </p>
 
-          <p className="mt-2 text-sm text-slate-700 dark:text-slate-300">
+          <p className="mt-2 text-base leading-7 text-slate-800">
             {product.is_available
               ? "Confirm final specifications and availability with the supplier."
               : "Currently marked as unavailable. Contact Samiz Tech to enquire about alternatives."}
           </p>
 
-          <div className="mt-8 border-t border-slate-200 dark:border-slate-700 pt-6">
-            <h2 className="text-lg font-semibold text-slate-950 dark:text-white">
+          <div className="mt-8 border-t border-slate-300 pt-6">
+            <h2 className="text-xl font-bold text-slate-950">
               Product description
             </h2>
 
@@ -487,7 +490,7 @@ export default async function MarketplaceProductPage({
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link
                 href="/marketplace"
-                className="inline-flex items-center justify-center bg-blue-700 px-5 py-3 text-center text-sm font-semibold text-slate-950 dark:text-white hover:bg-blue-800"
+                className="inline-flex items-center justify-center bg-blue-800 px-5 py-3 text-center text-sm font-bold text-white hover:bg-blue-900"
               >
                 {product.is_available
                   ? "Continue to marketplace to buy"
@@ -496,7 +499,7 @@ export default async function MarketplaceProductPage({
 
               <Link
                 href="/marketplace/how-it-works"
-                className="inline-flex items-center justify-center border border-slate-300 dark:border-slate-600 px-5 py-3 text-center text-sm font-semibold text-slate-900 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800"
+                className="inline-flex items-center justify-center border border-slate-400 bg-white px-5 py-3 text-center text-sm font-bold text-slate-900 hover:bg-slate-100"
               >
                 How it works
               </Link>
