@@ -1,7 +1,6 @@
-
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 
 const WHATSAPP_NUMBER = "2348155721739";
 const HERO_IMAGE = "/images/samiz-energycare-hero.jpg";
@@ -289,64 +288,6 @@ export default function EnergyCarePage() {
 
   const [formError, setFormError] = useState("");
 
-  useEffect(() => {
-    document.title =
-      "Samiz EnergyCare | Electrical Maintenance & Technical Facility Management Nigeria";
-
-    const description =
-      "Samiz EnergyCare provides electrical infrastructure maintenance, solar and battery maintenance, inverter servicing and technical facility management for commercial buildings, estates and industrial facilities in Nigeria.";
-
-    let metaDescription = document.querySelector(
-      'meta[name="description"]'
-    ) as HTMLMetaElement | null;
-
-    if (!metaDescription) {
-      metaDescription = document.createElement("meta");
-      metaDescription.name = "description";
-      document.head.appendChild(metaDescription);
-    }
-
-    metaDescription.content = description;
-
-    const setMeta = (attribute: string, key: string, content: string) => {
-      let element = document.querySelector(
-        `meta[${attribute}="${key}"]`
-      ) as HTMLMetaElement | null;
-
-      if (!element) {
-        element = document.createElement("meta");
-        element.setAttribute(attribute, key);
-        document.head.appendChild(element);
-      }
-
-      element.content = content;
-    };
-
-    setMeta(
-      "property",
-      "og:title",
-      "Samiz EnergyCare | Technical Facility Management"
-    );
-    setMeta("property", "og:description", description);
-    setMeta("property", "og:type", "website");
-    setMeta(
-      "property",
-      "og:url",
-      "https://www.samiztech.com.ng/energy-store"
-    );
-    setMeta(
-      "property",
-      "og:image",
-      "https://www.samiztech.com.ng/images/samiz-energycare-hero.jpg"
-    );
-    setMeta("name", "twitter:card", "summary_large_image");
-    setMeta(
-      "name",
-      "twitter:title",
-      "Samiz EnergyCare | Technical Facility Management"
-    );
-    setMeta("name", "twitter:description", description);
-  }, []);
 
   function updateField(field: keyof typeof form, value: string) {
     setForm((current) => ({ ...current, [field]: value }));
@@ -1018,12 +959,18 @@ export default function EnergyCarePage() {
                 <h3 className="font-bold text-slate-900">
                   Direct enquiry
                 </h3>
-                <p className="mt-1 text-sm leading-6 text-slate-600">
+                <a
+                  href="tel:+2348155721739"
+                  className="mt-1 inline-block text-sm leading-6 text-blue-700 hover:text-blue-900"
+                >
                   +234 815 572 1739
-                </p>
-                <p className="text-sm text-slate-600">
+                </a>
+                <a
+                  href="mailto:info@samiztech.com.ng"
+                  className="block text-sm text-blue-700 hover:text-blue-900"
+                >
                   info@samiztech.com.ng
-                </p>
+                </a>
               </div>
             </div>
 
