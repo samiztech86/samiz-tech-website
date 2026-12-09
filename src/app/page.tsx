@@ -637,15 +637,15 @@ export default function Home() {
         <div className="relative mx-auto grid max-w-[1400px] items-center gap-8 px-5 py-8 sm:gap-10 sm:px-6 sm:py-10 lg:grid-cols-[0.9fr_1.1fr] lg:px-10 lg:py-28">
           <div className="rounded-2xl border border-white/10 bg-[#07111f]/55 p-5 shadow-xl backdrop-blur-md sm:p-7 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none lg:backdrop-blur-none">
             <div className="mb-7 flex items-center gap-3">
-              <span className="h-px w-12 bg-blue-500" />
-              <span className="text-xs font-bold uppercase tracking-[0.25em] text-blue-400">
+              <span className="h-px w-12 bg-[#F5D98E]" />
+              <span className="text-xs font-bold uppercase tracking-[0.25em] text-[#FFE4A3]">
                 ELECTRICAL ENGINEERING • SOLAR EPC • ENERGY INFRASTRUCTURE
               </span>
             </div>
 
             <h1 className="max-w-3xl text-3xl font-bold leading-[1.08] tracking-[-0.03em] text-white sm:text-5xl lg:text-6xl">
               Engineering infrastructure behind{" "}
-              <span className="text-blue-400">reliable power.</span>
+              <span className="text-[#FFE4A3]">reliable power.</span>
             </h1>
 
             <p className="mt-4 max-w-xl text-[13px] leading-6 text-slate-300 sm:mt-6 sm:text-base sm:leading-7 lg:mt-7 lg:text-lg lg:leading-8">
@@ -847,7 +847,7 @@ export default function Home() {
             <div>
               <div className="mb-6 flex items-center gap-3">
                 <span className="h-px w-10 bg-blue-500" />
-                <span className="text-xs font-bold uppercase tracking-[0.25em] text-blue-400">
+                <span className="text-xs font-bold uppercase tracking-[0.25em] text-[#FFE4A3]">
                   Samiz Technology
                 </span>
               </div>

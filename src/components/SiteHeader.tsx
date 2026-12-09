@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -10,7 +10,7 @@ const navigation = [
   { label: "Systems", href: "/systems" },
   { label: "EnergyOS", href: "/energyos" },
   { label: "Energy Tools", href: "/energy-tools" },
-  { label: "Energy Store", href: "/energy-store" },
+  { label: "Samiz EnergyCare", href: "/energy-store" },
   { label: "Marketplace", href: "/marketplace" },
   { label: "Resources", href: "/resources" },
   { label: "Projects", href: "/projects" },
@@ -67,13 +67,13 @@ export default function SiteHeader() {
           </button>
         </div>
 
-        {/* DESKTOP NAVIGATION: SECOND ROW */}
+        {/* DESKTOP NAVIGATION: METALLIC GOLD */}
         <nav className="hidden flex-wrap items-center justify-center gap-x-6 gap-y-3 border-t border-[#686C71] py-4 xl:flex 2xl:gap-x-8">
           {navigation.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              className="whitespace-nowrap text-sm font-semibold text-[#E2E5E9] transition-colors duration-200 hover:text-[#8DB7FF]"
+              className="whitespace-nowrap bg-gradient-to-b from-[#FFF1C2] via-[#FFE4A3] to-[#C18A2C] bg-clip-text text-sm font-bold text-transparent drop-shadow-[0_1px_1px_rgba(0,0,0,0.35)] transition duration-200 hover:-translate-y-0.5 hover:from-white hover:via-[#FFE8AD] hover:to-[#D6A84B] hover:drop-shadow-[0_2px_3px_rgba(0,0,0,0.45)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FFE4A3]"
             >
               {item.label}
             </Link>
@@ -94,7 +94,7 @@ export default function SiteHeader() {
               key={item.href}
               href={item.href}
               onClick={() => setMenuOpen(false)}
-              className="block border-b border-slate-100 py-4 text-sm font-semibold text-[#333538] transition hover:text-blue-900"
+              className="block border-b border-slate-100 bg-gradient-to-b from-[#A87518] via-[#C18B2C] to-[#805713] bg-clip-text py-4 text-sm font-bold text-transparent drop-shadow-[0_1px_0_rgba(193,139,44,0.12)] transition duration-200 hover:translate-x-1 hover:from-[#D6A84B] hover:via-[#A87518] hover:to-[#68450D] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C18B2C]"
             >
               {item.label}
             </Link>
@@ -107,7 +107,7 @@ export default function SiteHeader() {
               className="inline-flex items-center justify-center gap-2 rounded-md bg-slate-950 px-4 py-3 text-center text-xs font-bold text-white transition hover:bg-blue-700"
             >
               <span>Start a Project</span>
-            <ArrowRight aria-hidden="true" size={16} />
+              <ArrowRight aria-hidden="true" size={16} />
             </Link>
 
             <a

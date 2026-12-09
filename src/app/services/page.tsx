@@ -138,7 +138,7 @@ export default function ServicesPage() {
 
             <h1 className="text-5xl font-bold leading-[1.05] tracking-[-0.04em] text-white sm:text-6xl lg:text-7xl">
               Engineering solutions for the way energy is{" "}
-              <span className="text-blue-400">actually used.</span>
+              <span className="text-[#FFE4A3]">actually used.</span>
             </h1>
 
             <p className="mt-4 max-w-2xl text-[13px] leading-6 text-slate-300 sm:mt-6 sm:text-base sm:leading-7 lg:mt-7 lg:text-lg lg:leading-8">

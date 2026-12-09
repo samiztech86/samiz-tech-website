@@ -122,15 +122,15 @@ export default function ContactPage() {
         <div className="relative z-10 mx-auto max-w-[1400px] px-6 py-12 sm:py-16 lg:px-10 lg:py-32">
           <div className="max-w-4xl">
             <div className="mb-7 flex items-center gap-3">
-              <span className="h-px w-12 bg-blue-500" />
-              <span className="text-xs font-bold uppercase tracking-[0.25em] text-blue-400">
+              <span className="h-px w-12 bg-[#F5D98E]" />
+              <span className="text-xs font-bold uppercase tracking-[0.25em] text-[#FFE4A3]">
                 Project Enquiry
               </span>
             </div>
 
             <h1 className="text-5xl font-bold leading-[1.04] tracking-[-0.04em] text-white sm:text-6xl lg:text-7xl">
               Let's engineer your{" "}
-              <span className="text-blue-400">energy solution.</span>
+              <span className="text-[#FFE4A3]">energy solution.</span>
             </h1>
 
             <p className="mt-7 max-w-2xl text-lg leading-8 text-slate-300">

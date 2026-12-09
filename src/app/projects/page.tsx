@@ -138,7 +138,7 @@ export default function ProjectsPage() {
 
             <h1 className="text-5xl font-bold leading-[1.04] tracking-[-0.04em] text-white sm:text-6xl lg:text-7xl">
               Engineering energy systems that work in the{" "}
-              <span className="text-blue-400">real world.</span>
+              <span className="text-[#FFE4A3]">real world.</span>
             </h1>
 
             <p className="mt-7 max-w-3xl text-lg leading-8 text-slate-300">
