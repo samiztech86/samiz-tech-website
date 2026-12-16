@@ -204,18 +204,18 @@ export default function AdminDashboard() {
   ).length;
 
   return (
-    <main className="mx-auto min-h-screen w-full max-w-6xl bg-slate-950 px-5 py-10 text-white">
+    <main className="min-h-screen w-full max-w-none bg-[#EFF6FF] px-4 py-8 text-[#172033] sm:px-6 lg:px-8 xl:px-10">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-wider text-blue-200">
+          <p className="text-sm font-semibold uppercase tracking-wider text-blue-800">
             Samiz Tech Engineering Ltd
           </p>
 
-          <h1 className="mt-2 text-3xl font-bold text-white">
+          <h1 className="mt-2 text-3xl font-bold text-[#172554]">
             Engineering assessment orders
           </h1>
 
-          <p className="mt-2 text-sm leading-6 text-blue-100">
+          <p className="mt-2 text-sm leading-6 text-slate-800">
             Review paid remote energy assessments and update their delivery
             status.
           </p>
@@ -223,20 +223,26 @@ export default function AdminDashboard() {
 
         <div className="flex flex-wrap items-center gap-3">
           <a
+            href="/admin/operations"
+            className="rounded-lg border border-blue-700 bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800"
+          >
+            Samiz Operations
+          </a>
+          <a
             href="/admin/contact-enquiries"
-            className="rounded-lg border border-blue-300 bg-blue-950/40 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-900"
+            className="rounded-lg border border-blue-300 bg-[#DBEAFE] px-4 py-2 text-sm font-semibold text-blue-900 hover:bg-[#BFDBFE]"
           >
             Contact Enquiries
           </a>
           <a
             href="/admin/support"
-            className="rounded-lg border border-blue-300 bg-blue-950/40 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-900"
+            className="rounded-lg border border-blue-300 bg-[#DBEAFE] px-4 py-2 text-sm font-semibold text-blue-900 hover:bg-[#BFDBFE]"
           >
             Support Inbox
           </a>
           <a
             href="/admin/marketplace"
-            className="rounded-lg border border-blue-300 bg-blue-950/40 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-900"
+            className="rounded-lg border border-blue-300 bg-[#DBEAFE] px-4 py-2 text-sm font-semibold text-blue-900 hover:bg-[#BFDBFE]"
           >
             Marketplace Moderation
           </a>
@@ -252,7 +258,7 @@ export default function AdminDashboard() {
           <button
             type="button"
             onClick={() => void signOut()}
-            className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700"
+            className="rounded-lg bg-[#1D4ED8] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1E40AF]"
           >
             Sign out
           </button>
@@ -260,7 +266,7 @@ export default function AdminDashboard() {
       </header>
 
       <section className="mt-8 grid gap-4 sm:grid-cols-3">
-        <div className="rounded-xl border border-amber-200 bg-amber-50 p-5">
+        <div className="rounded-xl border border-blue-300 bg-[#DBEAFE] p-5 shadow-md">
           <p className="text-xs font-bold uppercase tracking-wider text-amber-700">
             Queued
           </p>
@@ -269,7 +275,7 @@ export default function AdminDashboard() {
           </p>
         </div>
 
-        <div className="rounded-xl border border-blue-200 bg-blue-50 p-5">
+        <div className="rounded-xl border border-blue-300 bg-[#DBEAFE] p-5 shadow-md">
           <p className="text-xs font-bold uppercase tracking-wider text-blue-700">
             In progress
           </p>
@@ -278,7 +284,7 @@ export default function AdminDashboard() {
           </p>
         </div>
 
-        <div className="rounded-xl border border-green-200 bg-green-50 p-5">
+        <div className="rounded-xl border border-blue-300 bg-[#DBEAFE] p-5 shadow-md">
           <p className="text-xs font-bold uppercase tracking-wider text-green-700">
             Delivered
           </p>
@@ -298,7 +304,7 @@ export default function AdminDashboard() {
       )}
 
       {loading ? (
-        <div className="mt-12 rounded-xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-600">
+        <div className="mt-12 rounded-xl border border-blue-300 bg-[#DBEAFE] p-10 text-center text-sm text-slate-900 shadow-md">
           Loading engineering orders...
         </div>
       ) : error ? (
@@ -313,11 +319,11 @@ export default function AdminDashboard() {
           </button>
         </div>
       ) : orders.length === 0 ? (
-        <div className="mt-12 rounded-xl border border-slate-200 bg-white p-10 text-center">
+        <div className="mt-12 rounded-xl border border-blue-300 bg-[#DBEAFE] p-10 text-center shadow-md">
           <p className="text-base font-semibold text-slate-800">
             No engineering orders yet
           </p>
-          <p className="mt-2 text-sm leading-6 text-blue-100">
+          <p className="mt-2 text-sm leading-6 text-slate-800">
             Paid remote assessments will appear here once they are submitted.
           </p>
         </div>
@@ -329,14 +335,14 @@ export default function AdminDashboard() {
             return (
               <li
                 key={order.id}
-                className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+                className="rounded-xl border border-blue-300 bg-[#DBEAFE] p-5 shadow-md"
               >
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                   <div className="min-w-0">
                     <p className="text-lg font-bold text-slate-900">
                       {order.customer_name}
                     </p>
-                    <p className="mt-1 truncate text-sm text-slate-600">
+                    <p className="mt-1 truncate text-sm text-slate-800">
                       {order.customer_email}
                       {order.customer_phone
                         ? ` · ${order.customer_phone}`
@@ -354,7 +360,7 @@ export default function AdminDashboard() {
                         order.order_status}
                     </span>
 
-                    <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold uppercase tracking-wider text-slate-700">
+                    <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold uppercase tracking-wider text-slate-800">
                       {order.payment_status}
                     </span>
                   </div>
@@ -362,7 +368,7 @@ export default function AdminDashboard() {
 
                 <dl className="mt-5 grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
                   <div>
-                    <dt className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                    <dt className="text-xs font-bold uppercase tracking-wider text-slate-800">
                       Amount
                     </dt>
                     <dd className="mt-1 font-semibold text-slate-900">
@@ -371,7 +377,7 @@ export default function AdminDashboard() {
                   </div>
 
                   <div>
-                    <dt className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                    <dt className="text-xs font-bold uppercase tracking-wider text-slate-800">
                       Paid at
                     </dt>
                     <dd className="mt-1 text-slate-800">
@@ -380,7 +386,7 @@ export default function AdminDashboard() {
                   </div>
 
                   <div>
-                    <dt className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                    <dt className="text-xs font-bold uppercase tracking-wider text-slate-800">
                       Property
                     </dt>
                     <dd className="mt-1 text-slate-800">
@@ -392,10 +398,10 @@ export default function AdminDashboard() {
                   </div>
 
                   <div>
-                    <dt className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                    <dt className="text-xs font-bold uppercase tracking-wider text-slate-800">
                       Reference
                     </dt>
-                    <dd className="mt-1 truncate font-mono text-xs text-slate-700">
+                    <dd className="mt-1 truncate font-mono text-xs text-slate-800">
                       {order.payment_reference}
                     </dd>
                   </div>
@@ -405,7 +411,7 @@ export default function AdminDashboard() {
                   <button
                     type="button"
                     onClick={() => setSelectedOrder(order)}
-                    className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-800 hover:border-blue-500"
+                    className="rounded-lg border border-blue-300 bg-[#DBEAFE] px-4 py-2 text-sm font-semibold text-blue-900 hover:border-blue-600 hover:bg-[#BFDBFE]"
                   >
                     View details
                   </button>
@@ -415,7 +421,7 @@ export default function AdminDashboard() {
                       type="button"
                       onClick={() => void updateStatus(order, "in_progress")}
                       disabled={isUpdating}
-                      className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
+                      className="rounded-lg bg-[#1D4ED8] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1E40AF] disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       {isUpdating ? "Updating..." : "Mark in progress"}
                     </button>
@@ -426,7 +432,7 @@ export default function AdminDashboard() {
                       type="button"
                       onClick={() => void updateStatus(order, "delivered")}
                       disabled={isUpdating}
-                      className="rounded-lg bg-green-700 px-4 py-2 text-sm font-semibold text-white hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-60"
+                      className="rounded-lg bg-[#1D4ED8] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1E40AF] disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       {isUpdating ? "Updating..." : "Mark delivered"}
                     </button>
@@ -439,9 +445,9 @@ export default function AdminDashboard() {
       )}
 
       {selectedOrder && (
-        <div className="fixed inset-0 z-40 flex items-end justify-center bg-slate-900/50 p-4 sm:items-center">
-          <div className="w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-xl">
-            <div className="flex items-start justify-between border-b border-slate-200 p-5">
+        <div className="fixed inset-0 z-40 flex items-end justify-center bg-blue-950/40 p-4 sm:items-center">
+          <div className="w-full max-w-2xl overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-xl">
+            <div className="flex items-start justify-between border-b border-blue-100 p-5">
               <div>
                 <p className="text-xs font-bold uppercase tracking-wider text-blue-700">
                   Order details
@@ -454,7 +460,7 @@ export default function AdminDashboard() {
               <button
                 type="button"
                 onClick={() => setSelectedOrder(null)}
-                className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-slate-400"
+                className="rounded-lg border border-blue-200 px-3 py-1.5 text-xs font-semibold text-blue-800 hover:border-blue-500 hover:bg-blue-50"
               >
                 Close
               </button>
@@ -463,25 +469,25 @@ export default function AdminDashboard() {
             <div className="max-h-[70vh] overflow-y-auto p-5">
               <dl className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <dt className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  <dt className="text-xs font-bold uppercase tracking-wider text-slate-800">
                     Order ID
                   </dt>
-                  <dd className="mt-1 break-all font-mono text-xs text-slate-700">
+                  <dd className="mt-1 break-all font-mono text-xs text-slate-800">
                     {selectedOrder.id}
                   </dd>
                 </div>
 
                 <div>
-                  <dt className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  <dt className="text-xs font-bold uppercase tracking-wider text-slate-800">
                     Payment reference
                   </dt>
-                  <dd className="mt-1 break-all font-mono text-xs text-slate-700">
+                  <dd className="mt-1 break-all font-mono text-xs text-slate-800">
                     {selectedOrder.payment_reference}
                   </dd>
                 </div>
 
                 <div>
-                  <dt className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  <dt className="text-xs font-bold uppercase tracking-wider text-slate-800">
                     Email
                   </dt>
                   <dd className="mt-1 break-all text-sm text-slate-800">
@@ -490,7 +496,7 @@ export default function AdminDashboard() {
                 </div>
 
                 <div>
-                  <dt className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  <dt className="text-xs font-bold uppercase tracking-wider text-slate-800">
                     Phone
                   </dt>
                   <dd className="mt-1 text-sm text-slate-800">
@@ -499,7 +505,7 @@ export default function AdminDashboard() {
                 </div>
 
                 <div>
-                  <dt className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  <dt className="text-xs font-bold uppercase tracking-wider text-slate-800">
                     Created
                   </dt>
                   <dd className="mt-1 text-sm text-slate-800">
@@ -508,7 +514,7 @@ export default function AdminDashboard() {
                 </div>
 
                 <div>
-                  <dt className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  <dt className="text-xs font-bold uppercase tracking-wider text-slate-800">
                     Paid
                   </dt>
                   <dd className="mt-1 text-sm text-slate-800">
@@ -518,7 +524,7 @@ export default function AdminDashboard() {
               </dl>
 
               <div className="mt-6">
-                <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                <p className="text-xs font-bold uppercase tracking-wider text-slate-800">
                   Assessment details
                 </p>
                 <pre className="mt-2 max-h-64 overflow-auto rounded-lg bg-slate-50 p-4 text-xs text-slate-800">
