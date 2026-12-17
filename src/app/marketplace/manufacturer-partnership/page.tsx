@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import Image from "next/image";
 
 export const metadata: Metadata = {
@@ -17,7 +17,7 @@ export default function ManufacturerPartnershipPage() {
           fill
           priority
           sizes="100vw"
-          className="object-cover object-center"
+          className="object-contain object-center sm:object-cover"
         />
         <div className="absolute inset-0 bg-slate-950/65" aria-hidden="true" />
 
