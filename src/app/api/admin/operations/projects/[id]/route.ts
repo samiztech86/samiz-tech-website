@@ -63,6 +63,7 @@ export async function GET(
       handoverResult,
       signoffResult,
       auditResult,
+      certificateResult,
     ] = await Promise.all([
       supabaseAdmin
         .from("operations_project_equipment")
@@ -104,6 +105,14 @@ export async function GET(
         .eq("project_id", id)
         .order("created_at", { ascending: false })
         .limit(100),
+
+      supabaseAdmin
+        .from("operations_project_certificates")
+        .select(
+          "id, certificate_number, project_reference, project_title, client_name, handover_date, issued_at, issuer_name, signatory_name, signatory_title",
+        )
+        .eq("project_id", id)
+        .maybeSingle(),
     ]);
 
     const results = [
@@ -112,6 +121,7 @@ export async function GET(
       handoverResult,
       signoffResult,
       auditResult,
+      certificateResult,
     ];
 
     const failed = results.find((result) => result.error);
@@ -127,6 +137,30 @@ export async function GET(
       );
     }
 
+    const certificate = certificateResult.data ?? null;
+    let certificateEmailDelivery = null;
+
+    if (certificate) {
+      const { data: delivery, error: deliveryError } = await supabaseAdmin
+        .from("operations_certificate_email_deliveries")
+        .select("status, attempt_count, last_attempt_at, sent_at, last_error")
+        .eq("certificate_id", certificate.id)
+        .maybeSingle();
+
+      if (deliveryError) {
+        console.error(
+          "Certificate email delivery status could not be loaded:",
+          deliveryError.message,
+        );
+        return respond(
+          { error: "Unable to load certificate delivery status." },
+          500,
+        );
+      }
+
+      certificateEmailDelivery = delivery;
+    }
+
     return respond({
       project,
       equipment: equipmentResult.data ?? [],
@@ -134,6 +168,8 @@ export async function GET(
       handoverRequests: handoverResult.data ?? [],
       signoffs: signoffResult.data ?? [],
       auditEvents: auditResult.data ?? [],
+      certificate,
+      certificateEmailDelivery,
     });
   } catch (error) {
     console.error(

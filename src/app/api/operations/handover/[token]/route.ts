@@ -20,17 +20,28 @@ function respond(body: unknown, status: number) {
 
 function validApplicationOrigin(request: NextRequest): boolean {
   const configured = process.env.NEXT_PUBLIC_APP_URL;
+  const suppliedOrigin = request.headers.get("origin");
 
-  if (!configured) return false;
+  if (!configured || !suppliedOrigin) return false;
 
   try {
     const expected = new URL(configured);
-    const suppliedOrigin = request.headers.get("origin");
+    const supplied = new URL(suppliedOrigin);
+
+    if (supplied.origin === expected.origin) {
+      return expected.protocol === "https:";
+    }
+
+    const isDevelopment = process.env.NODE_ENV === "development";
+    const isLoopback =
+      supplied.hostname === "localhost" ||
+      supplied.hostname === "127.0.0.1";
 
     return Boolean(
-      suppliedOrigin &&
-      new URL(suppliedOrigin).origin === expected.origin &&
-      (expected.protocol === "https:" || expected.hostname === "localhost"),
+      isDevelopment &&
+      isLoopback &&
+      supplied.protocol === "http:" &&
+      supplied.origin === new URL(request.url).origin
     );
   } catch {
     return false;

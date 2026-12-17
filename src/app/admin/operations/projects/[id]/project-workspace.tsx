@@ -78,6 +78,27 @@ function createChecklistDraft(rowId: number): ChecklistDraft {
     notes: "",
   };
 }
+type OperationsCertificate = {
+  id: string;
+  certificate_number: string;
+  project_reference: string;
+  project_title: string;
+  client_name: string;
+  handover_date: string;
+  issued_at: string;
+  issuer_name: string;
+  signatory_name: string;
+  signatory_title: string;
+};
+
+type CertificateEmailDelivery = {
+  status: "pending" | "sending" | "sent" | "failed" | "unknown";
+  attempt_count: number;
+  last_attempt_at: string | null;
+  sent_at: string | null;
+  last_error: string | null;
+} | null;
+
 type WorkspaceData = {
   project: Project;
   equipment: RecordItem[];
@@ -85,6 +106,8 @@ type WorkspaceData = {
   handoverRequests: RecordItem[];
   signoffs: RecordItem[];
   auditEvents: RecordItem[];
+  certificate: OperationsCertificate | null;
+  certificateEmailDelivery: CertificateEmailDelivery;
 };
 
 const panelClass =
@@ -198,6 +221,10 @@ export default function ProjectWorkspace({
   const [handoverError, setHandoverError] = useState("");
   const [handoverMessage, setHandoverMessage] = useState("");
   const [handoverUrl, setHandoverUrl] = useState("");
+  const [certificateEmailRetrying, setCertificateEmailRetrying] = useState(false);
+  const [certificateGenerating, setCertificateGenerating] = useState(false);
+  const [certificateActionError, setCertificateActionError] = useState("");
+  const [certificateActionMessage, setCertificateActionMessage] = useState("");
 
   const emptyEquipmentForm = {
     equipment_category: "",
@@ -358,13 +385,178 @@ export default function ProjectWorkspace({
     }
   }
 
+  async function closeProjectHandover() {
+    if (statusSaving || !data) return;
+
+    if (
+      data.project.status !== "client_accepted" ||
+      data.project.handed_over_at
+    ) {
+      setStatusError("This project is not eligible for final closure.");
+      return;
+    }
+
+    const confirmed = window.confirm(
+      `Close final handover for ${data.project.project_reference}?\n\nConfirm that the client genuinely accepted the handover, the sign-off is valid, and all installation, commissioning and handover checklist records have been reviewed.\n\nThis action permanently records the project as handed over.`
+    );
+
+    if (!confirmed) return;
+
+    setStatusSaving(true);
+    setStatusError("");
+    setStatusMessage("");
+
+    try {
+      const response = await fetch(
+        `/api/admin/operations/projects/${encodeURIComponent(projectId)}/close`,
+        {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({}),
+        },
+      );
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          result.error || "Unable to close final project handover."
+        );
+      }
+
+      await refreshChecklistWorkspace();
+      setStatusMessage(
+        result.certificatePending
+          ? "Final handover closed successfully. Certificate issuance is pending; use the certificate panel recovery action."
+          : result.certificate
+            ? `Final handover closed. Certificate ${result.certificate.certificateNumber} was issued.`
+            : "Final handover closed successfully. The project is now handed over."
+      );
+    } catch (err) {
+      setStatusError(
+        err instanceof Error
+          ? err.message
+          : "Unable to close final project handover."
+      );
+    } finally {
+      setStatusSaving(false);
+    }
+  }
+  async function retryCertificateEmail() {
+    if (certificateEmailRetrying || !data?.certificate) return;
+    if (data.certificateEmailDelivery?.status !== "failed") return;
+
+    setCertificateEmailRetrying(true);
+    setCertificateActionError("");
+    setCertificateActionMessage("");
+
+    try {
+      const response = await fetch(
+        `/api/admin/operations/projects/${encodeURIComponent(projectId)}/certificate/email`,
+        { method: "POST" },
+      );
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || "Unable to retry certificate email.");
+      }
+
+      await refreshChecklistWorkspace();
+      setCertificateActionMessage(
+        result.alreadySent
+          ? "The certificate was already recorded as sent."
+          : "Certificate email retry processed. Check the delivery status below.",
+      );
+    } catch (err) {
+      setCertificateActionError(
+        err instanceof Error ? err.message : "Unable to retry certificate email.",
+      );
+    } finally {
+      setCertificateEmailRetrying(false);
+    }
+  }
+  async function generateProjectCertificate() {
+    if (certificateGenerating || !data) return;
+    if (data.project.status !== "handed_over" || data.certificate) return;
+
+    const confirmed = window.confirm(
+      `Generate the installation certificate for ${data.project.project_reference}?\n\nThis is available only after final handover closure. The certificate will be archived and sent to the client's registered email where configured.`
+    );
+
+    if (!confirmed) return;
+
+    setCertificateGenerating(true);
+    setCertificateActionError("");
+    setCertificateActionMessage("");
+
+    try {
+      const response = await fetch(
+        `/api/admin/operations/projects/${encodeURIComponent(projectId)}/certificate/issue`,
+        {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+        },
+      );
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || "Unable to generate the certificate.");
+      }
+
+      await refreshChecklistWorkspace();
+      setCertificateActionMessage(
+        result.certificateEmailStatus === "sent"
+          ? "Certificate generated, archived and emailed successfully."
+          : "Certificate generated and archived. Check the client email delivery status below.",
+      );
+    } catch (err) {
+      setCertificateActionError(
+        err instanceof Error ? err.message : "Unable to generate the certificate.",
+      );
+      await refreshChecklistWorkspace().catch(() => undefined);
+    } finally {
+      setCertificateGenerating(false);
+    }
+  }
   async function createHandoverRequest(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     if (handoverSaving || !data) return;
 
+    const hasActiveInvitation = data.handoverRequests.some(
+      (item) => item.status === "pending" && !item.revoked_at,
+    );
+
+    const hasPreviousInvitation = data.handoverRequests.some(
+      (item) => item.status === "revoked" || item.status === "expired",
+    );
+
+    const isReplacement =
+      data.project.status === "handover_requested" &&
+      hasActiveInvitation;
+
+    const isReissue =
+      data.project.status === "handover_requested" &&
+      !hasActiveInvitation &&
+      hasPreviousInvitation;
+
+    const registeredEmail = data.project.client_email?.trim();
+
+    if (!registeredEmail) {
+      setHandoverError("This project has no registered client email. Update the project details before sending an invitation.");
+      return;
+    }
+
+    const actionDescription = isReplacement
+      ? "Replace the existing active invitation"
+      : isReissue
+        ? "Reissue the revoked or expired invitation"
+        : "Create a new client handover invitation";
+
     const confirmed = window.confirm(
-      `Create a secure client handover link for ${data.project.project_reference}?\n\nOnly proceed when the installation, commissioning and handover requirements have actually been completed.`
+      `${actionDescription} for ${data.project.project_reference}?\n\nThe invitation email will be sent to the registered client address: ${registeredEmail}.\n\nOnly proceed when the installation, commissioning and handover requirements have actually been completed.`
     );
 
     if (!confirmed) return;
@@ -383,8 +575,10 @@ export default function ProjectWorkspace({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             recipient_name: data.project.client_name,
-            recipient_email: data.project.client_email || undefined,
+            recipient_email: registeredEmail,
             expires_in_days: Number(handoverExpiryDays),
+            replace_pending: isReplacement,
+            reissue: isReissue,
           }),
         },
       );
@@ -392,7 +586,7 @@ export default function ProjectWorkspace({
       const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(result.error || "Unable to create the client handover link.");
+        throw new Error(result.error || "Unable to create the client handover invitation.");
       }
 
       if (!result.handover_url) {
@@ -401,7 +595,11 @@ export default function ProjectWorkspace({
 
       setHandoverUrl(String(result.handover_url));
       setHandoverMessage(
-        "Secure handover link created. Copy it and share it directly with the registered client. No email has been sent."
+        result.email_sent === true
+          ? `Handover invitation email sent successfully to ${registeredEmail}.`
+          : result.email_sent === false
+            ? `The invitation was created, but email delivery to ${registeredEmail} failed: ${result.email_error || "Unknown email error"}. The secure link is shown below.`
+            : "Secure handover link created. Email delivery was not confirmed."
       );
 
       await refreshChecklistWorkspace();
@@ -413,7 +611,6 @@ export default function ProjectWorkspace({
       setHandoverSaving(false);
     }
   }
-
   async function saveChecklistBatch(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setChecklistBatchError("");
@@ -433,7 +630,7 @@ export default function ProjectWorkspace({
       }
 
       if (row.item_description.trim().length < 3 || row.item_description.trim().length > 1000) {
-        setChecklistBatchError(`Task description in row ${index + 1} must contain 3–1000 characters.`);
+        setChecklistBatchError(`Task description in row ${index + 1} must contain 3â€“1000 characters.`);
         return;
       }
 
@@ -1012,9 +1209,17 @@ export default function ProjectWorkspace({
     const items = data.checklist.filter(
       (item) => item.checklist_stage === stage,
     );
+    const readinessItems = items.filter(
+      (item) =>
+        !(
+          stage === "handover" &&
+          String(item.item_description).trim() === "Obtain client handover acknowledgement."
+        ),
+    );
+
     const ready =
-      items.length > 0 &&
-      items.every(
+      readinessItems.length > 0 &&
+      readinessItems.every(
         (item) =>
           item.status === "passed" || item.status === "not_applicable",
       );
@@ -1030,10 +1235,17 @@ export default function ProjectWorkspace({
     (item) => item.status === "pending" && !item.revoked_at,
   );
 
+  const hasPreviousHandoverInvitation = data.handoverRequests.some(
+    (item) => item.status === "revoked" || item.status === "expired",
+  );
+
   const canCreateHandoverRequest =
-    project.status === "commissioning_completed" &&
     allHandoverStagesReady &&
-    !hasPendingHandoverRequest;
+    (
+      (project.status === "commissioning_completed" && !hasPendingHandoverRequest) ||
+      project.status === "handover_requested" &&
+        (hasPendingHandoverRequest || hasPreviousHandoverInvitation)
+    );
 
   return (
     <main className="min-h-screen bg-slate-50 px-4 py-6 sm:px-6 lg:px-8">
@@ -1106,6 +1318,16 @@ export default function ProjectWorkspace({
               </button>
             )}
 
+            {project.status === "client_accepted" && !project.handed_over_at && (
+              <button
+                type="button"
+                disabled={statusSaving}
+                onClick={() => void closeProjectHandover()}
+                className="rounded-lg bg-blue-700 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {statusSaving ? "Closing handover..." : "Complete final handover"}
+              </button>
+            )}
             {project.status === "commissioning_completed" && (
               <p className="text-sm font-medium text-slate-600">
                 Commissioning completed. Handover invitation is managed separately.
@@ -1310,7 +1532,7 @@ export default function ProjectWorkspace({
               {project.internal_notes || "No internal notes recorded."}
             </p>
             <p className="mt-3 text-xs text-amber-700">
-              Internal information — not intended for client display.
+              Internal information â€” not intended for client display.
             </p>
           </Section>
 
@@ -1506,7 +1728,7 @@ export default function ProjectWorkspace({
 
                                 onChange={(event) => updateEquipmentBatchField(row.rowId, "capacity_rating", event.target.value)}
 
-                                placeholder="e.g. 10kW, 4mm²" className="w-36 rounded border border-slate-300 px-2 py-2" />
+                                placeholder="e.g. 10kW, 4mmÂ²" className="w-36 rounded border border-slate-300 px-2 py-2" />
 
                             </td>
 
@@ -1951,12 +2173,18 @@ export default function ProjectWorkspace({
                               {item.completed_at ? <p className="mt-1 text-xs text-slate-500">Recorded: {dateLabel(item.completed_at)}</p> : null}
                             </div>
                             <div className="flex items-center gap-2">
-                              <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold">{headingLabel(String(item.status))}</span>
-                              <button type="button" onClick={() => startChecklistEdit(item)} className="rounded-lg border border-blue-200 px-3 py-1.5 text-xs font-semibold text-blue-700">Update</button>
+                              <span className={`rounded-full px-3 py-1 text-xs font-semibold ${String(item.item_description).trim().toLowerCase() === "obtain client handover acknowledgement." && String(item.status) === "passed" ? "bg-green-50 text-green-800" : "bg-slate-100 text-slate-700"}`}>{String(item.item_description).trim().toLowerCase() === "obtain client handover acknowledgement." ? (String(item.status) === "passed" ? "Acknowledgement received" : "Awaiting client acknowledgement") : headingLabel(String(item.status))}</span>
+                              {String(item.item_description).trim().toLowerCase() !== "obtain client handover acknowledgement." ? <button type="button" onClick={() => startChecklistEdit(item)} className="rounded-lg border border-blue-200 px-3 py-1.5 text-xs font-semibold text-blue-700">Update</button> : null}
                             </div>
                           </div>
 
-                          {editingChecklistId === item.id ? (
+                          {String(item.item_description).trim().toLowerCase() === "obtain client handover acknowledgement." ? (
+                            <p className="mt-3 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800">
+                              {String(item.status) === "passed" ? "The client acknowledgement has been recorded through the secure handover process." : "Awaiting client acknowledgement. The client must review the handover documentation and provide their acceptance through the secure client handover link. This item will be completed automatically when the client accepts."}
+                            </p>
+                          ) : null}
+
+                          {editingChecklistId === item.id && String(item.item_description).trim().toLowerCase() !== "obtain client handover acknowledgement." ? (
                             <form onSubmit={saveChecklistUpdate} className="mt-4 space-y-3 rounded-lg bg-slate-50 p-3">
                               <label className="block text-sm font-medium">
                                 Status
@@ -1994,7 +2222,7 @@ export default function ProjectWorkspace({
             <div className="mb-4 rounded-lg border border-slate-200 bg-slate-50 p-4">
               <h3 className="font-semibold text-slate-900">Handover readiness</h3>
               <p className="mt-1 text-sm text-slate-600">
-                The project must be at commissioning completed, with every checklist stage containing tasks marked Passed or Not applicable.
+                The project must have completed commissioning and all ordinary installation, commissioning and handover checklist tasks. A revoked or expired invitation can be reissued while the project awaits handover.
               </p>
 
               <div className="mt-3 space-y-2">
@@ -2024,9 +2252,10 @@ export default function ProjectWorkspace({
                 </p>
               ) : null}
 
-              {project.status !== "commissioning_completed" ? (
+              {project.status !== "commissioning_completed" &&
+              project.status !== "handover_requested" ? (
                 <p className="mt-2 text-sm text-amber-700">
-                  The project must reach Commissioning completed before a handover request can be created.
+                  The project must reach Commissioning completed or be awaiting handover before an invitation can be issued.
                 </p>
               ) : null}
 
@@ -2075,7 +2304,7 @@ export default function ProjectWorkspace({
                   disabled={!canCreateHandoverRequest || handoverSaving}
                   className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:bg-slate-300"
                 >
-                  {handoverSaving ? "Creating secure link..." : "Create client handover link"}
+                  {handoverSaving ? "Processing invitation..." : hasPendingHandoverRequest ? "Replace invitation & email client" : project.status === "handover_requested" ? "Reissue client handover invitation" : "Create & email client handover invitation"}
                 </button>
 
                 {handoverError ? (
@@ -2109,7 +2338,7 @@ export default function ProjectWorkspace({
                       Copy secure link
                     </button>
                     <p className="mt-2 text-xs text-slate-600">
-                      This is a private bearer link. Share it only with the registered client. It is not sent by email automatically.
+                      This is a private bearer link. The invitation is emailed to the registered client address. Share the link separately only when necessary.
                     </p>
                   </div>
                 ) : null}
@@ -2174,6 +2403,124 @@ export default function ProjectWorkspace({
           </Section>
 
           <div className="lg:col-span-2">
+          <div className="lg:col-span-2">
+            <Section title="Installation certificate">
+              {data.certificate ? (
+                <div className="space-y-4">
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div>
+                      <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
+                        Certificate number
+                      </p>
+                      <p className="mt-1 font-semibold text-slate-900">
+                        {data.certificate.certificate_number}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
+                        Issue date
+                      </p>
+                      <p className="mt-1 font-semibold text-slate-900">
+                        {dateLabel(data.certificate.issued_at)}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div>
+                    <p className="text-sm text-slate-600">
+                      {data.certificate.project_title} · {data.certificate.project_reference}
+                    </p>
+                    <p className="mt-1 text-xs text-slate-500">
+                      Issued by {data.certificate.issuer_name}
+                    </p>
+                  </div>
+
+                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
+                    <p className="text-sm font-semibold text-slate-800">
+                      Client email delivery
+                    </p>
+                    <p className="mt-1 text-sm text-slate-700">
+                      Status: {headingLabel(data.certificateEmailDelivery?.status || "pending")}
+                    </p>
+                    <p className="mt-1 text-xs text-slate-500">
+                      Attempts: {data.certificateEmailDelivery?.attempt_count ?? 0}
+                      {" · "}
+                      Last attempt: {dateLabel(data.certificateEmailDelivery?.last_attempt_at)}
+                    </p>
+
+                    {data.certificateEmailDelivery?.status === "unknown" ? (
+                      <p className="mt-2 text-sm text-amber-700">
+                        Delivery outcome is uncertain. Reconcile with the email provider before attempting another send.
+                      </p>
+                    ) : null}
+
+                    {data.certificateEmailDelivery?.status === "sending" ? (
+                      <p className="mt-2 text-sm text-slate-600">
+                        Email delivery is currently being processed.
+                      </p>
+                    ) : null}
+
+                    {data.certificateEmailDelivery?.status === "failed" ? (
+                      <button
+                        type="button"
+                        disabled={certificateEmailRetrying}
+                        onClick={() => void retryCertificateEmail()}
+                        className="mt-3 rounded-lg border border-blue-300 bg-white px-4 py-2 text-sm font-semibold text-blue-800 hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-60"
+                      >
+                        {certificateEmailRetrying ? "Retrying email..." : "Retry certificate email"}
+                      </button>
+                    ) : null}
+
+                    {data.certificateEmailDelivery?.status === "sent" ? (
+                      <p className="mt-2 text-sm font-medium text-green-700">
+                        Sent: {dateLabel(data.certificateEmailDelivery.sent_at)}
+                      </p>
+                    ) : null}
+                  </div>
+
+                  <a
+                    href={`/api/admin/operations/projects/${encodeURIComponent(projectId)}/certificate`}
+                    className="inline-flex rounded-lg bg-blue-700 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-800"
+                  >
+                    Download certificate PDF
+                  </a>
+
+                  {certificateActionError ? (
+                    <p className="text-sm text-red-700">{certificateActionError}</p>
+                  ) : null}
+                  {certificateActionMessage ? (
+                    <p className="text-sm text-green-700">{certificateActionMessage}</p>
+                  ) : null}
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  <p className="text-sm text-slate-600">
+                    {data.project.status === "handed_over"
+                      ? "Final handover is recorded, but no certificate record exists yet. Generate the certificate now."
+                      : "The certificate becomes available after final handover closure."}
+                  </p>
+                  <button
+                    type="button"
+                    disabled={certificateGenerating || data.project.status !== "handed_over"}
+                    onClick={() => void generateProjectCertificate()}
+                    className="rounded-lg bg-blue-700 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {certificateGenerating
+                      ? "Generating certificate..."
+                      : data.project.status === "handed_over"
+                        ? "Generate installation certificate"
+                        : "Generate installation certificate — available after final handover"}
+                  </button>
+                  {certificateActionError ? (
+                    <p role="alert" className="text-sm text-red-700">{certificateActionError}</p>
+                  ) : null}
+                  {certificateActionMessage ? (
+                    <p className="text-sm text-green-700">{certificateActionMessage}</p>
+                  ) : null}
+                </div>
+              )}
+            </Section>
+          </div>
             <Section title="Project audit history" count={data.auditEvents.length}>
               {data.auditEvents.length === 0 ? (
                 <Empty>No project audit events have been recorded.</Empty>

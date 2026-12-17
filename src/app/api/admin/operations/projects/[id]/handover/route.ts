@@ -2,6 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/admin/session";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { sendOperationsHandoverInvitation } from "@/lib/email/operations";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -122,6 +123,8 @@ export async function POST(
     const recipientName = payload.recipient_name;
     const recipientEmail = payload.recipient_email;
     const requestedDays = payload.expires_in_days ?? 7;
+    const replacePending = payload.replace_pending === true;
+    const reissue = payload.reissue === true;
 
     if (
       typeof recipientName !== "string" ||
@@ -188,6 +191,40 @@ export async function POST(
       );
     }
 
+    if (!normalizedEmail) {
+      return respond(
+        { error: "A registered client email is required before an invitation can be sent." },
+        400,
+      );
+    }
+
+    const { data: projectData, error: projectError } = await supabaseAdmin
+      .from("operations_projects")
+      .select("*")
+      .eq("id", id)
+      .single();
+
+    if (projectError || !projectData) {
+      return respond({ error: "Unable to load the project details." }, 404);
+    }
+
+    const projectDetails = projectData as Record<string, unknown>;
+    const registeredName = String(projectDetails.client_name ?? "").trim().toLowerCase();
+    const registeredEmail = String(projectDetails.client_email ?? "").trim().toLowerCase();
+
+    if (!registeredEmail || registeredEmail !== normalizedEmail) {
+      return respond(
+        { error: "The invitation email must match the email registered on this project." },
+        400,
+      );
+    }
+
+    if (registeredName !== recipientName.trim().toLowerCase()) {
+      return respond(
+        { error: "The recipient name must match the client registered on this project." },
+        400,
+      );
+    }
     const rawToken = randomBytes(32).toString("hex");
     const tokenHash = createHash("sha256")
       .update(rawToken, "utf8")
@@ -197,9 +234,14 @@ export async function POST(
       Date.now() + requestedDays * 24 * 60 * 60 * 1000,
     ).toISOString();
 
+    const rpcName = reissue
+      ? "reissue_operations_handover_request"
+      : replacePending
+        ? "replace_operations_handover_request"
+        : "create_operations_handover_request";
+
     const { data, error } = await supabaseAdmin.rpc(
-      "create_operations_handover_request",
-      {
+      rpcName,      {
         p_project_id: id,
         p_token_hash: tokenHash,
         p_recipient_name: recipientName.trim(),
@@ -253,6 +295,41 @@ export async function POST(
         );
       }
 
+      if (
+        message.includes("PROJECT_NOT_AWAITING_HANDOVER") ||
+        message.includes("NO_PREVIOUS_INVITATION_TO_REISSUE")
+      ) {
+        return respond(
+          {
+            error:
+              "This project has no eligible previous invitation to reissue, or it is not awaiting handover.",
+          },
+          409,
+        );
+      }
+
+      if (
+        message.includes("CLIENT_ACKNOWLEDGEMENT_MUST_REMAIN_PENDING") ||
+        message.includes("CLIENT_ACKNOWLEDGEMENT_ITEM_MISSING_OR_DUPLICATED")
+      ) {
+        return respond(
+          {
+            error:
+              "The mandatory client acknowledgement must exist exactly once and remain pending before a new invitation can be issued.",
+          },
+          409,
+        );
+      }
+
+      if (
+        message.includes("INVALID_REISSUE_PARAMETERS") ||
+        message.includes("INVALID_HANDOVER_EXPIRY")
+      ) {
+        return respond(
+          { error: "The invitation details or expiry period are invalid." },
+          400,
+        );
+      }
       console.error("Handover request creation failed:", message);
       return respond(
         { error: "Unable to create the handover request." },
@@ -285,15 +362,29 @@ export async function POST(
       );
     }
 
+    const emailResult = await sendOperationsHandoverInvitation({
+      recipient: normalizedEmail,
+      recipientName: recipientName.trim(),
+      projectReference: String(projectDetails.project_reference ?? "Samiz project"),
+      projectTitle: String(projectDetails.project_title ?? projectDetails.title ?? projectDetails.project_reference ?? "Project handover"),
+      projectLocation: String(projectDetails.project_location ?? projectDetails.location ?? ""),
+      handoverUrl,
+      expiresAt,
+    });
+
     return respond(
       {
         request: data,
         handover_url: handoverUrl,
         expires_at: expiresAt,
-        message:
-          "Handover request created. Copy and securely share this link with the intended recipient.",
+        email_sent: emailResult.success,
+        email_message_id: emailResult.success ? emailResult.messageId : null,
+        email_error: emailResult.success ? null : emailResult.error,
+        message: emailResult.success
+          ? `The handover invitation email was sent to ${normalizedEmail}.`
+          : `The invitation was created, but email delivery to ${normalizedEmail} failed. The secure link is available below.`,
       },
-      201,
+      replacePending || reissue ? 200 : 201,
     );
   } catch (error) {
     console.error(
