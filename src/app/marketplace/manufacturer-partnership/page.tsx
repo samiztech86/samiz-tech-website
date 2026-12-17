@@ -10,47 +10,50 @@ export const metadata: Metadata = {
 export default function ManufacturerPartnershipPage() {
   return (
     <main className="min-h-screen bg-slate-50 text-slate-900">
-      <section className="relative isolate overflow-hidden bg-slate-950 px-5 py-20 text-white sm:px-8">
-        <Image
-          src="/images/manufacturer-partnership-hero.jpg"
-          alt="Samiz Tech manufacturer partnership in electrical engineering and energy technology"
-          fill
-          priority
-          sizes="100vw"
-          className="object-contain object-center sm:object-cover"
-        />
-        <div className="absolute inset-0 bg-slate-950/65" aria-hidden="true" />
+      <section className="bg-slate-950 text-white">
+        <div className="relative aspect-video w-full overflow-hidden bg-slate-100">
+          <Image
+            src="/images/manufacturer-partnership-hero.jpg"
+            alt="Samiz Tech manufacturer partnership in electrical engineering and energy technology"
+            fill
+            priority
+            sizes="100vw"
+            className="object-contain object-center"
+          />
+        </div>
 
-        <div className="relative z-10 mx-auto max-w-6xl">
-          <p className="mb-4 text-sm font-semibold uppercase tracking-widest text-blue-300">
-            Samiz Tech Marketplace
-          </p>
+        <div className="px-5 py-14 sm:px-8 sm:py-16">
+          <div className="mx-auto max-w-6xl">
+            <p className="mb-4 text-sm font-semibold uppercase tracking-widest text-blue-300">
+              Samiz Tech Marketplace
+            </p>
 
-          <h1 className="max-w-4xl text-4xl font-bold leading-tight sm:text-5xl">
-            Bring Your Brand Closer to the Nigerian Market
-          </h1>
+            <h1 className="max-w-4xl text-4xl font-bold leading-tight sm:text-5xl">
+              Bring Your Brand Closer to the Nigerian Market
+            </h1>
 
-          <p className="mt-6 max-w-3xl text-lg leading-8 text-slate-100">
-            We work with manufacturers and established brands in solar,
-            electrical materials, power distribution, energy storage and
-            related technology to make their products accessible to customers
-            and project buyers through the Samiz Tech Marketplace.
-          </p>
+            <p className="mt-6 max-w-3xl text-lg leading-8 text-slate-100">
+              We work with manufacturers and established brands in solar,
+              electrical materials, power distribution, energy storage and
+              related technology to make their products accessible to customers
+              and project buyers through the Samiz Tech Marketplace.
+            </p>
 
-          <div className="mt-9 flex flex-wrap gap-4">
-            <a
-              href="/contact?service=Manufacturer%20Partnership"
-              className="inline-flex items-center justify-center bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-500"
-            >
-              Enquire About Partnership
-            </a>
+            <div className="mt-9 flex flex-wrap gap-4">
+              <a
+                href="/contact?service=Manufacturer%20Partnership"
+                className="inline-flex items-center justify-center bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-500"
+              >
+                Enquire About Partnership
+              </a>
 
-            <a
-              href="/marketplace"
-              className="inline-flex items-center justify-center border border-white/50 px-6 py-3 font-semibold text-white transition hover:bg-white/10"
-            >
-              Explore Marketplace
-            </a>
+              <a
+                href="/marketplace"
+                className="inline-flex items-center justify-center border border-white/50 px-6 py-3 font-semibold text-white transition hover:bg-white/10"
+              >
+                Explore Marketplace
+              </a>
+            </div>
           </div>
         </div>
       </section>
