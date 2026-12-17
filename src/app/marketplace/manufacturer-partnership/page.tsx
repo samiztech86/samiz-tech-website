@@ -18,7 +18,7 @@ export default function ManufacturerPartnershipPage() {
             fill
             priority
             sizes="100vw"
-            className="object-contain object-center"
+            className="object-cover object-center"
           />
         </div>
 
