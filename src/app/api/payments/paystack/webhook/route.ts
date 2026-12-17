@@ -392,6 +392,233 @@ export async function POST(request: NextRequest) {
      * Successful initial or recurring payment.
      */
     if (event.event === "charge.success") {
+      /*
+       * Manufacturer onboarding payment.
+       * This branch is deliberately isolated from Energy Tools subscriptions.
+       */
+      if (
+        metadata?.product ===
+        "samiz-manufacturer-onboarding"
+      ) {
+        const reference =
+          typeof data?.reference === "string"
+            ? data.reference.trim()
+            : "";
+
+        const paymentRequestId =
+          typeof metadata?.payment_request_id === "string"
+            ? metadata.payment_request_id
+            : "";
+
+        const contactEnquiryId =
+          typeof metadata?.contact_enquiry_id === "string"
+            ? metadata.contact_enquiry_id
+            : "";
+
+        const transactionId = Number(data?.id);
+
+        if (
+          !/^samiz-mfr-[0-9]{10,}-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(reference) ||
+          !paymentRequestId ||
+          !contactEnquiryId ||
+          data?.status !== "success" ||
+          !Number.isSafeInteger(transactionId) ||
+          transactionId <= 0 ||
+          Number(data?.amount) !== 25000000 ||
+          data?.currency !== "NGN"
+        ) {
+          console.error(
+            "Rejected invalid manufacturer onboarding webhook payload.",
+            { reference },
+          );
+
+          return NextResponse.json(
+            { error: "Invalid manufacturer payment event." },
+            { status: 400 },
+          );
+        }
+
+        const { data: paymentRequest, error: lookupError } =
+          await supabaseServer
+            .from("manufacturer_onboarding_payment_requests")
+            .select(
+              "id, contact_enquiry_id, customer_email, amount_kobo, currency, payment_status, paystack_transaction_id",
+            )
+            .eq("paystack_reference", reference)
+            .maybeSingle();
+
+        if (lookupError) {
+          console.error(
+            "Manufacturer payment webhook lookup failed:",
+            lookupError,
+          );
+
+          return NextResponse.json(
+            { error: "Unable to look up manufacturer payment." },
+            { status: 500 },
+          );
+        }
+
+        if (!paymentRequest) {
+          return NextResponse.json(
+            { error: "Manufacturer payment request not found." },
+            { status: 404 },
+          );
+        }
+
+        if (
+          paymentRequest.id !== paymentRequestId ||
+          paymentRequest.contact_enquiry_id !== contactEnquiryId ||
+          Number(paymentRequest.amount_kobo) !== 25000000 ||
+          paymentRequest.currency !== "NGN"
+        ) {
+          console.error(
+            "Manufacturer payment webhook metadata mismatch.",
+            { reference },
+          );
+
+          return NextResponse.json(
+            { error: "Manufacturer payment metadata mismatch." },
+            { status: 400 },
+          );
+        }
+
+        const customerEmail =
+          typeof data?.customer?.email === "string"
+            ? data.customer.email.trim().toLowerCase()
+            : "";
+
+        if (
+          customerEmail &&
+          customerEmail !==
+            String(paymentRequest.customer_email).trim().toLowerCase()
+        ) {
+          console.error(
+            "Manufacturer payment webhook customer email mismatch.",
+            { reference },
+          );
+
+          return NextResponse.json(
+            { error: "Manufacturer payment customer mismatch." },
+            { status: 400 },
+          );
+        }
+
+        const transactionIdText = String(transactionId);
+
+        if (paymentRequest.payment_status === "paid") {
+          if (
+            String(paymentRequest.paystack_transaction_id) !==
+            transactionIdText
+          ) {
+            console.error(
+              "Conflicting transaction ID for an already-paid manufacturer request.",
+              { reference },
+            );
+
+            return NextResponse.json(
+              { error: "Manufacturer payment transaction conflict." },
+              { status: 409 },
+            );
+          }
+
+          return NextResponse.json({
+            received: true,
+            manufacturerPayment: true,
+            duplicate: true,
+          });
+        }
+
+        if (paymentRequest.payment_status !== "pending") {
+          return NextResponse.json(
+            {
+              error:
+                "Manufacturer payment request is not in a payable state.",
+            },
+            { status: 409 },
+          );
+        }
+
+        const paidAt =
+          toIsoDate(data.paid_at ?? data.created_at) ??
+          new Date().toISOString();
+
+        const { data: updatedRequest, error: updateError } =
+          await supabaseServer
+            .from("manufacturer_onboarding_payment_requests")
+            .update({
+              payment_status: "paid",
+              paystack_transaction_id: transactionIdText,
+              paid_at: paidAt,
+              updated_at: new Date().toISOString(),
+            })
+            .eq("id", paymentRequest.id)
+            .eq("payment_status", "pending")
+            .select("id")
+            .maybeSingle();
+
+        if (updateError) {
+          console.error(
+            "Manufacturer payment webhook update failed:",
+            updateError,
+          );
+
+          return NextResponse.json(
+            { error: "Unable to update manufacturer payment." },
+            { status: 500 },
+          );
+        }
+
+        if (!updatedRequest) {
+          const { data: latestRequest, error: latestError } =
+            await supabaseServer
+              .from("manufacturer_onboarding_payment_requests")
+              .select("payment_status, paystack_transaction_id")
+              .eq("id", paymentRequest.id)
+              .maybeSingle();
+
+          if (latestError) {
+            console.error(
+              "Manufacturer payment reconciliation lookup failed:",
+              latestError,
+            );
+
+            return NextResponse.json(
+              { error: "Unable to reconcile manufacturer payment." },
+              { status: 500 },
+            );
+          }
+
+          if (
+            latestRequest?.payment_status === "paid" &&
+            String(latestRequest.paystack_transaction_id) ===
+              transactionIdText
+          ) {
+            return NextResponse.json({
+              received: true,
+              manufacturerPayment: true,
+              duplicate: true,
+            });
+          }
+
+          return NextResponse.json(
+            { error: "Manufacturer payment state conflict." },
+            { status: 409 },
+          );
+        }
+
+        console.log(
+          "Manufacturer onboarding payment confirmed:",
+          reference,
+        );
+
+        return NextResponse.json({
+          received: true,
+          manufacturerPayment: true,
+          duplicate: false,
+        });
+      }
+
       const plan =
         getPlanFromMetadata(
           metadata,

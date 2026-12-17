@@ -24,6 +24,7 @@ const SERVICES = [
   "EnergyOS",
   "Facility Maintenance",
   "Bulk Orders & Factory Pricing",
+  "Manufacturer Partnership",
   "Other",
 ] as const;
 
@@ -240,8 +241,8 @@ export async function POST(request: NextRequest) {
 
     await createAdminNotification({
       eventType: "contact_enquiry",
-      title: "New website project enquiry",
-      message: `${fullName} submitted a ${service || "general"} enquiry. Phone: ${phone}. Reference: ${enquiry.id}.`,
+      title: service === "Manufacturer Partnership" ? "New manufacturer partnership enquiry" : "New website project enquiry",
+      message: service === "Manufacturer Partnership" ? `${fullName} submitted a manufacturer partnership enquiry. Company: ${company || "Not provided"}. Phone: ${phone}. Reference: ${enquiry.id}.` : `${fullName} submitted a ${service || "general"} enquiry. Phone: ${phone}. Reference: ${enquiry.id}.`,
       entityType: "contact_enquiry",
       entityId: enquiry.id,
       metadata: {
@@ -251,9 +252,9 @@ export async function POST(request: NextRequest) {
         email: email || null,
         service: service || null,
       },
-      emailSubject: "Samiz Tech: new project enquiry",
+      emailSubject: service === "Manufacturer Partnership" ? "Samiz Tech: new manufacturer partnership enquiry" : "Samiz Tech: new project enquiry",
       emailLines: [
-        "A new project enquiry has been submitted through the Samiz Tech website.",
+        service === "Manufacturer Partnership" ? "A new manufacturer partnership enquiry has been submitted through the Samiz Tech website." : "A new project enquiry has been submitted through the Samiz Tech website.",
         "",
         `Reference: ${enquiry.id}`,
         `Name: ${fullName}`,

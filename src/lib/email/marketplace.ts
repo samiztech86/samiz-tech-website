@@ -220,3 +220,46 @@ export async function sendMarketplaceSupplierCampaignEmail(
 ) {
   return sendMarketplaceEmail(recipient, subject, message.split(/\r?\n/));
 }
+
+// Sends a manufacturer onboarding payment request to the enquiry's
+// customer email only. It does not approve or activate the manufacturer.
+export async function sendManufacturerOnboardingPaymentRequestEmail(details: {
+  recipient: string;
+  customerName: string;
+  companyName: string;
+  agreedScope: string;
+  agreedTerms: string;
+  checkoutUrl: string;
+  reference: string;
+}): Promise<MarketplaceEmailResult> {
+  const lines = [
+    `Hello ${details.customerName},`,
+    "",
+    "Samiz Tech Engineering Ltd is pleased to share the payment request for your manufacturer onboarding with the Samiz Tech marketplace.",
+    "",
+    `Company: ${details.companyName}`,
+    "One-time manufacturer onboarding fee: NGN 250,000",
+    "Payment currency: NGN",
+    "",
+    "Agreed onboarding scope:",
+    details.agreedScope,
+    "",
+    "Agreed commercial terms:",
+    details.agreedTerms,
+    "",
+    `Payment reference: ${details.reference}`,
+    `Secure Paystack checkout: ${details.checkoutUrl}`,
+    "",
+    "Please use the secure checkout link above to complete payment. This payment covers the agreed onboarding fee only; the marketplace sales commission remains a separate 5% charge on successfully completed marketplace sales.",
+    "",
+    "Payment does not automatically approve your company, verify your business credentials, or publish your company profile or products. Those steps remain subject to Samiz Tech's onboarding review.",
+    "",
+    "If you have questions about this payment request, please contact Samiz Tech Engineering Ltd before making payment.",
+  ];
+
+  return sendMarketplaceEmail(
+    details.recipient,
+    "Samiz Tech: Manufacturer onboarding payment request",
+    lines,
+  );
+}

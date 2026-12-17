@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 
@@ -17,6 +17,23 @@ type ContactEnquiry = {
   updated_at: string;
 };
 
+type ManufacturerPaymentRequest = {
+  id: string;
+  contact_enquiry_id: string;
+  customer_email: string;
+  amount_kobo: number;
+  currency: string;
+  agreed_scope: string;
+  agreed_terms: string;
+  payment_status: "pending" | "paid" | "failed" | "cancelled" | "expired";
+  paystack_reference: string;
+  checkout_url: string | null;
+  notification_status: "pending" | "sent" | "failed";
+  notification_sent_at: string | null;
+  paid_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
 const statusOptions: { value: EnquiryStatus; label: string }[] = [
   { value: "new", label: "New" },
   { value: "reviewing", label: "Reviewing" },
@@ -25,12 +42,12 @@ const statusOptions: { value: EnquiryStatus; label: string }[] = [
 ];
 
 function formatDate(value: string | null | undefined) {
-  if (!value) return "—";
+  if (!value) return "ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â";
 
   const date = new Date(value);
 
   return Number.isNaN(date.getTime())
-    ? "—"
+    ? "ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â"
     : date.toLocaleString("en-NG", {
         dateStyle: "medium",
         timeStyle: "short",
@@ -69,6 +86,14 @@ export default function ContactEnquiriesInbox() {
   const [changingStatus, setChangingStatus] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [paymentRequest, setPaymentRequest] = useState<ManufacturerPaymentRequest | null>(null);
+  const [paymentRequestLoading, setPaymentRequestLoading] = useState(false);
+  const [paymentRequestCreating, setPaymentRequestCreating] = useState(false);
+  const [agreedScope, setAgreedScope] = useState("");
+  const [agreedTerms, setAgreedTerms] = useState("");
+  const [agreementConfirmed, setAgreementConfirmed] = useState(false);
+  const [paymentError, setPaymentError] = useState("");
+  const [paymentNotice, setPaymentNotice] = useState("");
 
   const selected = enquiries.find((item) => item.id === selectedId) ?? null;
 
@@ -118,6 +143,73 @@ export default function ContactEnquiriesInbox() {
       void loadEnquiries();
     });
   }, [loadEnquiries]);
+  useEffect(() => {
+    if (!selected || selected.service !== "Manufacturer Partnership") {
+      setPaymentRequest(null);
+      setPaymentRequestLoading(false);
+      setAgreedScope("");
+      setAgreedTerms("");
+      setAgreementConfirmed(false);
+      setPaymentError("");
+      setPaymentNotice("");
+      return;
+    }
+
+    const enquiryId = selected.id;
+    const controller = new AbortController();
+
+    setPaymentRequest(null);
+    setPaymentRequestLoading(true);
+    setAgreedScope("");
+    setAgreedTerms("");
+    setAgreementConfirmed(false);
+    setPaymentError("");
+    setPaymentNotice("");
+
+    async function loadPaymentRequest() {
+      try {
+        const response = await fetch(
+          `/api/admin/manufacturer-onboarding-payments?enquiryId=${encodeURIComponent(enquiryId)}`,
+          {
+            method: "GET",
+            credentials: "same-origin",
+            cache: "no-store",
+            headers: { Accept: "application/json" },
+            signal: controller.signal,
+          },
+        );
+
+        if (response.status === 401 || response.status === 403) {
+          window.location.replace("/admin/login");
+          return;
+        }
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || "Unable to load payment request.");
+        }
+
+        if (!controller.signal.aborted) {
+          setPaymentRequest(data.paymentRequest ?? null);
+        }
+      } catch (err) {
+        if (!controller.signal.aborted) {
+          setPaymentError(
+            err instanceof Error ? err.message : "Unable to load payment request.",
+          );
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setPaymentRequestLoading(false);
+        }
+      }
+    }
+
+    void loadPaymentRequest();
+
+    return () => controller.abort();
+  }, [selected?.id, selected?.service]);
 
   const visibleEnquiries = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -141,8 +233,88 @@ export default function ContactEnquiriesInbox() {
     });
   }, [enquiries, filter, search]);
 
+  async function createManufacturerPaymentRequest() {
+    if (
+      !selected ||
+      selected.service !== "Manufacturer Partnership" ||
+      !selected.email ||
+      paymentRequest ||
+      paymentRequestCreating ||
+      !agreementConfirmed
+    ) {
+      return;
+    }
+
+    setPaymentRequestCreating(true);
+    setPaymentError("");
+    setPaymentNotice("");
+
+    try {
+      const response = await fetch("/api/admin/manufacturer-onboarding-payments", {
+        method: "POST",
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          enquiryId: selected.id,
+          agreedScope,
+          agreedTerms,
+          agreementConfirmed: true,
+        }),
+      });
+
+      if (response.status === 401 || response.status === 403) {
+        window.location.replace("/admin/login");
+        return;
+      }
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Unable to create payment request.");
+      }
+
+      const lookupResponse = await fetch(
+        `/api/admin/manufacturer-onboarding-payments?enquiryId=${encodeURIComponent(selected.id)}`,
+        {
+          method: "GET",
+          credentials: "same-origin",
+          cache: "no-store",
+          headers: { Accept: "application/json" },
+        },
+      );
+
+      if (lookupResponse.status === 401 || lookupResponse.status === 403) {
+        window.location.replace("/admin/login");
+        return;
+      }
+
+      const lookupData = await lookupResponse.json();
+
+      if (!lookupResponse.ok || !lookupData.paymentRequest) {
+        throw new Error(
+          "The request was created, but its saved details could not be reloaded. Refresh the enquiry before proceeding.",
+        );
+      }
+
+      setPaymentRequest(lookupData.paymentRequest as ManufacturerPaymentRequest);
+      setPaymentNotice(data.message || "Manufacturer payment request created.");
+      setAgreementConfirmed(false);
+    } catch (err) {
+      setPaymentError(
+        err instanceof Error ? err.message : "Unable to create payment request.",
+      );
+    } finally {
+      setPaymentRequestCreating(false);
+    }
+  }
+
   async function updateStatus(nextStatus: EnquiryStatus) {
     if (!selected || changingStatus || selected.status === nextStatus) return;
+
 
     setChangingStatus(true);
     setError("");
@@ -490,9 +662,327 @@ export default function ContactEnquiriesInbox() {
                   </div>
                 </div>
 
-                <p className="break-all border-t border-slate-700 pt-4 text-xs text-slate-500">
-                  Enquiry reference: {selected.id}
-                </p>
+                {selected.service === "Manufacturer Partnership" && (
+
+                  <section className="rounded-xl border border-blue-800 bg-slate-950 p-4 sm:p-5">
+
+                    <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+
+                      <div>
+
+                        <h3 className="text-base font-bold text-white">Manufacturer onboarding payment</h3>
+
+                        <p className="mt-1 text-sm text-slate-400">
+
+                          One-time onboarding fee: <strong className="text-white">₦250,000</strong>.
+
+                          The 5% marketplace sales commission is separate and applies to successfully completed marketplace sales.
+
+                        </p>
+
+                      </div>
+
+                      <span className="shrink-0 rounded-full bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-300">
+
+                        Admin payment request
+
+                      </span>
+
+                    </div>
+
+
+
+                    {paymentError && (
+
+                      <p role="alert" className="mt-4 rounded-lg border border-red-800 bg-red-950 p-3 text-sm text-red-200">
+
+                        {paymentError}
+
+                      </p>
+
+                    )}
+
+
+
+                    {paymentNotice && (
+
+                      <p role="status" className="mt-4 rounded-lg border border-green-800 bg-green-950 p-3 text-sm text-green-200">
+
+                        {paymentNotice}
+
+                      </p>
+
+                    )}
+
+
+
+                    {paymentRequestLoading ? (
+
+                      <p className="mt-4 text-sm text-slate-400">Checking existing payment requests...</p>
+
+                    ) : paymentRequest ? (
+
+                      <div className="mt-4 space-y-3 rounded-lg border border-slate-700 bg-slate-900 p-4">
+
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+
+                          <p className="font-semibold text-white">Payment request record</p>
+
+                          <span className="rounded-full bg-slate-800 px-3 py-1 text-xs font-bold uppercase text-slate-200">
+
+                            {paymentRequest.payment_status}
+
+                          </span>
+
+                        </div>
+
+                        <dl className="grid gap-3 text-sm sm:grid-cols-2">
+
+                          <div>
+
+                            <dt className="text-xs text-slate-400">Amount</dt>
+
+                            <dd className="mt-1 font-semibold text-white">₦250,000 NGN</dd>
+
+                          </div>
+
+                          <div>
+
+                            <dt className="text-xs text-slate-400">Customer email</dt>
+
+                            <dd className="mt-1 break-all text-slate-200">{paymentRequest.customer_email}</dd>
+
+                          </div>
+
+                          <div>
+
+                            <dt className="text-xs text-slate-400">Payment reference</dt>
+
+                            <dd className="mt-1 break-all font-mono text-xs text-slate-200">{paymentRequest.paystack_reference}</dd>
+
+                          </div>
+
+                          <div>
+
+                            <dt className="text-xs text-slate-400">Payment email notification</dt>
+
+                            <dd className="mt-1 text-slate-200">{paymentRequest.notification_status}</dd>
+
+                          </div>
+
+                        </dl>
+
+                        <div className="border-t border-slate-700 pt-3">
+
+                          <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Agreed onboarding scope</p>
+
+                          <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-slate-200">{paymentRequest.agreed_scope}</p>
+
+                          <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-slate-400">Agreed commercial terms</p>
+
+                          <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-slate-200">{paymentRequest.agreed_terms}</p>
+
+                        </div>
+
+                        {paymentRequest.paid_at && (
+
+                          <p className="text-sm text-green-300">Payment confirmed: {formatDate(paymentRequest.paid_at)}</p>
+
+                        )}
+
+                        {paymentRequest.payment_status === "pending" && paymentRequest.checkout_url && (
+
+                          <a
+
+                            href={paymentRequest.checkout_url}
+
+                            target="_blank"
+
+                            rel="noopener noreferrer"
+
+                            className="inline-flex min-h-11 items-center justify-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500"
+
+                          >
+
+                            Open Paystack checkout
+
+                          </a>
+
+                        )}
+
+                        {paymentRequest.payment_status !== "paid" && (
+
+                          <p className="text-xs leading-5 text-amber-300">
+
+                            An existing request is recorded. Do not create another request or send a new checkout link until this payment has been reconciled.
+
+                          </p>
+
+                        )}
+
+                      </div>
+
+                    ) : (
+
+                      <div className="mt-4 space-y-4">
+
+                        {!selected.email ? (
+
+                          <p className="rounded-lg border border-amber-800 bg-amber-950 p-3 text-sm text-amber-200">
+
+                            This enquiry has no customer email address. A payment request cannot be created until the correct customer email is available.
+
+                          </p>
+
+                        ) : (
+
+                          <>
+
+                            <p className="text-sm text-slate-300">
+
+                              The payment request will be sent to <strong className="break-all text-white">{selected.email}</strong>.
+
+                              Confirm the scope and commercial terms with the manufacturer before initiating payment.
+
+                            </p>
+
+                            <div>
+
+                              <label htmlFor="manufacturer-agreed-scope" className="block text-sm font-semibold text-slate-200">
+
+                                Agreed onboarding scope
+
+                              </label>
+
+                              <textarea
+
+                                id="manufacturer-agreed-scope"
+
+                                value={agreedScope}
+
+                                onChange={(event) => setAgreedScope(event.target.value)}
+
+                                minLength={10}
+
+                                maxLength={3000}
+
+                                rows={4}
+
+                                placeholder="Describe the onboarding deliverables and agreed scope..."
+
+                                className="mt-2 w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-sm text-white placeholder:text-slate-500"
+
+                              />
+
+                              <p className="mt-1 text-xs text-slate-500">{agreedScope.trim().length}/3000 characters (minimum 10)</p>
+
+                            </div>
+
+                            <div>
+
+                              <label htmlFor="manufacturer-agreed-terms" className="block text-sm font-semibold text-slate-200">
+
+                                Agreed commercial terms
+
+                              </label>
+
+                              <textarea
+
+                                id="manufacturer-agreed-terms"
+
+                                value={agreedTerms}
+
+                                onChange={(event) => setAgreedTerms(event.target.value)}
+
+                                minLength={10}
+
+                                maxLength={3000}
+
+                                rows={4}
+
+                                placeholder="Record the fee, payment understanding, responsibilities and any agreed conditions..."
+
+                                className="mt-2 w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-sm text-white placeholder:text-slate-500"
+
+                              />
+
+                              <p className="mt-1 text-xs text-slate-500">{agreedTerms.trim().length}/3000 characters (minimum 10)</p>
+
+                            </div>
+
+                            <label className="flex items-start gap-3 text-sm leading-6 text-slate-300">
+
+                              <input
+
+                                type="checkbox"
+
+                                checked={agreementConfirmed}
+
+                                onChange={(event) => setAgreementConfirmed(event.target.checked)}
+
+                                className="mt-1 size-4 shrink-0 accent-blue-500"
+
+                              />
+
+                              <span>
+
+                                I confirm that Samiz Tech Engineering Ltd and this manufacturer have discussed and agreed to the onboarding scope, the ₦250,000 one-time fee and the commercial terms recorded above. I am authorised to initiate this payment request.
+
+                              </span>
+
+                            </label>
+
+                            <button
+
+                              type="button"
+
+                              onClick={() => void createManufacturerPaymentRequest()}
+
+                              disabled={
+
+                                paymentRequestCreating ||
+
+                                !agreementConfirmed ||
+
+                                agreedScope.trim().length < 10 ||
+
+                                agreedScope.trim().length > 3000 ||
+
+                                agreedTerms.trim().length < 10 ||
+
+                                agreedTerms.trim().length > 3000
+
+                              }
+
+                              className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+
+                            >
+
+                              {paymentRequestCreating ? "Creating payment request..." : "Create and email payment request"}
+
+                            </button>
+
+                          </>
+
+                        )}
+
+                      </div>
+
+                    )}
+
+
+
+                    <p className="mt-4 border-t border-slate-800 pt-3 text-xs leading-5 text-slate-500">
+
+                      Payment confirmation does not automatically approve the manufacturer, verify company credentials, or publish its profile or products. Those steps remain subject to Samiz Tech's onboarding review. Existing manufacturer agreements remain subject to their original terms.
+
+                    </p>
+
+                  </section>
+
+                )}
+
+
               </div>
             </article>
           )}

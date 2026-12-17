@@ -1,4 +1,5 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
+import Image from "next/image";
 
 export const metadata: Metadata = {
   title: "Manufacturer Partnership | Samiz Tech Marketplace",
@@ -9,8 +10,18 @@ export const metadata: Metadata = {
 export default function ManufacturerPartnershipPage() {
   return (
     <main className="min-h-screen bg-slate-50 text-slate-900">
-      <section className="bg-slate-950 px-5 py-20 text-white sm:px-8">
-        <div className="mx-auto max-w-6xl">
+      <section className="relative isolate overflow-hidden bg-slate-950 px-5 py-20 text-white sm:px-8">
+        <Image
+          src="/images/manufacturer-partnership-hero.jpg"
+          alt="Samiz Tech manufacturer partnership in electrical engineering and energy technology"
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-center"
+        />
+        <div className="absolute inset-0 bg-slate-950/65" aria-hidden="true" />
+
+        <div className="relative z-10 mx-auto max-w-6xl">
           <p className="mb-4 text-sm font-semibold uppercase tracking-widest text-blue-300">
             Samiz Tech Marketplace
           </p>
@@ -19,7 +30,7 @@ export default function ManufacturerPartnershipPage() {
             Bring Your Brand Closer to the Nigerian Market
           </h1>
 
-          <p className="mt-6 max-w-3xl text-lg leading-8 text-slate-300">
+          <p className="mt-6 max-w-3xl text-lg leading-8 text-slate-100">
             We work with manufacturers and established brands in solar,
             electrical materials, power distribution, energy storage and
             related technology to make their products accessible to customers
@@ -28,7 +39,7 @@ export default function ManufacturerPartnershipPage() {
 
           <div className="mt-9 flex flex-wrap gap-4">
             <a
-              href="mailto:info@samiztech.com.ng?subject=Manufacturer%20Partnership%20Enquiry"
+              href="/contact?service=Manufacturer%20Partnership"
               className="inline-flex items-center justify-center bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-500"
             >
               Enquire About Partnership
@@ -36,7 +47,7 @@ export default function ManufacturerPartnershipPage() {
 
             <a
               href="/marketplace"
-              className="inline-flex items-center justify-center border border-white/30 px-6 py-3 font-semibold text-white transition hover:bg-white/10"
+              className="inline-flex items-center justify-center border border-white/50 px-6 py-3 font-semibold text-white transition hover:bg-white/10"
             >
               Explore Marketplace
             </a>
@@ -89,7 +100,7 @@ export default function ManufacturerPartnershipPage() {
             <p className="text-sm text-slate-500">
               One-time manufacturer onboarding fee
             </p>
-            <p className="mt-1 text-3xl font-bold">&#8358;500,000</p>
+            <p className="mt-1 text-3xl font-bold">&#8358;250,000</p>
           </div>
 
           <div className="my-6 border-t border-slate-200" />
@@ -107,13 +118,15 @@ export default function ManufacturerPartnershipPage() {
           <div className="my-6 border-t border-slate-200" />
 
           <p className="text-sm leading-6 text-slate-600">
-            The onboarding fee is separate from the sales commission.
-            Strategic partnership arrangements may be discussed and agreed
-            separately where appropriate.
+            The one-time onboarding fee is separate from the 5% marketplace
+            sales commission. The onboarding scope, fee and applicable terms
+            will be discussed and agreed by both parties before payment is
+            initiated. Any existing partnership agreement remains subject
+            to its agreed terms.
           </p>
 
           <a
-            href="mailto:info@samiztech.com.ng?subject=Manufacturer%20Partnership%20Enquiry"
+            href="/contact?service=Manufacturer%20Partnership"
             className="mt-7 flex w-full items-center justify-center bg-blue-600 px-5 py-3 text-center font-semibold text-white transition hover:bg-blue-500"
           >
             Contact Our Team
