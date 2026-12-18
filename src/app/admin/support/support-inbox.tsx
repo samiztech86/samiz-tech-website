@@ -285,14 +285,14 @@ export default function SupportInbox() {
   );
 
   return (
-    <main className="mx-auto min-h-screen w-full max-w-7xl bg-slate-950 px-4 py-8 text-white sm:px-6 lg:px-8">
+    <main className="min-h-screen w-full max-w-none bg-[#EFF6FF] px-4 py-8 text-[#172033] sm:px-6 lg:px-8">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-wider text-blue-300">
+          <p className="text-sm font-semibold uppercase tracking-wider text-blue-800">
             Samiz Tech Engineering Ltd
           </p>
           <h1 className="mt-2 text-3xl font-bold">Customer Support Inbox</h1>
-          <p className="mt-2 text-sm text-slate-300">
+          <p className="mt-2 text-sm text-[#172554]">
             Review customer messages and manage support conversations.
           </p>
         </div>
@@ -300,27 +300,27 @@ export default function SupportInbox() {
         <div className="flex flex-wrap gap-3">
           <a
             href="/admin"
-            className="rounded-lg border border-slate-600 px-4 py-2 text-sm font-semibold text-white hover:border-blue-400"
+            className="rounded-lg border border-blue-300 px-4 py-2 text-sm font-semibold text-[#172033] hover:border-blue-500"
           >
             Admin dashboard
           </a>
           <a
             href="/admin/marketplace"
-            className="rounded-lg border border-slate-600 px-4 py-2 text-sm font-semibold text-white hover:border-blue-400"
+            className="rounded-lg border border-blue-300 px-4 py-2 text-sm font-semibold text-[#172033] hover:border-blue-500"
           >
             Marketplace
           </a>
           <button
             type="button"
             onClick={() => void loadConversations(false)}
-            className="rounded-lg border border-slate-600 px-4 py-2 text-sm font-semibold hover:border-blue-400"
+            className="rounded-lg border border-blue-300 px-4 py-2 text-sm font-semibold hover:border-blue-500"
           >
             Refresh
           </button>
           <button
             type="button"
             onClick={() => void signOut()}
-            className="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-slate-900 hover:bg-slate-200"
+            className="rounded-lg bg-[#DBEAFE] px-4 py-2 text-sm font-semibold text-[#172033] hover:bg-[#BFDBFE]"
           >
             Sign out
           </button>
@@ -333,36 +333,36 @@ export default function SupportInbox() {
           { label: "Waiting", value: conversations.filter((item) => item.status === "waiting").length },
           { label: "Resolved", value: conversations.filter((item) => item.status === "resolved").length },
         ].map((item) => (
-          <div key={item.label} className="rounded-xl border border-slate-700 bg-slate-900 p-4">
-            <p className="text-xs font-bold uppercase tracking-wider text-slate-400">{item.label}</p>
+          <div key={item.label} className="rounded-xl border border-blue-300 bg-[#DBEAFE] p-4">
+            <p className="text-sm font-bold uppercase tracking-wider text-slate-700">{item.label}</p>
             <p className="mt-1 text-2xl font-bold">{item.value}</p>
           </div>
         ))}
       </section>
 
       {error && (
-        <p role="alert" className="mt-5 rounded-lg border border-red-800 bg-red-950 p-4 text-sm text-red-200">
+        <p role="alert" className="mt-5 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">
           {error}
         </p>
       )}
 
       <section className="mt-6 grid min-h-[650px] gap-4 lg:grid-cols-[minmax(280px,0.85fr)_minmax(0,1.6fr)]">
-        <aside className="overflow-hidden rounded-xl border border-slate-700 bg-slate-900">
-          <div className="border-b border-slate-700 p-4">
+        <aside className="overflow-hidden rounded-xl border border-blue-300 bg-[#DBEAFE]">
+          <div className="border-b border-blue-300 p-4">
             <div className="flex items-center justify-between gap-3">
               <h2 className="font-bold">Conversations</h2>
-              <span className="rounded-full bg-slate-800 px-2.5 py-1 text-xs text-slate-300">
+              <span className="rounded-full bg-[#BFDBFE] px-2.5 py-1 text-sm text-[#172554]">
                 {visibleConversations.length}
               </span>
             </div>
-            <label className="mt-3 block text-xs font-semibold text-slate-400" htmlFor="support-filter">
+            <label className="mt-3 block text-sm font-semibold text-slate-700" htmlFor="support-filter">
               Filter by status
             </label>
             <select
               id="support-filter"
               value={filter}
               onChange={(event) => setFilter(event.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-600 bg-slate-950 px-3 py-2 text-sm text-white"
+              className="mt-1 w-full rounded-lg border border-blue-300 bg-[#DBEAFE] px-3 py-2 text-sm text-[#172033]"
             >
               <option value="all">All conversations</option>
               <option value="open">Open</option>
@@ -372,38 +372,38 @@ export default function SupportInbox() {
           </div>
 
           {loadingList ? (
-            <p className="p-5 text-sm text-slate-400">Loading conversations…</p>
+            <p className="p-5 text-sm text-slate-700">Loading conversations…</p>
           ) : visibleConversations.length === 0 ? (
             <div className="p-5">
-              <p className="text-sm font-semibold text-slate-200">No conversations found</p>
-              <p className="mt-1 text-sm text-slate-400">
+              <p className="text-sm font-semibold text-[#172033]">No conversations found</p>
+              <p className="mt-1 text-sm text-slate-700">
                 New customer messages will appear here.
               </p>
             </div>
           ) : (
             <ul className="max-h-[680px] overflow-y-auto">
               {visibleConversations.map((conversation) => (
-                <li key={conversation.id} className="border-b border-slate-800 last:border-b-0">
+                <li key={conversation.id} className="border-b border-blue-200 last:border-b-0">
                   <button
                     type="button"
                     onClick={() => setSelectedId(conversation.id)}
-                    className={`w-full p-4 text-left hover:bg-slate-800 ${
-                      selectedId === conversation.id ? "bg-slate-800 ring-1 ring-inset ring-blue-500" : ""
+                    className={`w-full p-4 text-left hover:bg-[#BFDBFE] ${
+                      selectedId === conversation.id ? "bg-[#BFDBFE] ring-1 ring-inset ring-blue-400" : ""
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <span className="min-w-0 truncate font-semibold text-white">
+                      <span className="min-w-0 truncate font-semibold text-[#172033]">
                         {conversation.visitor_name}
                       </span>
                       <span className={`shrink-0 rounded-full px-2 py-1 text-[10px] font-bold uppercase ${statusStyle(conversation.status)}`}>
                         {conversation.status}
                       </span>
                     </div>
-                    <p className="mt-1 truncate text-xs text-slate-400">{conversation.visitor_email}</p>
-                    <p className="mt-2 truncate text-sm text-slate-200">
+                    <p className="mt-1 truncate text-sm text-slate-700">{conversation.visitor_email}</p>
+                    <p className="mt-2 truncate text-sm text-[#172033]">
                       {conversation.subject || "Customer support"}
                     </p>
-                    <p className="mt-2 text-xs text-slate-500">
+                    <p className="mt-2 text-sm text-slate-700">
                       Last activity: {formatDate(conversation.last_message_at)}
                     </p>
                   </button>
@@ -413,35 +413,35 @@ export default function SupportInbox() {
           )}
         </aside>
 
-        <section className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-700 bg-slate-900">
+        <section className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-blue-300 bg-[#DBEAFE]">
           {!selected ? (
             <div className="flex flex-1 items-center justify-center p-8 text-center">
               <div>
                 <h2 className="text-lg font-semibold">Select a conversation</h2>
-                <p className="mt-2 text-sm text-slate-400">
+                <p className="mt-2 text-sm text-slate-700">
                   Choose a customer message from the list to view the thread.
                 </p>
               </div>
             </div>
           ) : (
             <>
-              <header className="border-b border-slate-700 p-4 sm:p-5">
+              <header className="border-b border-blue-300 p-4 sm:p-5">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                   <div className="min-w-0">
                     <h2 className="break-words text-lg font-bold">{selected.visitor_name}</h2>
-                    <a className="mt-1 block break-all text-sm text-blue-300 hover:underline" href={`mailto:${selected.visitor_email}`}>
+                    <a className="mt-1 block break-all text-sm text-blue-800 hover:underline" href={`mailto:${selected.visitor_email}`}>
                       {selected.visitor_email}
                     </a>
-                    <p className="mt-2 text-sm text-slate-300">
+                    <p className="mt-2 text-sm text-[#172554]">
                       {selected.subject || "Customer support"}
                     </p>
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 text-sm text-slate-700">
                       Started {formatDate(selected.created_at)}
                     </p>
                   </div>
 
                   <div className="sm:w-52">
-                    <label htmlFor="support-status" className="text-xs font-semibold text-slate-400">
+                    <label htmlFor="support-status" className="text-sm font-semibold text-slate-700">
                       Conversation status
                     </label>
                     <select
@@ -449,7 +449,7 @@ export default function SupportInbox() {
                       value={selected.status}
                       disabled={changingStatus}
                       onChange={(event) => void changeStatus(event.target.value as Conversation["status"])}
-                      className="mt-1 w-full rounded-lg border border-slate-600 bg-slate-950 px-3 py-2 text-sm text-white disabled:opacity-60"
+                      className="mt-1 w-full rounded-lg border border-blue-300 bg-[#DBEAFE] px-3 py-2 text-sm text-[#172033] disabled:opacity-60"
                     >
                       {statusOptions.map((option) => (
                         <option key={option.value} value={option.value}>{option.label}</option>
@@ -460,37 +460,37 @@ export default function SupportInbox() {
               </header>
 
               {notice && (
-                <p role="status" className="border-b border-slate-700 bg-slate-800 px-4 py-2 text-sm text-green-300">
+                <p role="status" className="border-b border-green-200 bg-green-50 px-4 py-2 text-sm text-green-800">
                   {notice}
                 </p>
               )}
 
               {threadError && (
-                <p role="alert" className="border-b border-red-800 bg-red-950 px-4 py-3 text-sm text-red-200">
+                <p role="alert" className="border-b border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
                   {threadError}
                 </p>
               )}
 
               <div className="flex-1 space-y-4 overflow-y-auto p-4 sm:p-5" aria-live="polite">
                 {loadingThread && messages.length === 0 ? (
-                  <p className="text-sm text-slate-400">Loading message thread…</p>
+                  <p className="text-sm text-slate-700">Loading message thread…</p>
                 ) : messages.length === 0 ? (
-                  <p className="text-sm text-slate-400">No messages in this conversation yet.</p>
+                  <p className="text-sm text-slate-700">No messages in this conversation yet.</p>
                 ) : (
                   messages.map((message) => (
                     <article
                       key={message.id}
                       className={`max-w-[92%] rounded-xl p-4 sm:max-w-[80%] ${
                         message.sender_type === "admin"
-                          ? "ml-auto bg-blue-900 text-white"
-                          : "mr-auto bg-slate-800 text-slate-100"
+                          ? "ml-auto bg-[#1D4ED8] text-white"
+                          : "mr-auto bg-[#BFDBFE] text-[#172033]"
                       }`}
                     >
-                      <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
+                      <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
                         <span className="font-bold">
                           {message.sender_type === "admin" ? (message.message.startsWith("[[SAMIZ_AI_REPLY]]\n") ? "Samiz AI Assistant" : "Samiz Support") : selected.visitor_name}
                         </span>
-                        <time className="text-slate-300">{formatDate(message.created_at)}</time>
+                        <time className="text-[#172554]">{formatDate(message.created_at)}</time>
                       </div>
                       <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6">{message.message.startsWith("[[SAMIZ_AI_REPLY]]\n") ? message.message.slice("[[SAMIZ_AI_REPLY]]\n".length) : message.message}</p>
                     </article>
@@ -498,8 +498,8 @@ export default function SupportInbox() {
                 )}
               </div>
 
-              <form onSubmit={sendReply} className="border-t border-slate-700 p-4 sm:p-5">
-                <label htmlFor="support-reply" className="text-sm font-semibold text-white">
+              <form onSubmit={sendReply} className="border-t border-blue-300 p-4 sm:p-5">
+                <label htmlFor="support-reply" className="text-sm font-semibold text-[#172033]">
                   Reply to customer
                 </label>
                 <textarea
@@ -510,14 +510,14 @@ export default function SupportInbox() {
                   rows={4}
                   required
                   placeholder="Write a helpful reply…"
-                  className="mt-2 w-full resize-y rounded-lg border border-slate-600 bg-slate-950 p-3 text-sm text-white placeholder:text-slate-500 focus:border-blue-500 focus:outline-none"
+                  className="mt-2 w-full resize-y rounded-lg border border-blue-300 bg-[#DBEAFE] p-3 text-sm text-[#172033] placeholder:text-slate-700 focus:border-blue-500 focus:outline-none"
                 />
                 <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <p className="text-xs text-slate-400">{draft.length}/5000 characters</p>
+                  <p className="text-sm text-slate-700">{draft.length}/5000 characters</p>
                   <button
                     type="submit"
                     disabled={sending || !draft.trim()}
-                    className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="rounded-lg bg-[#1D4ED8] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#1E40AF] disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {sending ? "Sending…" : "Send reply"}
                   </button>
@@ -528,7 +528,7 @@ export default function SupportInbox() {
         </section>
       </section>
 
-      <p className="mt-4 text-xs text-slate-500">
+      <p className="mt-4 text-sm text-slate-700">
         Conversations refresh every 15 seconds and the selected message thread refreshes every 10 seconds.
       </p>
     </main>

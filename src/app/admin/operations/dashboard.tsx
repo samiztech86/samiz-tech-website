@@ -37,7 +37,7 @@ const statusLabels: Record<string, string> = {
 };
 
 const statusStyles: Record<string, string> = {
-  draft: "bg-slate-100 text-slate-700",
+  draft: "bg-slate-100 text-[#172554]",
   active: "bg-blue-100 text-blue-800",
   installation_completed: "bg-cyan-100 text-cyan-800",
   commissioning_completed: "bg-indigo-100 text-indigo-800",
@@ -92,11 +92,11 @@ function StatusBadge({ status }: { status: string }) {
   const label = statusLabels[status] || status.replaceAll("_", " ");
 
   const style =
-    statusStyles[status] || "bg-slate-100 text-slate-700";
+    statusStyles[status] || "bg-slate-100 text-[#172554]";
 
   return (
     <span
-      className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${style}`}
+      className={`inline-flex rounded-full px-3 py-1 text-sm font-semibold ${style}`}
     >
       {label}
     </span>
@@ -296,8 +296,8 @@ export default function OperationsDashboard() {
   }, [projects, search, statusFilter]);
 
   return (
-    <main className="min-h-screen bg-slate-50 px-4 py-6 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-7xl">
+    <main className="min-h-screen w-full max-w-none bg-[#EFF6FF] px-4 py-6 text-[#172033] sm:px-6 lg:px-8">
+      <div className="w-full max-w-none">
         <header className="mb-8 flex flex-col gap-4 border-b border-slate-200 pb-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="text-sm font-semibold uppercase tracking-wider text-blue-700">
@@ -306,7 +306,7 @@ export default function OperationsDashboard() {
             <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
               Operations Management
             </h1>
-            <p className="mt-2 text-sm text-slate-600">
+            <p className="mt-2 text-sm text-slate-700">
               Project delivery, installation, commissioning and
               client handover.
             </p>
@@ -315,13 +315,13 @@ export default function OperationsDashboard() {
           <div className="flex flex-wrap items-center gap-3">
             <a
               href="/admin/operations/projects/new"
-              className="inline-flex items-center justify-center rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800"
+              className="inline-flex items-center justify-center rounded-lg bg-[#1D4ED8] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1E40AF]"
             >
               + New Project
             </a>
             <a
               href="/admin"
-              className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100"
+              className="inline-flex items-center justify-center rounded-lg border border-blue-300 bg-[#DBEAFE] px-4 py-2.5 text-sm font-semibold text-[#172554] transition hover:bg-slate-100"
             >
               Engineering Orders
             </a>
@@ -330,7 +330,7 @@ export default function OperationsDashboard() {
               type="button"
               onClick={() => void loadProjects(true)}
               disabled={loading || refreshing}
-              className="inline-flex items-center justify-center rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex items-center justify-center rounded-lg bg-[#1D4ED8] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1E40AF] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {refreshing ? "Refreshing..." : "Refresh"}
             </button>
@@ -342,7 +342,7 @@ export default function OperationsDashboard() {
             <h2 className="text-lg font-bold text-slate-900">
               Project overview
             </h2>
-            <span className="text-xs text-slate-500">
+            <span className="text-sm text-slate-700">
               Based on the latest 200 project records
             </span>
           </div>
@@ -376,21 +376,21 @@ export default function OperationsDashboard() {
           </div>
         </section>
 
-        <section className="mt-8 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <section className="mt-8 overflow-hidden rounded-2xl border border-blue-300 bg-[#DBEAFE] shadow-sm">
           <div className="border-b border-slate-200 px-5 py-5 sm:px-6">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
               <div>
                 <h2 className="text-lg font-bold text-slate-900">
                   Project register
                 </h2>
-                <p className="mt-1 text-sm text-slate-500">
+                <p className="mt-1 text-sm text-slate-700">
                   Search and monitor registered engineering projects.
                 </p>
               </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <label className="block">
-                  <span className="mb-1 block text-xs font-semibold text-slate-600">
+                  <span className="mb-1 block text-sm font-semibold text-slate-700">
                     Search projects
                   </span>
                   <input
@@ -398,12 +398,12 @@ export default function OperationsDashboard() {
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
                     placeholder="Reference, client, location..."
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                    className="w-full rounded-lg border border-blue-300 bg-[#DBEAFE] px-3 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-700 focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
                   />
                 </label>
 
                 <label className="block">
-                  <span className="mb-1 block text-xs font-semibold text-slate-600">
+                  <span className="mb-1 block text-sm font-semibold text-slate-700">
                     Filter by status
                   </span>
                   <select
@@ -411,7 +411,7 @@ export default function OperationsDashboard() {
                     onChange={(event) =>
                       setStatusFilter(event.target.value)
                     }
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                    className="w-full rounded-lg border border-blue-300 bg-[#DBEAFE] px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
                   >
                     <option value="all">All statuses</option>
                     {Object.entries(statusLabels).map(
@@ -437,12 +437,12 @@ export default function OperationsDashboard() {
           )}
 
           {loading ? (
-            <div className="px-6 py-16 text-center text-sm text-slate-500">
+            <div className="px-6 py-16 text-center text-sm text-slate-700">
               Loading operations projects...
             </div>
           ) : filteredProjects.length === 0 ? (
             <div className="px-6 py-16 text-center">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-xl text-slate-500">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-xl text-slate-700">
                 —
               </div>
               <h3 className="mt-4 text-base font-semibold text-slate-900">
@@ -450,7 +450,7 @@ export default function OperationsDashboard() {
                   ? "No projects registered yet"
                   : "No matching projects"}
               </h3>
-              <p className="mx-auto mt-2 max-w-md text-sm text-slate-500">
+              <p className="mx-auto mt-2 max-w-md text-sm text-slate-700">
                 {projects.length === 0
                   ? "New engineering projects will appear here after they are registered in Operations."
                   : "Try changing your search term or status filter."}
@@ -460,7 +460,7 @@ export default function OperationsDashboard() {
             <>
               <div className="hidden overflow-x-auto md:block">
                 <table className="w-full min-w-[900px] text-left text-sm">
-                  <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                  <thead className="bg-[#EFF6FF] text-sm uppercase tracking-wide text-slate-700">
                     <tr>
                       <th className="px-5 py-4 font-semibold">
                         Project
@@ -489,7 +489,7 @@ export default function OperationsDashboard() {
                     {filteredProjects.map((project) => (
                       <tr
                         key={project.id}
-                        className="transition hover:bg-slate-50"
+                        className="transition hover:bg-[#EFF6FF]"
                       >
                         <td className="px-5 py-4">
                           <a
@@ -499,7 +499,7 @@ export default function OperationsDashboard() {
                             <p className="font-semibold text-blue-700 group-hover:underline">
                               {project.project_title}
                             </p>
-                            <p className="mt-1 text-xs text-slate-500">
+                            <p className="mt-1 text-sm text-slate-700">
                               {project.project_reference}
                             </p>
                           </a>
@@ -509,12 +509,12 @@ export default function OperationsDashboard() {
                             {project.client_name}
                           </p>
                           {project.client_company && (
-                            <p className="mt-1 text-xs text-slate-500">
+                            <p className="mt-1 text-sm text-slate-700">
                               {project.client_company}
                             </p>
                           )}
                         </td>
-                        <td className="px-5 py-4 text-slate-600">
+                        <td className="px-5 py-4 text-slate-700">
                           {project.project_location}
                         </td>
                         <td className="px-5 py-4 font-medium text-slate-800">
@@ -526,14 +526,14 @@ export default function OperationsDashboard() {
                         <td className="px-5 py-4">
                           <StatusBadge status={project.status} />
                         </td>
-                        <td className="px-5 py-4 text-slate-600">
+                        <td className="px-5 py-4 text-slate-700">
                           {formatDate(project.created_at)}
                         </td>
                         <td className="px-5 py-4">
                           <button
                             type="button"
                             onClick={() => openClientEditor(project)}
-                            className="rounded-lg border border-blue-200 bg-white px-3 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-50"
+                            className="rounded-lg border border-blue-200 bg-white px-3 py-2 text-sm font-semibold text-blue-700 transition hover:bg-blue-50"
                           >
                             Edit Client
                           </button>
@@ -559,7 +559,7 @@ export default function OperationsDashboard() {
                           <h3 className="font-semibold text-blue-700 group-hover:underline">
                             {project.project_title}
                           </h3>
-                          <p className="mt-1 text-xs text-slate-500">
+                          <p className="mt-1 text-sm text-slate-700">
                             {project.project_reference}
                           </p>
                         </a>
@@ -569,19 +569,19 @@ export default function OperationsDashboard() {
 
                     <div className="grid grid-cols-2 gap-3 text-sm">
                       <div>
-                        <p className="text-xs text-slate-500">Client</p>
+                        <p className="text-sm text-slate-700">Client</p>
                         <p className="mt-1 font-medium text-slate-800">
                           {project.client_name}
                         </p>
                       </div>
                       <div>
-                        <p className="text-xs text-slate-500">Location</p>
+                        <p className="text-sm text-slate-700">Location</p>
                         <p className="mt-1 font-medium text-slate-800">
                           {project.project_location}
                         </p>
                       </div>
                       <div>
-                        <p className="text-xs text-slate-500">
+                        <p className="text-sm text-slate-700">
                           Contract value
                         </p>
                         <p className="mt-1 font-medium text-slate-800">
@@ -592,7 +592,7 @@ export default function OperationsDashboard() {
                         </p>
                       </div>
                       <div>
-                        <p className="text-xs text-slate-500">Created</p>
+                        <p className="text-sm text-slate-700">Created</p>
                         <p className="mt-1 font-medium text-slate-800">
                           {formatDate(project.created_at)}
                         </p>
@@ -612,7 +612,7 @@ export default function OperationsDashboard() {
             </>
           )}
 
-          <div className="border-t border-slate-200 bg-slate-50 px-5 py-3 text-xs text-slate-500">
+          <div className="border-t border-slate-200 bg-[#EFF6FF] px-5 py-3 text-sm text-slate-700">
             Showing {filteredProjects.length} of {projects.length} loaded
             projects.
           </div>
@@ -634,7 +634,7 @@ export default function OperationsDashboard() {
                   >
                     Edit client details
                   </h2>
-                  <p className="mt-1 text-sm text-slate-500">
+                  <p className="mt-1 text-sm text-slate-700">
                     {editingProject.project_reference} · {editingProject.project_title}
                   </p>
                 </div>
@@ -647,7 +647,7 @@ export default function OperationsDashboard() {
                     setClientSaveError("");
                   }}
                   aria-label="Close editor"
-                  className="rounded-lg px-3 py-2 text-xl text-slate-500 hover:bg-slate-100 disabled:opacity-50"
+                  className="rounded-lg px-3 py-2 text-xl text-slate-700 hover:bg-slate-100 disabled:opacity-50"
                 >
                   ×
                 </button>
@@ -655,7 +655,7 @@ export default function OperationsDashboard() {
 
               <form onSubmit={saveClientDetails} className="mt-5 space-y-4">
                 <div>
-                  <label htmlFor="edit-client-name" className="mb-1 block text-sm font-semibold text-slate-700">
+                  <label htmlFor="edit-client-name" className="mb-1 block text-sm font-semibold text-[#172554]">
                     Client name *
                   </label>
                   <input
@@ -670,12 +670,12 @@ export default function OperationsDashboard() {
                         client_name: event.target.value,
                       }))
                     }
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                    className="w-full rounded-lg border border-blue-300 bg-[#DBEAFE] px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="edit-client-company" className="mb-1 block text-sm font-semibold text-slate-700">
+                  <label htmlFor="edit-client-company" className="mb-1 block text-sm font-semibold text-[#172554]">
                     Company name
                   </label>
                   <input
@@ -688,13 +688,13 @@ export default function OperationsDashboard() {
                         client_company: event.target.value,
                       }))
                     }
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                    className="w-full rounded-lg border border-blue-300 bg-[#DBEAFE] px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
                   />
                 </div>
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
-                    <label htmlFor="edit-client-email" className="mb-1 block text-sm font-semibold text-slate-700">
+                    <label htmlFor="edit-client-email" className="mb-1 block text-sm font-semibold text-[#172554]">
                       Email address
                     </label>
                     <input
@@ -708,12 +708,12 @@ export default function OperationsDashboard() {
                           client_email: event.target.value,
                         }))
                       }
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                      className="w-full rounded-lg border border-blue-300 bg-[#DBEAFE] px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
                     />
                   </div>
 
                   <div>
-                    <label htmlFor="edit-client-phone" className="mb-1 block text-sm font-semibold text-slate-700">
+                    <label htmlFor="edit-client-phone" className="mb-1 block text-sm font-semibold text-[#172554]">
                       Phone number *
                     </label>
                     <input
@@ -729,13 +729,13 @@ export default function OperationsDashboard() {
                           client_phone: event.target.value,
                         }))
                       }
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                      className="w-full rounded-lg border border-blue-300 bg-[#DBEAFE] px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label htmlFor="edit-project-location" className="mb-1 block text-sm font-semibold text-slate-700">
+                  <label htmlFor="edit-project-location" className="mb-1 block text-sm font-semibold text-[#172554]">
                     Project location *
                   </label>
                   <input
@@ -750,7 +750,7 @@ export default function OperationsDashboard() {
                         project_location: event.target.value,
                       }))
                     }
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                    className="w-full rounded-lg border border-blue-300 bg-[#DBEAFE] px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
                   />
                 </div>
 
@@ -771,7 +771,7 @@ export default function OperationsDashboard() {
                       setEditingProject(null);
                       setClientSaveError("");
                     }}
-                    className="rounded-lg border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                    className="rounded-lg border border-blue-300 bg-[#DBEAFE] px-5 py-2.5 text-sm font-semibold text-[#172554] hover:bg-[#EFF6FF] disabled:opacity-50"
                   >
                     Cancel
                   </button>
@@ -779,7 +779,7 @@ export default function OperationsDashboard() {
                   <button
                     type="submit"
                     disabled={savingClient}
-                    className="rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="rounded-lg bg-[#1D4ED8] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#1E40AF] disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {savingClient ? "Saving..." : "Save Client Details"}
                   </button>
@@ -789,7 +789,7 @@ export default function OperationsDashboard() {
           </div>
         )}
 
-        <footer className="mt-8 border-t border-slate-200 py-5 text-center text-xs text-slate-500">
+        <footer className="mt-8 border-t border-slate-200 py-5 text-center text-sm text-slate-700">
           Samiz Tech Engineering Ltd · Operations Management
         </footer>
       </div>
@@ -807,12 +807,12 @@ function SummaryCard({
   description: string;
 }) {
   return (
-    <article className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-      <p className="text-sm font-medium text-slate-500">{label}</p>
+    <article className="rounded-xl border border-blue-300 bg-[#DBEAFE] p-5 shadow-sm">
+      <p className="text-sm font-medium text-slate-700">{label}</p>
       <p className="mt-3 text-3xl font-bold tracking-tight text-slate-900">
         {value.toLocaleString("en-NG")}
       </p>
-      <p className="mt-2 text-xs text-slate-500">{description}</p>
+      <p className="mt-2 text-sm text-slate-700">{description}</p>
     </article>
   );
 }

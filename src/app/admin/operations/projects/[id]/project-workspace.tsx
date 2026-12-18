@@ -111,7 +111,7 @@ type WorkspaceData = {
 };
 
 const panelClass =
-  "rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6";
+  "rounded-2xl border border-blue-300 bg-[#DBEAFE] p-5 shadow-sm sm:p-6";
 
 function display(value: unknown): string {
   if (value === null || value === undefined || value === "") {
@@ -173,9 +173,9 @@ function Section({
   return (
     <section className={panelClass}>
       <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 className="text-lg font-bold text-slate-900">{title}</h2>
+        <h2 className="text-lg font-bold text-[#172554]">{title}</h2>
         {count !== undefined && (
-          <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
+          <span className="rounded-full bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-700">
             {count}
           </span>
         )}
@@ -187,7 +187,7 @@ function Section({
 
 function Empty({ children }: { children: React.ReactNode }) {
   return (
-    <p className="rounded-lg bg-slate-50 px-4 py-5 text-sm text-slate-500">
+    <p className="rounded-lg bg-[#EFF6FF] px-4 py-5 text-sm text-slate-700">
       {children}
     </p>
   );
@@ -1173,8 +1173,8 @@ export default function ProjectWorkspace({
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-slate-50 px-4 py-10">
-        <div className="mx-auto max-w-7xl text-sm text-slate-500">
+      <main className="min-h-screen w-full max-w-none bg-[#EFF6FF] px-4 py-10 text-[#172033]">
+        <div className="w-full max-w-none text-sm text-slate-700">
           Loading project workspace...
         </div>
       </main>
@@ -1183,8 +1183,8 @@ export default function ProjectWorkspace({
 
   if (error || !data) {
     return (
-      <main className="min-h-screen bg-slate-50 px-4 py-10">
-        <div className="mx-auto max-w-7xl">
+      <main className="min-h-screen w-full max-w-none bg-[#EFF6FF] px-4 py-10 text-[#172033]">
+        <div className="w-full max-w-none">
           <a
             href="/admin/operations"
             className="text-sm font-semibold text-blue-700 hover:underline"
@@ -1248,8 +1248,8 @@ export default function ProjectWorkspace({
     );
 
   return (
-    <main className="min-h-screen bg-slate-50 px-4 py-6 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-7xl">
+    <main className="min-h-screen w-full max-w-none bg-[#EFF6FF] px-4 py-6 text-[#172033] sm:px-6 lg:px-8">
+      <div className="w-full max-w-none">
         <a
           href="/admin/operations"
           className="text-sm font-semibold text-blue-700 hover:underline"
@@ -1262,10 +1262,10 @@ export default function ProjectWorkspace({
             <p className="text-sm font-semibold uppercase tracking-wider text-blue-700">
               Samiz Tech Engineering Ltd · Project Workspace
             </p>
-            <h1 className="mt-2 text-2xl font-bold text-slate-900 sm:text-3xl">
+            <h1 className="mt-2 text-2xl font-bold text-[#172554] sm:text-3xl">
               {project.project_title}
             </h1>
-            <p className="mt-2 text-sm text-slate-500">
+            <p className="mt-2 text-sm text-slate-700">
               Reference: {project.project_reference}
             </p>
           </div>
@@ -1274,13 +1274,13 @@ export default function ProjectWorkspace({
           </span>
         </header>
 
-        <section className="mb-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <section className="mb-5 rounded-2xl border border-blue-300 bg-[#DBEAFE] p-5 shadow-sm">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="text-base font-bold text-slate-900">
+              <h2 className="text-base font-bold text-[#172554]">
                 Project lifecycle
               </h2>
-              <p className="mt-1 text-sm text-slate-600">
+              <p className="mt-1 text-sm text-slate-700">
                 Current status: {headingLabel(project.status)}
               </p>
             </div>
@@ -1290,7 +1290,7 @@ export default function ProjectWorkspace({
                 type="button"
                 disabled={statusSaving}
                 onClick={() => void transitionProjectStatus("active")}
-                className="rounded-lg bg-blue-700 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
+                className="rounded-lg bg-[#1D4ED8] px-5 py-3 text-sm font-semibold text-white hover:bg-[#1E40AF] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {statusSaving ? "Updating..." : "Start project"}
               </button>
@@ -1301,7 +1301,7 @@ export default function ProjectWorkspace({
                 type="button"
                 disabled={statusSaving}
                 onClick={() => void transitionProjectStatus("installation_completed")}
-                className="rounded-lg bg-blue-700 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
+                className="rounded-lg bg-[#1D4ED8] px-5 py-3 text-sm font-semibold text-white hover:bg-[#1E40AF] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {statusSaving ? "Updating..." : "Mark installation completed"}
               </button>
@@ -1312,7 +1312,7 @@ export default function ProjectWorkspace({
                 type="button"
                 disabled={statusSaving}
                 onClick={() => void transitionProjectStatus("commissioning_completed")}
-                className="rounded-lg bg-blue-700 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
+                className="rounded-lg bg-[#1D4ED8] px-5 py-3 text-sm font-semibold text-white hover:bg-[#1E40AF] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {statusSaving ? "Updating..." : "Mark commissioning completed"}
               </button>
@@ -1323,13 +1323,13 @@ export default function ProjectWorkspace({
                 type="button"
                 disabled={statusSaving}
                 onClick={() => void closeProjectHandover()}
-                className="rounded-lg bg-blue-700 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
+                className="rounded-lg bg-[#1D4ED8] px-5 py-3 text-sm font-semibold text-white hover:bg-[#1E40AF] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {statusSaving ? "Closing handover..." : "Complete final handover"}
               </button>
             )}
             {project.status === "commissioning_completed" && (
-              <p className="text-sm font-medium text-slate-600">
+              <p className="text-sm font-medium text-slate-700">
                 Commissioning completed. Handover invitation is managed separately.
               </p>
             )}
@@ -1340,7 +1340,7 @@ export default function ProjectWorkspace({
               "installation_completed",
               "commissioning_completed",
             ].includes(project.status) && (
-              <p className="text-sm text-slate-600">
+              <p className="text-sm text-slate-700">
                 No direct lifecycle transition is available for this status.
               </p>
             )}
@@ -1363,31 +1363,31 @@ export default function ProjectWorkspace({
           <Section title="Project information">
             <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <dt className="text-xs text-slate-500">Project reference</dt>
-                <dd className="mt-1 text-sm font-semibold text-slate-900">
+                <dt className="text-sm text-slate-700">Project reference</dt>
+                <dd className="mt-1 text-sm font-semibold text-[#172554]">
                   {project.project_reference}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-slate-500">Contract value</dt>
-                <dd className="mt-1 text-sm font-semibold text-slate-900">
+                <dt className="text-sm text-slate-700">Contract value</dt>
+                <dd className="mt-1 text-sm font-semibold text-[#172554]">
                   {moneyLabel(project)}
                 </dd>
               </div>
               <div className="sm:col-span-2">
-                <dt className="text-xs text-slate-500">Location</dt>
-                <dd className="mt-1 text-sm text-slate-800">
+                <dt className="text-sm text-slate-700">Location</dt>
+                <dd className="mt-1 text-sm text-[#172033]">
                   {project.project_location}
                 </dd>
               </div>
               <div className="sm:col-span-2">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <dt className="text-xs text-slate-500">Agreed project scope</dt>
+                  <dt className="text-sm text-slate-700">Agreed project scope</dt>
                   {!scopeEditOpen && (
                     <button
                       type="button"
                       onClick={() => startScopeEdit(project.project_scope)}
-                      className="rounded-lg border border-blue-200 px-3 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-50"
+                      className="rounded-lg border border-blue-200 px-3 py-1.5 text-sm font-semibold text-blue-700 hover:bg-blue-50"
                     >
                       Edit scope
                     </button>
@@ -1395,14 +1395,14 @@ export default function ProjectWorkspace({
                 </div>
 
                 {!scopeEditOpen ? (
-                  <dd className="mt-1 whitespace-pre-wrap text-sm leading-6 text-slate-800">
+                  <dd className="mt-1 whitespace-pre-wrap text-sm leading-6 text-[#172033]">
                     {project.project_scope}
                   </dd>
                 ) : (
                   <form onSubmit={saveScope} className="mt-3 space-y-3">
                     <label
                       htmlFor="project-scope-editor"
-                      className="block text-xs font-semibold text-slate-700"
+                      className="block text-sm font-semibold text-slate-700"
                     >
                       Revised project scope
                     </label>
@@ -1415,10 +1415,10 @@ export default function ProjectWorkspace({
                       rows={5}
                       required
                       disabled={scopeSaving}
-                      className="w-full rounded-lg border border-slate-300 bg-white px-3 py-3 text-sm leading-6 text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100"
+                      className="w-full rounded-lg border border-blue-300 bg-[#DBEAFE] px-3 py-3 text-sm leading-6 text-[#172033] outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100"
                     />
 
-                    <p className="text-xs leading-5 text-amber-800">
+                    <p className="text-sm leading-5 text-amber-800">
                       Saving updates the project record and creates an immutable audit entry.
                       Review the revised wording before confirming.
                     </p>
@@ -1433,7 +1433,7 @@ export default function ProjectWorkspace({
                       <button
                         type="submit"
                         disabled={scopeSaving}
-                        className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
+                        className="rounded-lg bg-[#1D4ED8] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1E40AF] disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         {scopeSaving ? "Saving..." : "Save corrected scope"}
                       </button>
@@ -1442,7 +1442,7 @@ export default function ProjectWorkspace({
                         type="button"
                         onClick={cancelScopeEdit}
                         disabled={scopeSaving}
-                        className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+                        className="rounded-lg border border-blue-300 bg-[#DBEAFE] px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-[#EFF6FF] disabled:opacity-60"
                       >
                         Cancel
                       </button>
@@ -1457,14 +1457,14 @@ export default function ProjectWorkspace({
                 )}
               </div>
               <div>
-                <dt className="text-xs text-slate-500">Created</dt>
-                <dd className="mt-1 text-sm text-slate-800">
+                <dt className="text-sm text-slate-700">Created</dt>
+                <dd className="mt-1 text-sm text-[#172033]">
                   {dateLabel(project.created_at)}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-slate-500">Last updated</dt>
-                <dd className="mt-1 text-sm text-slate-800">
+                <dt className="text-sm text-slate-700">Last updated</dt>
+                <dd className="mt-1 text-sm text-[#172033]">
                   {dateLabel(project.updated_at)}
                 </dd>
               </div>
@@ -1474,26 +1474,26 @@ export default function ProjectWorkspace({
           <Section title="Client information">
             <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <dt className="text-xs text-slate-500">Client name</dt>
-                <dd className="mt-1 text-sm font-semibold text-slate-900">
+                <dt className="text-sm text-slate-700">Client name</dt>
+                <dd className="mt-1 text-sm font-semibold text-[#172554]">
                   {project.client_name}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-slate-500">Company</dt>
-                <dd className="mt-1 text-sm text-slate-800">
+                <dt className="text-sm text-slate-700">Company</dt>
+                <dd className="mt-1 text-sm text-[#172033]">
                   {display(project.client_company)}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-slate-500">Phone</dt>
-                <dd className="mt-1 text-sm text-slate-800">
+                <dt className="text-sm text-slate-700">Phone</dt>
+                <dd className="mt-1 text-sm text-[#172033]">
                   {project.client_phone}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-slate-500">Email</dt>
-                <dd className="mt-1 break-all text-sm text-slate-800">
+                <dt className="text-sm text-slate-700">Email</dt>
+                <dd className="mt-1 break-all text-sm text-[#172033]">
                   {display(project.client_email)}
                 </dd>
               </div>
@@ -1503,24 +1503,24 @@ export default function ProjectWorkspace({
           <Section title="Project milestones">
             <dl className="space-y-4">
               <div>
-                <dt className="text-xs text-slate-500">
+                <dt className="text-sm text-slate-700">
                   Installation completed
                 </dt>
-                <dd className="mt-1 text-sm font-medium text-slate-800">
+                <dd className="mt-1 text-sm font-medium text-[#172033]">
                   {dateLabel(project.installation_completed_at)}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-slate-500">
+                <dt className="text-sm text-slate-700">
                   Commissioning completed
                 </dt>
-                <dd className="mt-1 text-sm font-medium text-slate-800">
+                <dd className="mt-1 text-sm font-medium text-[#172033]">
                   {dateLabel(project.commissioning_completed_at)}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-slate-500">Handed over</dt>
-                <dd className="mt-1 text-sm font-medium text-slate-800">
+                <dt className="text-sm text-slate-700">Handed over</dt>
+                <dd className="mt-1 text-sm font-medium text-[#172033]">
                   {dateLabel(project.handed_over_at)}
                 </dd>
               </div>
@@ -1531,7 +1531,7 @@ export default function ProjectWorkspace({
             <p className="whitespace-pre-wrap text-sm leading-6 text-slate-700">
               {project.internal_notes || "No internal notes recorded."}
             </p>
-            <p className="mt-3 text-xs text-amber-700">
+            <p className="mt-3 text-sm text-amber-700">
               Internal information â€” not intended for client display.
             </p>
           </Section>
@@ -1539,13 +1539,13 @@ export default function ProjectWorkspace({
           <div className="lg:col-span-2">
             <Section title="Installed equipment" count={data.equipment.length}>
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                <p className="text-sm text-slate-600">
+                <p className="text-sm text-slate-700">
                   Record the equipment supplied or installed for this project.
                 </p>
                 <button
                   type="button"
                   onClick={startEquipmentBatch}
-                  className="rounded-md bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800"
+                  className="rounded-md bg-[#1D4ED8] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1E40AF]"
                 >
                   Add equipment / materials
                 </button>
@@ -1563,7 +1563,7 @@ export default function ProjectWorkspace({
 
                   onSubmit={saveEquipmentBatch}
 
-                  className="mb-6 space-y-4 rounded-lg border border-blue-200 bg-slate-50 p-4"
+                  className="mb-6 space-y-4 rounded-lg border border-blue-200 bg-[#EFF6FF] p-4"
 
                 >
 
@@ -1571,9 +1571,9 @@ export default function ProjectWorkspace({
 
                     <div>
 
-                      <h3 className="font-semibold text-slate-900">Bulk equipment and materials registration</h3>
+                      <h3 className="font-semibold text-[#172554]">Bulk equipment and materials registration</h3>
 
-                      <p className="mt-1 text-xs text-slate-600">
+                      <p className="mt-1 text-sm text-slate-700">
 
                         Add multiple equipment and material records below, then save them together.
 
@@ -1583,7 +1583,7 @@ export default function ProjectWorkspace({
 
                     </div>
 
-                    <span className="text-xs text-slate-500">{equipmentBatchRows.length} row(s)</span>
+                    <span className="text-sm text-slate-700">{equipmentBatchRows.length} row(s)</span>
 
                   </div>
 
@@ -1597,10 +1597,10 @@ export default function ProjectWorkspace({
 
 
 
-                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-slate-200 bg-white p-3">
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-blue-300 bg-[#DBEAFE] p-3">
                     <div>
-                      <p className="text-sm font-semibold text-slate-800">Equipment and materials input table</p>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-sm font-semibold text-[#172033]">Equipment and materials input table</p>
+                      <p className="text-sm text-slate-700">
                         {equipmentBatchRows.length} row(s) entered. Your entries are preserved when collapsed.
                       </p>
                     </div>
@@ -1614,9 +1614,9 @@ export default function ProjectWorkspace({
                     </button>
                   </div>
 
-                  {!equipmentBatchTableCollapsed ? (                  <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+                  {!equipmentBatchTableCollapsed ? (                  <div className="overflow-x-auto rounded-lg border border-blue-300 bg-[#DBEAFE]">
 
-                    <table className="min-w-[1900px] w-full text-left text-xs">
+                    <table className="min-w-[1900px] w-full text-left text-sm">
 
                       <thead className="bg-slate-100 text-slate-700">
 
@@ -1666,7 +1666,7 @@ export default function ProjectWorkspace({
 
                                 onChange={(event) => updateEquipmentBatchField(row.rowId, "equipment_category", event.target.value)}
 
-                                placeholder="e.g. Cables" className="w-32 rounded border border-slate-300 px-2 py-2" />
+                                placeholder="e.g. Cables" className="w-32 rounded border border-blue-300 bg-[#DBEAFE] px-2 py-2" />
 
                             </td>
 
@@ -1676,7 +1676,7 @@ export default function ProjectWorkspace({
 
                                 onChange={(event) => updateEquipmentBatchField(row.rowId, "equipment_name", event.target.value)}
 
-                                placeholder="Item name" className="w-44 rounded border border-slate-300 px-2 py-2" />
+                                placeholder="Item name" className="w-44 rounded border border-blue-300 bg-[#DBEAFE] px-2 py-2" />
 
                             </td>
 
@@ -1686,7 +1686,7 @@ export default function ProjectWorkspace({
 
                                 onChange={(event) => updateEquipmentBatchField(row.rowId, "manufacturer", event.target.value)}
 
-                                className="w-32 rounded border border-slate-300 px-2 py-2" />
+                                className="w-32 rounded border border-blue-300 bg-[#DBEAFE] px-2 py-2" />
 
                             </td>
 
@@ -1696,7 +1696,7 @@ export default function ProjectWorkspace({
 
                                 onChange={(event) => updateEquipmentBatchField(row.rowId, "model", event.target.value)}
 
-                                className="w-32 rounded border border-slate-300 px-2 py-2" />
+                                className="w-32 rounded border border-blue-300 bg-[#DBEAFE] px-2 py-2" />
 
                             </td>
 
@@ -1706,7 +1706,7 @@ export default function ProjectWorkspace({
 
                                 onChange={(event) => updateEquipmentBatchField(row.rowId, "serial_number", event.target.value)}
 
-                                className="w-32 rounded border border-slate-300 px-2 py-2" />
+                                className="w-32 rounded border border-blue-300 bg-[#DBEAFE] px-2 py-2" />
 
                             </td>
 
@@ -1718,7 +1718,7 @@ export default function ProjectWorkspace({
 
                                 onChange={(event) => updateEquipmentBatchField(row.rowId, "quantity", event.target.value)}
 
-                                className="w-20 rounded border border-slate-300 px-2 py-2" />
+                                className="w-20 rounded border border-blue-300 bg-[#DBEAFE] px-2 py-2" />
 
                             </td>
 
@@ -1728,7 +1728,7 @@ export default function ProjectWorkspace({
 
                                 onChange={(event) => updateEquipmentBatchField(row.rowId, "capacity_rating", event.target.value)}
 
-                                placeholder="e.g. 10kW, 4mmÂ²" className="w-36 rounded border border-slate-300 px-2 py-2" />
+                                placeholder="e.g. 10kW, 4mmÂ²" className="w-36 rounded border border-blue-300 bg-[#DBEAFE] px-2 py-2" />
 
                             </td>
 
@@ -1738,7 +1738,7 @@ export default function ProjectWorkspace({
 
                                 onChange={(event) => updateEquipmentBatchField(row.rowId, "installation_location", event.target.value)}
 
-                                className="w-36 rounded border border-slate-300 px-2 py-2" />
+                                className="w-36 rounded border border-blue-300 bg-[#DBEAFE] px-2 py-2" />
 
                             </td>
 
@@ -1748,7 +1748,7 @@ export default function ProjectWorkspace({
 
                                 onChange={(event) => updateEquipmentBatchField(row.rowId, "warranty_start_date", event.target.value)}
 
-                                className="w-36 rounded border border-slate-300 px-2 py-2" />
+                                className="w-36 rounded border border-blue-300 bg-[#DBEAFE] px-2 py-2" />
 
                             </td>
 
@@ -1758,7 +1758,7 @@ export default function ProjectWorkspace({
 
                                 onChange={(event) => updateEquipmentBatchField(row.rowId, "warranty_end_date", event.target.value)}
 
-                                className="w-36 rounded border border-slate-300 px-2 py-2" />
+                                className="w-36 rounded border border-blue-300 bg-[#DBEAFE] px-2 py-2" />
 
                             </td>
 
@@ -1768,7 +1768,7 @@ export default function ProjectWorkspace({
 
                                 onChange={(event) => updateEquipmentBatchField(row.rowId, "notes", event.target.value)}
 
-                                className="w-44 rounded border border-slate-300 px-2 py-2" />
+                                className="w-44 rounded border border-blue-300 bg-[#DBEAFE] px-2 py-2" />
 
                             </td>
 
@@ -1799,7 +1799,7 @@ export default function ProjectWorkspace({
 
 
 
-                  <p className="text-xs text-slate-500">
+                  <p className="text-sm text-slate-700">
 
                     Examples: Inverters, batteries, solar modules, cables, breakers, distribution boards,
 
@@ -1823,7 +1823,7 @@ export default function ProjectWorkspace({
 
                     <button type="submit" disabled={equipmentBatchSaving}
 
-                      className="rounded-md bg-blue-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
+                      className="rounded-md bg-[#1D4ED8] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
 
                       {equipmentBatchSaving ? "Saving all records..." : `Save all ${equipmentBatchRows.length} record(s)`}
 
@@ -1833,7 +1833,7 @@ export default function ProjectWorkspace({
 
                       disabled={equipmentBatchSaving}
 
-                      className="rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 disabled:opacity-50">
+                      className="rounded-md border border-blue-300 bg-[#DBEAFE] px-4 py-2 text-sm font-semibold text-slate-700 disabled:opacity-50">
 
                       Cancel
 
@@ -1849,13 +1849,13 @@ export default function ProjectWorkspace({
               {equipmentFormOpen ? (
                 <form
                   onSubmit={saveEquipment}
-                  className="mb-6 space-y-4 rounded-lg border border-blue-200 bg-slate-50 p-4"
+                  className="mb-6 space-y-4 rounded-lg border border-blue-200 bg-[#EFF6FF] p-4"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h3 className="font-semibold text-slate-900">
+                    <h3 className="font-semibold text-[#172554]">
                       {editingEquipmentId ? "Edit equipment record" : "Register equipment"}
                     </h3>
-                    <span className="text-xs text-slate-500">Required fields are marked *</span>
+                    <span className="text-sm text-slate-700">Required fields are marked *</span>
                   </div>
 
                   {equipmentError ? (
@@ -1873,7 +1873,7 @@ export default function ProjectWorkspace({
                         value={equipmentForm.equipment_category}
                         onChange={(event) => updateEquipmentField("equipment_category", event.target.value)}
                         placeholder="e.g. Inverter, Battery, Solar panel"
-                        className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2"
+                        className="mt-1 w-full rounded-md border border-blue-300 bg-[#DBEAFE] px-3 py-2"
                       />
                     </label>
 
@@ -1886,7 +1886,7 @@ export default function ProjectWorkspace({
                         value={equipmentForm.equipment_name}
                         onChange={(event) => updateEquipmentField("equipment_name", event.target.value)}
                         placeholder="Equipment name"
-                        className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2"
+                        className="mt-1 w-full rounded-md border border-blue-300 bg-[#DBEAFE] px-3 py-2"
                       />
                     </label>
 
@@ -1896,7 +1896,7 @@ export default function ProjectWorkspace({
                         maxLength={150}
                         value={equipmentForm.manufacturer}
                         onChange={(event) => updateEquipmentField("manufacturer", event.target.value)}
-                        className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2"
+                        className="mt-1 w-full rounded-md border border-blue-300 bg-[#DBEAFE] px-3 py-2"
                       />
                     </label>
 
@@ -1906,7 +1906,7 @@ export default function ProjectWorkspace({
                         maxLength={150}
                         value={equipmentForm.model}
                         onChange={(event) => updateEquipmentField("model", event.target.value)}
-                        className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2"
+                        className="mt-1 w-full rounded-md border border-blue-300 bg-[#DBEAFE] px-3 py-2"
                       />
                     </label>
 
@@ -1916,7 +1916,7 @@ export default function ProjectWorkspace({
                         maxLength={150}
                         value={equipmentForm.serial_number}
                         onChange={(event) => updateEquipmentField("serial_number", event.target.value)}
-                        className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2"
+                        className="mt-1 w-full rounded-md border border-blue-300 bg-[#DBEAFE] px-3 py-2"
                       />
                     </label>
 
@@ -1930,7 +1930,7 @@ export default function ProjectWorkspace({
                         step="0.01"
                         value={equipmentForm.quantity}
                         onChange={(event) => updateEquipmentField("quantity", event.target.value)}
-                        className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2"
+                        className="mt-1 w-full rounded-md border border-blue-300 bg-[#DBEAFE] px-3 py-2"
                       />
                     </label>
 
@@ -1941,7 +1941,7 @@ export default function ProjectWorkspace({
                         value={equipmentForm.capacity_rating}
                         onChange={(event) => updateEquipmentField("capacity_rating", event.target.value)}
                         placeholder="e.g. 10kW, 15kWh, 550W each"
-                        className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2"
+                        className="mt-1 w-full rounded-md border border-blue-300 bg-[#DBEAFE] px-3 py-2"
                       />
                     </label>
 
@@ -1952,7 +1952,7 @@ export default function ProjectWorkspace({
                         value={equipmentForm.installation_location}
                         onChange={(event) => updateEquipmentField("installation_location", event.target.value)}
                         placeholder="Where the equipment is installed"
-                        className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2"
+                        className="mt-1 w-full rounded-md border border-blue-300 bg-[#DBEAFE] px-3 py-2"
                       />
                     </label>
 
@@ -1962,7 +1962,7 @@ export default function ProjectWorkspace({
                         type="date"
                         value={equipmentForm.warranty_start_date}
                         onChange={(event) => updateEquipmentField("warranty_start_date", event.target.value)}
-                        className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2"
+                        className="mt-1 w-full rounded-md border border-blue-300 bg-[#DBEAFE] px-3 py-2"
                       />
                     </label>
 
@@ -1972,7 +1972,7 @@ export default function ProjectWorkspace({
                         type="date"
                         value={equipmentForm.warranty_end_date}
                         onChange={(event) => updateEquipmentField("warranty_end_date", event.target.value)}
-                        className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2"
+                        className="mt-1 w-full rounded-md border border-blue-300 bg-[#DBEAFE] px-3 py-2"
                       />
                     </label>
                   </div>
@@ -1985,7 +1985,7 @@ export default function ProjectWorkspace({
                       value={equipmentForm.notes}
                       onChange={(event) => updateEquipmentField("notes", event.target.value)}
                       placeholder="Additional equipment details"
-                      className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2"
+                      className="mt-1 w-full rounded-md border border-blue-300 bg-[#DBEAFE] px-3 py-2"
                     />
                   </label>
 
@@ -1993,7 +1993,7 @@ export default function ProjectWorkspace({
                     <button
                       type="submit"
                       disabled={equipmentSaving}
-                      className="rounded-md bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="rounded-md bg-[#1D4ED8] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1E40AF] disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {equipmentSaving ? "Saving..." : editingEquipmentId ? "Update equipment" : "Save equipment"}
                     </button>
@@ -2001,7 +2001,7 @@ export default function ProjectWorkspace({
                       type="button"
                       onClick={cancelEquipmentEdit}
                       disabled={equipmentSaving}
-                      className="rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-white disabled:opacity-50"
+                      className="rounded-md border border-blue-300 bg-[#DBEAFE] px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-[#DBEAFE] disabled:opacity-50"
                     >
                       Cancel
                     </button>
@@ -2018,17 +2018,17 @@ export default function ProjectWorkspace({
                       className="rounded-lg border border-slate-200 p-4"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h3 className="font-semibold text-slate-900">
+                        <h3 className="font-semibold text-[#172554]">
                           {display(item.equipment_name)}
                         </h3>
                         <div className="flex items-center gap-3">
-                          <span className="text-xs text-slate-500">
+                          <span className="text-sm text-slate-700">
                             {display(item.equipment_category)}
                           </span>
                           <button
                             type="button"
                             onClick={() => startEquipmentEdit(item)}
-                            className="rounded-md border border-slate-300 px-3 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-50"
+                            className="rounded-md border border-blue-300 bg-[#DBEAFE] px-3 py-1.5 text-sm font-semibold text-blue-700 hover:bg-blue-50"
                           >
                             Edit
                           </button>
@@ -2036,44 +2036,44 @@ export default function ProjectWorkspace({
                       </div>
                       <dl className="mt-3 grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
                         <div>
-                          <dt className="text-xs text-slate-500">Manufacturer / model</dt>
-                          <dd className="mt-1 text-slate-800">
+                          <dt className="text-sm text-slate-700">Manufacturer / model</dt>
+                          <dd className="mt-1 text-[#172033]">
                             {[item.manufacturer, item.model].filter(Boolean).join(" / ") || "Not recorded"}
                           </dd>
                         </div>
                         <div>
-                          <dt className="text-xs text-slate-500">Serial number</dt>
-                          <dd className="mt-1 text-slate-800">
+                          <dt className="text-sm text-slate-700">Serial number</dt>
+                          <dd className="mt-1 text-[#172033]">
                             {display(item.serial_number)}
                           </dd>
                         </div>
                         <div>
-                          <dt className="text-xs text-slate-500">Quantity / capacity</dt>
-                          <dd className="mt-1 text-slate-800">
+                          <dt className="text-sm text-slate-700">Quantity / capacity</dt>
+                          <dd className="mt-1 text-[#172033]">
                             {display(item.quantity)} / {display(item.capacity_rating)}
                           </dd>
                         </div>
                         <div>
-                          <dt className="text-xs text-slate-500">Installation location</dt>
-                          <dd className="mt-1 text-slate-800">
+                          <dt className="text-sm text-slate-700">Installation location</dt>
+                          <dd className="mt-1 text-[#172033]">
                             {display(item.installation_location)}
                           </dd>
                         </div>
                         <div>
-                          <dt className="text-xs text-slate-500">Warranty start</dt>
-                          <dd className="mt-1 text-slate-800">
+                          <dt className="text-sm text-slate-700">Warranty start</dt>
+                          <dd className="mt-1 text-[#172033]">
                             {display(item.warranty_start_date)}
                           </dd>
                         </div>
                         <div>
-                          <dt className="text-xs text-slate-500">Warranty end</dt>
-                          <dd className="mt-1 text-slate-800">
+                          <dt className="text-sm text-slate-700">Warranty end</dt>
+                          <dd className="mt-1 text-[#172033]">
                             {display(item.warranty_end_date)}
                           </dd>
                         </div>
                       </dl>
                       {item.notes ? (
-                        <p className="mt-3 text-sm text-slate-600">
+                        <p className="mt-3 text-sm text-slate-700">
                           {String(item.notes)}
                         </p>
                       ) : null}
@@ -2088,8 +2088,8 @@ export default function ProjectWorkspace({
             <Section title="Installation and commissioning checklist" count={data.checklist.length}>
               <div className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <p className="text-sm text-slate-600">Register work activities and record inspection outcomes.</p>
-                  <button type="button" onClick={startChecklistBatch} className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white">
+                  <p className="text-sm text-slate-700">Register work activities and record inspection outcomes.</p>
+                  <button type="button" onClick={startChecklistBatch} className="rounded-lg bg-[#1D4ED8] px-4 py-2 text-sm font-semibold text-white">
                     Add checklist tasks
                   </button>
                 </div>
@@ -2097,19 +2097,19 @@ export default function ProjectWorkspace({
                 {checklistMessage ? <p className="rounded-lg bg-blue-50 p-3 text-sm text-blue-800">{checklistMessage}</p> : null}
 
                 {checklistBatchOpen ? (
-                  <form onSubmit={saveChecklistBatch} className="space-y-3 rounded-xl border border-blue-200 bg-slate-50 p-4">
+                  <form onSubmit={saveChecklistBatch} className="space-y-3 rounded-xl border border-blue-200 bg-[#EFF6FF] p-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h3 className="font-semibold text-slate-900">Bulk task registration</h3>
-                      <button type="button" onClick={() => setChecklistBatchCollapsed((v) => !v)} className="rounded-lg border bg-white px-3 py-2 text-sm text-blue-700">
+                      <h3 className="font-semibold text-[#172554]">Bulk task registration</h3>
+                      <button type="button" onClick={() => setChecklistBatchCollapsed((v) => !v)} className="rounded-lg border bg-[#DBEAFE] px-3 py-2 text-sm text-blue-700">
                         {checklistBatchCollapsed ? "Show input table" : "Hide input table"} ({checklistBatchRows.length})
                       </button>
                     </div>
 
                     {!checklistBatchCollapsed ? checklistBatchRows.map((row, index) => (
-                      <div key={row.rowId} className="grid gap-3 rounded-lg border bg-white p-3 md:grid-cols-2">
+                      <div key={row.rowId} className="grid gap-3 rounded-lg border bg-[#DBEAFE] p-3 md:grid-cols-2">
                         <div className="flex items-center justify-between md:col-span-2">
                           <strong className="text-sm">Task {index + 1}</strong>
-                          <button type="button" disabled={checklistBatchRows.length === 1} onClick={() => removeChecklistBatchRow(row.rowId)} className="text-xs text-red-700 disabled:opacity-40">Remove</button>
+                          <button type="button" disabled={checklistBatchRows.length === 1} onClick={() => removeChecklistBatchRow(row.rowId)} className="text-sm text-red-700 disabled:opacity-40">Remove</button>
                         </div>
                         <label className="text-sm font-medium text-slate-700">
                           Stage
@@ -2128,12 +2128,12 @@ export default function ProjectWorkspace({
                           <textarea maxLength={2000} rows={2} value={row.notes} onChange={(e) => updateChecklistBatchField(row.rowId, "notes", e.target.value)} className="mt-1 w-full rounded-lg border p-2" />
                         </label>
                       </div>
-                    )) : <p className="rounded-lg border bg-white p-3 text-sm text-slate-600">Input table hidden. Your entries are preserved.</p>}
+                    )) : <p className="rounded-lg border bg-[#DBEAFE] p-3 text-sm text-slate-700">Input table hidden. Your entries are preserved.</p>}
 
                     <div className="flex flex-wrap gap-2">
-                      <button type="button" disabled={checklistBatchRows.length >= 100} onClick={addChecklistBatchRow} className="rounded-lg border border-blue-300 bg-white px-3 py-2 text-sm text-blue-700">Add another task</button>
-                      <button type="submit" disabled={checklistBatchSaving} className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white">{checklistBatchSaving ? "Saving..." : `Save all ${checklistBatchRows.length} tasks`}</button>
-                      <button type="button" onClick={cancelChecklistBatch} disabled={checklistBatchSaving} className="rounded-lg border bg-white px-4 py-2 text-sm">Cancel</button>
+                      <button type="button" disabled={checklistBatchRows.length >= 100} onClick={addChecklistBatchRow} className="rounded-lg border border-blue-300 bg-[#DBEAFE] px-3 py-2 text-sm text-blue-700">Add another task</button>
+                      <button type="submit" disabled={checklistBatchSaving} className="rounded-lg bg-[#1D4ED8] px-4 py-2 text-sm font-semibold text-white">{checklistBatchSaving ? "Saving..." : `Save all ${checklistBatchRows.length} tasks`}</button>
+                      <button type="button" onClick={cancelChecklistBatch} disabled={checklistBatchSaving} className="rounded-lg border bg-[#DBEAFE] px-4 py-2 text-sm">Cancel</button>
                     </div>
                     {checklistBatchError ? <p className="text-sm text-red-700">{checklistBatchError}</p> : null}
                   </form>
@@ -2151,30 +2151,30 @@ export default function ProjectWorkspace({
                   return (
                     <div key={stage} className="rounded-xl border border-slate-200 p-4">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h3 className="font-semibold text-slate-900">{headingLabel(stage)}</h3>
-                        <span className="text-xs text-slate-500">{items.length} tasks</span>
+                        <h3 className="font-semibold text-[#172554]">{headingLabel(stage)}</h3>
+                        <span className="text-sm text-slate-700">{items.length} tasks</span>
                       </div>
-                      <div className="my-3 flex flex-wrap gap-2 text-xs">
+                      <div className="my-3 flex flex-wrap gap-2 text-sm">
                         <span className="rounded-full bg-green-50 px-3 py-1 text-green-800">Passed: {passed}</span>
                         <span className="rounded-full bg-red-50 px-3 py-1 text-red-800">Failed: {failed}</span>
                         <span className="rounded-full bg-slate-100 px-3 py-1 text-slate-700">Pending: {pending}</span>
                         <span className="rounded-full bg-blue-50 px-3 py-1 text-blue-800">N/A: {na}</span>
                       </div>
 
-                      {items.length === 0 ? <p className="text-sm text-slate-500">No tasks in this stage.</p> : null}
+                      {items.length === 0 ? <p className="text-sm text-slate-700">No tasks in this stage.</p> : null}
 
                       {items.map((item) => (
                         <article key={item.id} className="mb-3 rounded-lg border border-slate-200 p-3">
                           <div className="flex flex-wrap items-start justify-between gap-3">
                             <div>
-                              <p className="text-sm font-medium text-slate-900">{display(item.item_description)}</p>
-                              {item.notes ? <p className="mt-1 whitespace-pre-wrap text-xs text-slate-600">{String(item.notes)}</p> : null}
-                              {item.completed_by ? <p className="mt-2 text-xs text-slate-500">Checked by {String(item.completed_by)}</p> : null}
-                              {item.completed_at ? <p className="mt-1 text-xs text-slate-500">Recorded: {dateLabel(item.completed_at)}</p> : null}
+                              <p className="text-sm font-medium text-[#172554]">{display(item.item_description)}</p>
+                              {item.notes ? <p className="mt-1 whitespace-pre-wrap text-sm text-slate-700">{String(item.notes)}</p> : null}
+                              {item.completed_by ? <p className="mt-2 text-sm text-slate-700">Checked by {String(item.completed_by)}</p> : null}
+                              {item.completed_at ? <p className="mt-1 text-sm text-slate-700">Recorded: {dateLabel(item.completed_at)}</p> : null}
                             </div>
                             <div className="flex items-center gap-2">
-                              <span className={`rounded-full px-3 py-1 text-xs font-semibold ${String(item.item_description).trim().toLowerCase() === "obtain client handover acknowledgement." && String(item.status) === "passed" ? "bg-green-50 text-green-800" : "bg-slate-100 text-slate-700"}`}>{String(item.item_description).trim().toLowerCase() === "obtain client handover acknowledgement." ? (String(item.status) === "passed" ? "Acknowledgement received" : "Awaiting client acknowledgement") : headingLabel(String(item.status))}</span>
-                              {String(item.item_description).trim().toLowerCase() !== "obtain client handover acknowledgement." ? <button type="button" onClick={() => startChecklistEdit(item)} className="rounded-lg border border-blue-200 px-3 py-1.5 text-xs font-semibold text-blue-700">Update</button> : null}
+                              <span className={`rounded-full px-3 py-1 text-sm font-semibold ${String(item.item_description).trim().toLowerCase() === "obtain client handover acknowledgement." && String(item.status) === "passed" ? "bg-green-50 text-green-800" : "bg-slate-100 text-slate-700"}`}>{String(item.item_description).trim().toLowerCase() === "obtain client handover acknowledgement." ? (String(item.status) === "passed" ? "Acknowledgement received" : "Awaiting client acknowledgement") : headingLabel(String(item.status))}</span>
+                              {String(item.item_description).trim().toLowerCase() !== "obtain client handover acknowledgement." ? <button type="button" onClick={() => startChecklistEdit(item)} className="rounded-lg border border-blue-200 px-3 py-1.5 text-sm font-semibold text-blue-700">Update</button> : null}
                             </div>
                           </div>
 
@@ -2185,10 +2185,10 @@ export default function ProjectWorkspace({
                           ) : null}
 
                           {editingChecklistId === item.id && String(item.item_description).trim().toLowerCase() !== "obtain client handover acknowledgement." ? (
-                            <form onSubmit={saveChecklistUpdate} className="mt-4 space-y-3 rounded-lg bg-slate-50 p-3">
+                            <form onSubmit={saveChecklistUpdate} className="mt-4 space-y-3 rounded-lg bg-[#EFF6FF] p-3">
                               <label className="block text-sm font-medium">
                                 Status
-                                <select value={checklistUpdateDraft.status} onChange={(e) => setChecklistUpdateDraft((v) => ({ ...v, status: e.target.value }))} className="mt-1 w-full rounded-lg border bg-white p-2">
+                                <select value={checklistUpdateDraft.status} onChange={(e) => setChecklistUpdateDraft((v) => ({ ...v, status: e.target.value }))} className="mt-1 w-full rounded-lg border bg-[#DBEAFE] p-2">
                                   <option value="pending">Pending</option>
                                   <option value="passed">Passed</option>
                                   <option value="failed">Failed</option>
@@ -2197,16 +2197,16 @@ export default function ProjectWorkspace({
                               </label>
                               <label className="block text-sm font-medium">
                                 Checked by {checklistUpdateDraft.status !== "pending" ? "*" : ""}
-                                <input required={checklistUpdateDraft.status !== "pending"} maxLength={180} value={checklistUpdateDraft.completed_by} onChange={(e) => setChecklistUpdateDraft((v) => ({ ...v, completed_by: e.target.value }))} placeholder="Technician / engineer name" className="mt-1 w-full rounded-lg border bg-white p-2" />
+                                <input required={checklistUpdateDraft.status !== "pending"} maxLength={180} value={checklistUpdateDraft.completed_by} onChange={(e) => setChecklistUpdateDraft((v) => ({ ...v, completed_by: e.target.value }))} placeholder="Technician / engineer name" className="mt-1 w-full rounded-lg border bg-[#DBEAFE] p-2" />
                               </label>
                               <label className="block text-sm font-medium">
                                 Remarks / findings
-                                <textarea rows={2} maxLength={2000} value={checklistUpdateDraft.notes} onChange={(e) => setChecklistUpdateDraft((v) => ({ ...v, notes: e.target.value }))} className="mt-1 w-full rounded-lg border bg-white p-2" />
+                                <textarea rows={2} maxLength={2000} value={checklistUpdateDraft.notes} onChange={(e) => setChecklistUpdateDraft((v) => ({ ...v, notes: e.target.value }))} className="mt-1 w-full rounded-lg border bg-[#DBEAFE] p-2" />
                               </label>
                               {checklistUpdateError ? <p className="text-sm text-red-700">{checklistUpdateError}</p> : null}
                               <div className="flex gap-2">
-                                <button type="submit" disabled={checklistUpdateSaving} className="rounded-lg bg-blue-700 px-4 py-2 text-sm text-white">{checklistUpdateSaving ? "Saving..." : "Save update"}</button>
-                                <button type="button" disabled={checklistUpdateSaving} onClick={() => setEditingChecklistId(null)} className="rounded-lg border bg-white px-4 py-2 text-sm">Cancel</button>
+                                <button type="submit" disabled={checklistUpdateSaving} className="rounded-lg bg-[#1D4ED8] px-4 py-2 text-sm text-white">{checklistUpdateSaving ? "Saving..." : "Save update"}</button>
+                                <button type="button" disabled={checklistUpdateSaving} onClick={() => setEditingChecklistId(null)} className="rounded-lg border bg-[#DBEAFE] px-4 py-2 text-sm">Cancel</button>
                               </div>
                             </form>
                           ) : null}
@@ -2219,9 +2219,9 @@ export default function ProjectWorkspace({
             </Section>
           </div>
 <Section title="Client handover requests" count={data.handoverRequests.length}>
-            <div className="mb-4 rounded-lg border border-slate-200 bg-slate-50 p-4">
-              <h3 className="font-semibold text-slate-900">Handover readiness</h3>
-              <p className="mt-1 text-sm text-slate-600">
+            <div className="mb-4 rounded-lg border border-blue-300 bg-[#EFF6FF] p-4">
+              <h3 className="font-semibold text-[#172554]">Handover readiness</h3>
+              <p className="mt-1 text-sm text-slate-700">
                 The project must have completed commissioning and all ordinary installation, commissioning and handover checklist tasks. A revoked or expired invitation can be reissued while the project awaits handover.
               </p>
 
@@ -2289,7 +2289,7 @@ export default function ProjectWorkspace({
                   <select
                     value={handoverExpiryDays}
                     onChange={(event) => setHandoverExpiryDays(event.target.value)}
-                    className="mt-1 w-full rounded-lg border bg-white p-2 text-sm"
+                    className="mt-1 w-full rounded-lg border bg-[#DBEAFE] p-2 text-sm"
                   >
                     <option value="1">1 day</option>
                     <option value="3">3 days</option>
@@ -2302,7 +2302,7 @@ export default function ProjectWorkspace({
                 <button
                   type="submit"
                   disabled={!canCreateHandoverRequest || handoverSaving}
-                  className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:bg-slate-300"
+                  className="rounded-lg bg-[#1D4ED8] px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:bg-slate-300"
                 >
                   {handoverSaving ? "Processing invitation..." : hasPendingHandoverRequest ? "Replace invitation & email client" : project.status === "handover_requested" ? "Reissue client handover invitation" : "Create & email client handover invitation"}
                 </button>
@@ -2317,7 +2317,7 @@ export default function ProjectWorkspace({
 
                 {handoverUrl ? (
                   <div className="rounded-lg border border-green-200 bg-green-50 p-3">
-                    <label className="block text-sm font-semibold text-slate-800">
+                    <label className="block text-sm font-semibold text-[#172033]">
                       Secure client handover link
                     </label>
                     <textarea
@@ -2325,7 +2325,7 @@ export default function ProjectWorkspace({
                       rows={3}
                       value={handoverUrl}
                       onFocus={(event) => event.currentTarget.select()}
-                      className="mt-2 w-full rounded-lg border bg-white p-2 text-sm"
+                      className="mt-2 w-full rounded-lg border bg-[#DBEAFE] p-2 text-sm"
                     />
                     <button
                       type="button"
@@ -2333,11 +2333,11 @@ export default function ProjectWorkspace({
                         void navigator.clipboard.writeText(handoverUrl);
                         setHandoverMessage("Handover link copied. Share it directly with the registered client.");
                       }}
-                      className="mt-2 rounded-lg border border-green-300 bg-white px-3 py-2 text-sm font-semibold text-green-800"
+                      className="mt-2 rounded-lg border border-green-300 bg-[#DBEAFE] px-3 py-2 text-sm font-semibold text-green-800"
                     >
                       Copy secure link
                     </button>
-                    <p className="mt-2 text-xs text-slate-600">
+                    <p className="mt-2 text-sm text-slate-700">
                       This is a private bearer link. The invitation is emailed to the registered client address. Share the link separately only when necessary.
                     </p>
                   </div>
@@ -2351,19 +2351,19 @@ export default function ProjectWorkspace({
               <div className="space-y-3">
                 {data.handoverRequests.map((item) => (
                   <article key={item.id} className="rounded-lg border border-slate-200 p-4">
-                    <p className="font-semibold text-slate-900">
+                    <p className="font-semibold text-[#172554]">
                       {display(item.recipient_name)}
                     </p>
-                    <p className="mt-1 text-sm text-slate-600">
+                    <p className="mt-1 text-sm text-slate-700">
                       {display(item.recipient_email)}
                     </p>
-                    <p className="mt-2 text-xs text-slate-500">
+                    <p className="mt-2 text-sm text-slate-700">
                       Status: {headingLabel(String(item.status))}
                     </p>
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 text-sm text-slate-700">
                       Created: {dateLabel(item.created_at)}
                     </p>
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 text-sm text-slate-700">
                       Expires: {dateLabel(item.expires_at)}
                     </p>
                   </article>
@@ -2379,16 +2379,16 @@ export default function ProjectWorkspace({
               <div className="space-y-3">
                 {data.signoffs.map((item) => (
                   <article key={item.id} className="rounded-lg border border-slate-200 p-4">
-                    <p className="font-semibold text-slate-900">
+                    <p className="font-semibold text-[#172554]">
                       {display(item.signer_name)}
                     </p>
-                    <p className="mt-1 text-sm text-slate-600">
+                    <p className="mt-1 text-sm text-slate-700">
                       {display(item.signer_email)}
                     </p>
-                    <p className="mt-2 text-xs text-slate-500">
+                    <p className="mt-2 text-sm text-slate-700">
                       Acceptance confirmed: {item.acceptance_confirmed ? "Yes" : "No"}
                     </p>
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 text-sm text-slate-700">
                       Signed: {dateLabel(item.signed_at)}
                     </p>
                     {item.client_observations ? (
@@ -2409,40 +2409,40 @@ export default function ProjectWorkspace({
                 <div className="space-y-4">
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div>
-                      <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
+                      <p className="text-sm font-medium uppercase tracking-wide text-slate-700">
                         Certificate number
                       </p>
-                      <p className="mt-1 font-semibold text-slate-900">
+                      <p className="mt-1 font-semibold text-[#172554]">
                         {data.certificate.certificate_number}
                       </p>
                     </div>
                     <div>
-                      <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
+                      <p className="text-sm font-medium uppercase tracking-wide text-slate-700">
                         Issue date
                       </p>
-                      <p className="mt-1 font-semibold text-slate-900">
+                      <p className="mt-1 font-semibold text-[#172554]">
                         {dateLabel(data.certificate.issued_at)}
                       </p>
                     </div>
                   </div>
 
                   <div>
-                    <p className="text-sm text-slate-600">
+                    <p className="text-sm text-slate-700">
                       {data.certificate.project_title} · {data.certificate.project_reference}
                     </p>
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 text-sm text-slate-700">
                       Issued by {data.certificate.issuer_name}
                     </p>
                   </div>
 
-                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
-                    <p className="text-sm font-semibold text-slate-800">
+                  <div className="rounded-lg border border-blue-300 bg-[#EFF6FF] p-4">
+                    <p className="text-sm font-semibold text-[#172033]">
                       Client email delivery
                     </p>
                     <p className="mt-1 text-sm text-slate-700">
                       Status: {headingLabel(data.certificateEmailDelivery?.status || "pending")}
                     </p>
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 text-sm text-slate-700">
                       Attempts: {data.certificateEmailDelivery?.attempt_count ?? 0}
                       {" · "}
                       Last attempt: {dateLabel(data.certificateEmailDelivery?.last_attempt_at)}
@@ -2455,7 +2455,7 @@ export default function ProjectWorkspace({
                     ) : null}
 
                     {data.certificateEmailDelivery?.status === "sending" ? (
-                      <p className="mt-2 text-sm text-slate-600">
+                      <p className="mt-2 text-sm text-slate-700">
                         Email delivery is currently being processed.
                       </p>
                     ) : null}
@@ -2465,7 +2465,7 @@ export default function ProjectWorkspace({
                         type="button"
                         disabled={certificateEmailRetrying}
                         onClick={() => void retryCertificateEmail()}
-                        className="mt-3 rounded-lg border border-blue-300 bg-white px-4 py-2 text-sm font-semibold text-blue-800 hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-60"
+                        className="mt-3 rounded-lg border border-blue-300 bg-[#DBEAFE] px-4 py-2 text-sm font-semibold text-blue-800 hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         {certificateEmailRetrying ? "Retrying email..." : "Retry certificate email"}
                       </button>
@@ -2480,7 +2480,7 @@ export default function ProjectWorkspace({
 
                   <a
                     href={`/api/admin/operations/projects/${encodeURIComponent(projectId)}/certificate`}
-                    className="inline-flex rounded-lg bg-blue-700 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-800"
+                    className="inline-flex rounded-lg bg-[#1D4ED8] px-5 py-3 text-sm font-semibold text-white hover:bg-[#1E40AF]"
                   >
                     Download certificate PDF
                   </a>
@@ -2494,7 +2494,7 @@ export default function ProjectWorkspace({
                 </div>
               ) : (
                 <div className="space-y-3">
-                  <p className="text-sm text-slate-600">
+                  <p className="text-sm text-slate-700">
                     {data.project.status === "handed_over"
                       ? "Final handover is recorded, but no certificate record exists yet. Generate the certificate now."
                       : "The certificate becomes available after final handover closure."}
@@ -2503,7 +2503,7 @@ export default function ProjectWorkspace({
                     type="button"
                     disabled={certificateGenerating || data.project.status !== "handed_over"}
                     onClick={() => void generateProjectCertificate()}
-                    className="rounded-lg bg-blue-700 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="rounded-lg bg-[#1D4ED8] px-5 py-3 text-sm font-semibold text-white hover:bg-[#1E40AF] disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {certificateGenerating
                       ? "Generating certificate..."
@@ -2531,14 +2531,14 @@ export default function ProjectWorkspace({
                       key={event.id}
                       className="border-l-2 border-blue-200 pl-4"
                     >
-                      <p className="text-sm font-semibold text-slate-900">
+                      <p className="text-sm font-semibold text-[#172554]">
                         {display(event.description)}
                       </p>
-                      <p className="mt-1 text-xs text-slate-500">
+                      <p className="mt-1 text-sm text-slate-700">
                         {headingLabel(String(event.event_type))} · {display(event.actor_type)}
                         {event.actor_reference ? ` · ${String(event.actor_reference)}` : ""}
                       </p>
-                      <p className="mt-1 text-xs text-slate-500">
+                      <p className="mt-1 text-sm text-slate-700">
                         {dateLabel(event.created_at)}
                       </p>
                     </li>
@@ -2549,7 +2549,7 @@ export default function ProjectWorkspace({
           </div>
         </div>
 
-        <footer className="mt-8 border-t border-slate-200 py-5 text-center text-xs text-slate-500">
+        <footer className="mt-8 border-t border-slate-200 py-5 text-center text-sm text-slate-700">
           Samiz Tech Engineering Ltd · Internal Project Workspace
         </footer>
       </div>

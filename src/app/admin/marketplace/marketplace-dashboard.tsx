@@ -1074,16 +1074,16 @@ export default function MarketplaceDashboard() {
     }
   }
   return (
-    <main className="mx-auto min-h-screen w-full max-w-7xl bg-slate-950 px-5 py-10 text-white">
+    <main className="min-h-screen w-full max-w-none bg-[#EFF6FF] px-4 py-8 text-[#172033] sm:px-6 lg:px-8 xl:px-10">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-wider text-blue-300">
+          <p className="text-sm font-semibold uppercase tracking-wider text-blue-800">
             Samiz Tech Engineering Ltd
           </p>
           <h1 className="mt-2 text-3xl font-bold">
             Marketplace moderation
           </h1>
-          <p className="mt-2 max-w-2xl text-sm text-slate-300">
+          <p className="mt-2 max-w-2xl text-sm text-slate-700">
             Review supplier registrations and product listings separately.
             Approve eligible submissions or reject them with a recorded reason.
           </p>
@@ -1092,25 +1092,25 @@ export default function MarketplaceDashboard() {
         <div className="flex flex-wrap gap-3">
           <a
             href="/admin"
-            className="rounded-lg border border-slate-600 px-4 py-2 text-sm font-semibold hover:border-blue-400"
+            className="rounded-lg border border-blue-300 px-4 py-2 text-sm font-semibold hover:border-blue-600"
           >
             Engineering orders
           </a>
           <a
             href="/admin/support"
-            className="rounded-lg border border-blue-300 px-4 py-2 text-sm font-semibold text-blue-100 hover:border-blue-400 hover:text-white"
+            className="rounded-lg border border-blue-300 px-4 py-2 text-sm font-semibold text-blue-900 hover:border-blue-600 hover:text-slate-900"
           >
             Support Inbox
           </a>
           <a
             href="/admin/contact-enquiries"
-            className="rounded-lg border border-blue-300 px-4 py-2 text-sm font-semibold text-blue-100 hover:border-blue-400 hover:text-white"
+            className="rounded-lg border border-blue-300 px-4 py-2 text-sm font-semibold text-blue-900 hover:border-blue-600 hover:text-slate-900"
           >
             Contact Enquiries
           </a>
           <a
             href="/admin/team-applications"
-            className="rounded-lg border border-blue-300 px-4 py-2 text-sm font-semibold text-blue-100 hover:border-blue-400 hover:text-white"
+            className="rounded-lg border border-blue-300 px-4 py-2 text-sm font-semibold text-blue-900 hover:border-blue-600 hover:text-slate-900"
           >
             Team Applications
           </a>
@@ -1134,7 +1134,7 @@ export default function MarketplaceDashboard() {
                   ? internationalPayoutLoading
                   : loading || refreshing
             }
-            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold hover:bg-blue-500 disabled:opacity-60"
+            className="rounded-lg bg-[#1D4ED8] px-4 py-2 text-sm font-semibold hover:bg-[#1E40AF] disabled:opacity-60"
           >
             {tab === "advertising"
               ? advertisingRefreshing
@@ -1153,10 +1153,10 @@ export default function MarketplaceDashboard() {
         </div>
       </header>
 
-      <section className="mt-6 rounded-2xl border border-slate-700 bg-slate-900 p-5 text-white shadow-sm">
+      <section className="mt-6 rounded-2xl border border-blue-300 bg-[#DBEAFE] p-5 text-slate-900 shadow-sm">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-lg font-semibold text-white">
+            <h2 className="text-lg font-semibold text-slate-900">
               Admin notifications
               {notificationUnreadCount > 0 && (
                 <span className="ml-2 inline-flex rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-semibold text-red-700">
@@ -1164,7 +1164,7 @@ export default function MarketplaceDashboard() {
                 </span>
               )}
             </h2>
-            <p className="mt-1 text-sm text-slate-300">
+            <p className="mt-1 text-sm text-slate-700">
               Supplier registrations, product submissions, support messages and contact enquiries.
               Updates automatically every 15 seconds.
             </p>
@@ -1190,14 +1190,14 @@ export default function MarketplaceDashboard() {
                   setNotificationError("Could not update the sound preference.");
                 }
               }}
-              className="rounded-lg border border-slate-600 bg-slate-800 px-3 py-2 text-sm font-medium text-white transition hover:border-blue-400 hover:bg-blue-900"
+              className="rounded-lg border border-blue-300 bg-[#DBEAFE] px-3 py-2 text-sm font-medium text-slate-900 transition hover:border-blue-600 hover:bg-[#DBEAFE]"
             >
               {notificationSoundEnabled ? "Sound enabled" : "Enable sound"}
             </button>
             <button
               type="button"
               onClick={() => void loadAdminNotifications()}
-              className="rounded-lg border border-slate-600 bg-slate-800 px-3 py-2 text-sm font-medium text-white transition hover:border-blue-400 hover:bg-blue-900"
+              className="rounded-lg border border-blue-300 bg-[#DBEAFE] px-3 py-2 text-sm font-medium text-slate-900 transition hover:border-blue-600 hover:bg-[#DBEAFE]"
             >
               Refresh
             </button>
@@ -1205,7 +1205,7 @@ export default function MarketplaceDashboard() {
               type="button"
               onClick={() => void markAdminNotificationsRead()}
               disabled={notificationUnreadCount === 0}
-              className="rounded-lg border border-slate-600 bg-slate-800 px-3 py-2 text-sm font-medium text-white transition hover:bg-blue-900 disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-lg border border-blue-300 bg-[#DBEAFE] px-3 py-2 text-sm font-medium text-slate-900 transition hover:bg-[#DBEAFE] disabled:cursor-not-allowed disabled:opacity-50"
             >
               Mark all read
             </button>
@@ -1213,10 +1213,10 @@ export default function MarketplaceDashboard() {
         </div>
 
         <details className="group mt-4">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-lg border border-slate-600 bg-slate-800 px-4 py-3 text-sm font-semibold text-white hover:border-blue-400 [&::-webkit-details-marker]:hidden">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-lg border border-blue-300 bg-[#DBEAFE] px-4 py-3 text-sm font-semibold text-slate-900 hover:border-blue-600 [&::-webkit-details-marker]:hidden">
             <span>View notifications ({adminNotifications.length})</span>
-            <span className="text-blue-300 group-open:hidden">Expand</span>
-            <span className="hidden text-blue-300 group-open:inline">Collapse</span>
+            <span className="text-blue-800 group-open:hidden">Expand</span>
+            <span className="hidden text-blue-800 group-open:inline">Collapse</span>
           </summary>
         {notificationError && (
           <p role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
@@ -1226,7 +1226,7 @@ export default function MarketplaceDashboard() {
 
         <div className="mt-4 divide-y divide-slate-700">
           {adminNotifications.length === 0 && !notificationError ? (
-            <p className="py-6 text-sm text-slate-300">
+            <p className="py-6 text-sm text-slate-700">
               No notifications yet. New marketplace activity will appear here.
             </p>
           ) : (
@@ -1234,24 +1234,24 @@ export default function MarketplaceDashboard() {
               <article
                 key={notification.id}
                 className={`flex flex-col gap-3 py-4 sm:flex-row sm:items-start sm:justify-between ${
-                  notification.read_at ? "opacity-80" : "rounded-xl border border-blue-800 bg-blue-950/60 px-4"
+                  notification.read_at ? "opacity-80" : "rounded-xl border border-blue-300 bg-[#DBEAFE] px-4"
                 }`}
               >
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="font-semibold text-white">
+                    <h3 className="font-semibold text-slate-900">
                       {notification.title}
                     </h3>
                     {!notification.read_at && (
-                      <span className="rounded-full border border-blue-400 bg-blue-900 px-2 py-0.5 text-xs font-semibold text-blue-100">
+                      <span className="rounded-full border border-blue-400 bg-[#DBEAFE] px-2 py-0.5 text-xs font-semibold text-blue-900">
                         New
                       </span>
                     )}
                   </div>
-                  <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-6 text-slate-200">
+                  <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-6 text-slate-800">
                     {notification.message}
                   </p>
-                  <p className="mt-2 text-xs text-slate-400">
+                  <p className="mt-2 text-xs text-slate-700">
                     {humanize(notification.event_type)} |{" "}
                     {new Date(notification.created_at).toLocaleString()}
                   </p>
@@ -1260,7 +1260,7 @@ export default function MarketplaceDashboard() {
                   <button
                     type="button"
                     onClick={() => void markAdminNotificationsRead(notification.id)}
-                    className="shrink-0 self-start rounded-lg border border-slate-600 bg-slate-800 px-3 py-2 text-xs font-semibold text-white transition hover:border-blue-400 hover:bg-blue-900"
+                    className="shrink-0 self-start rounded-lg border border-blue-300 bg-[#DBEAFE] px-3 py-2 text-xs font-semibold text-slate-900 transition hover:border-blue-600 hover:bg-[#DBEAFE]"
                   >
                     Mark read
                   </button>
@@ -1272,35 +1272,35 @@ export default function MarketplaceDashboard() {
         </details>
       </section>
       <section className="mt-8 grid gap-4 sm:grid-cols-3">
-        <div className="rounded-xl border border-slate-700 bg-slate-900 p-5">
-          <p className="text-sm text-slate-300">Pending suppliers</p>
+        <div className="rounded-xl border border-blue-300 bg-[#DBEAFE] p-5">
+          <p className="text-sm text-slate-700">Pending suppliers</p>
           <p className="mt-2 text-3xl font-bold">
             {suppliers.filter((item) => item.verification_status === "pending").length}
           </p>
         </div>
-        <div className="rounded-xl border border-slate-700 bg-slate-900 p-5">
-          <p className="text-sm text-slate-300">Draft products</p>
+        <div className="rounded-xl border border-blue-300 bg-[#DBEAFE] p-5">
+          <p className="text-sm text-slate-700">Draft products</p>
           <p className="mt-2 text-3xl font-bold">
             {products.filter((item) => item.product_status === "draft").length}
           </p>
         </div>
-        <div className="rounded-xl border border-slate-700 bg-slate-900 p-5">
-          <p className="text-sm text-slate-300">Submitted products</p>
+        <div className="rounded-xl border border-blue-300 bg-[#DBEAFE] p-5">
+          <p className="text-sm text-slate-700">Submitted products</p>
           <p className="mt-2 text-3xl font-bold">
             {products.filter((item) => item.product_status === "submitted").length}
           </p>
         </div>
       </section>
 
-      <div className="mt-8 flex flex-nowrap gap-3 overflow-x-auto border-b border-slate-700 pb-4">
+      <div className="mt-8 flex flex-nowrap gap-3 overflow-x-auto border-b border-blue-300 pb-4">
         <button
           type="button"
           onClick={() => setTab("suppliers")}
           aria-pressed={tab === "suppliers"}
           className={`rounded-lg px-4 py-2 text-sm font-semibold ${
             tab === "suppliers"
-              ? "bg-blue-600 text-white"
-              : "bg-slate-800 text-slate-200 hover:bg-slate-700"
+              ? "bg-[#DBEAFE] text-blue-900"
+              : "bg-[#DBEAFE] text-blue-900 hover:bg-[#BFDBFE]"
           }`}
         >
           Supplier applications ({suppliers.length})
@@ -1311,8 +1311,8 @@ export default function MarketplaceDashboard() {
           aria-pressed={tab === "products"}
           className={`rounded-lg px-4 py-2 text-sm font-semibold ${
             tab === "products"
-              ? "bg-blue-600 text-white"
-              : "bg-slate-800 text-slate-200 hover:bg-slate-700"
+              ? "bg-[#DBEAFE] text-blue-900"
+              : "bg-[#DBEAFE] text-blue-900 hover:bg-[#BFDBFE]"
           }`}
         >
           Product listings ({products.length})
@@ -1323,8 +1323,8 @@ export default function MarketplaceDashboard() {
           aria-pressed={tab === "orders"}
           className={`rounded-lg px-4 py-2 text-sm font-semibold ${
             tab === "orders"
-              ? "bg-blue-600 text-white"
-              : "bg-slate-800 text-slate-200 hover:bg-slate-700"
+              ? "bg-[#DBEAFE] text-blue-900"
+              : "bg-[#DBEAFE] text-blue-900 hover:bg-[#BFDBFE]"
           }`}
         >
           Marketplace orders ({orders.length})
@@ -1335,8 +1335,8 @@ export default function MarketplaceDashboard() {
           aria-pressed={tab === "advertising"}
           className={`rounded-lg px-4 py-2 text-sm font-semibold ${
             tab === "advertising"
-              ? "bg-blue-600 text-white"
-              : "bg-slate-800 text-slate-200 hover:bg-slate-700"
+              ? "bg-[#DBEAFE] text-blue-900"
+              : "bg-[#DBEAFE] text-blue-900 hover:bg-[#BFDBFE]"
           }`}
         >
           Advertising ({advertisingCampaigns.filter((campaign) => campaign.payment_status === "paid" && campaign.campaign_status === "pending_review").length} pending)
@@ -1347,8 +1347,8 @@ export default function MarketplaceDashboard() {
           aria-pressed={tab === "communications"}
           className={`rounded-lg px-4 py-2 text-sm font-semibold ${
             tab === "communications"
-              ? "bg-blue-600 text-white"
-              : "bg-slate-800 text-slate-200 hover:bg-slate-700"
+              ? "bg-[#DBEAFE] text-blue-900"
+              : "bg-[#DBEAFE] text-blue-900 hover:bg-[#BFDBFE]"
           }`}
         >
           Supplier Communications
@@ -1359,8 +1359,8 @@ export default function MarketplaceDashboard() {
           aria-pressed={tab === "international-payouts"}
           className={`rounded-lg px-4 py-2 text-sm font-semibold ${
             tab === "international-payouts"
-              ? "bg-blue-600 text-white"
-              : "bg-slate-800 text-slate-200 hover:bg-slate-700"
+              ? "bg-[#DBEAFE] text-blue-900"
+              : "bg-[#DBEAFE] text-blue-900 hover:bg-[#BFDBFE]"
           }`}
         >
           International Payouts ({internationalPayoutRecords.filter((record) => record.reviewStatus === "pending").length} pending)
@@ -1371,8 +1371,8 @@ export default function MarketplaceDashboard() {
           aria-pressed={tab === "agreements"}
           className={`rounded-lg px-4 py-2 text-sm font-semibold ${
             tab === "agreements"
-              ? "bg-blue-600 text-white"
-              : "bg-slate-800 text-slate-200 hover:bg-slate-700"
+              ? "bg-[#DBEAFE] text-blue-900"
+              : "bg-[#DBEAFE] text-blue-900 hover:bg-[#BFDBFE]"
           }`}
         >
           Supplier Agreements ({agreementRecords.length})
@@ -1382,7 +1382,7 @@ export default function MarketplaceDashboard() {
       {moderationMessage && (
         <div
           role="status"
-          className="mt-6 rounded-lg border border-emerald-800 bg-emerald-950 p-4 text-sm text-emerald-200"
+          className="mt-6 rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-800"
         >
           {moderationMessage}
         </div>
@@ -1391,7 +1391,7 @@ export default function MarketplaceDashboard() {
       {error && (
         <div
           role="alert"
-          className="mt-6 rounded-lg border border-red-800 bg-red-950 p-4 text-sm text-red-200"
+          className="mt-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800"
         >
           {error}
         </div>
@@ -1401,30 +1401,30 @@ export default function MarketplaceDashboard() {
         <section className="mt-6">
           <div className="mb-5">
             <h2 className="text-xl font-bold">Marketplace advertising campaigns</h2>
-            <p className="mt-2 text-sm text-slate-400">
+            <p className="mt-2 text-sm text-slate-700">
               Review paid campaigns. Approval starts the seven-day schedule; it does not itself publish an advert on the public marketplace.
               Rejection does not automatically refund the payment.
             </p>
           </div>
 
           {advertisingMessage && (
-            <div role="status" className="mb-4 rounded-lg border border-emerald-800 bg-emerald-950 p-4 text-sm text-emerald-200">
+            <div role="status" className="mb-4 rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-800">
               {advertisingMessage}
             </div>
           )}
 
           {advertisingError && (
-            <div role="alert" className="mb-4 rounded-lg border border-red-800 bg-red-950 p-4 text-sm text-red-200">
+            <div role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">
               {advertisingError}
             </div>
           )}
 
           {advertisingLoading && advertisingCampaigns.length === 0 ? (
-            <p className="rounded-xl border border-slate-700 p-6 text-slate-300">
+            <p className="rounded-xl border border-blue-300 p-6 text-slate-700">
               Loading advertising campaigns...
             </p>
           ) : advertisingCampaigns.length === 0 ? (
-            <p className="rounded-xl border border-slate-700 p-6 text-slate-300">
+            <p className="rounded-xl border border-blue-300 p-6 text-slate-700">
               No advertising campaigns were returned.
             </p>
           ) : (
@@ -1436,21 +1436,21 @@ export default function MarketplaceDashboard() {
                 const isProcessing = advertisingActionId === campaign.id;
 
                 return (
-                  <article key={campaign.id} className="overflow-hidden rounded-xl border border-slate-700 bg-slate-900">
+                  <article key={campaign.id} className="overflow-hidden rounded-xl border border-blue-300 bg-[#DBEAFE]">
                     <div className="p-5">
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div>
                           <h3 className="text-lg font-bold">{campaign.headline}</h3>
-                          <p className="mt-1 text-sm text-slate-300">
+                          <p className="mt-1 text-sm text-slate-700">
                             {campaign.supplier?.business_name || "Supplier profile unavailable"}
                           </p>
                         </div>
                         <span className={`rounded-full px-3 py-1 text-xs font-semibold ${
                           canReview
-                            ? "bg-amber-950 text-amber-200"
+                            ? "bg-amber-50 text-amber-800"
                             : campaign.campaign_status === "approved"
-                              ? "bg-emerald-950 text-emerald-200"
-                              : "bg-slate-800 text-slate-200"
+                              ? "bg-green-50 text-green-800"
+                              : "bg-[#DBEAFE] text-slate-800"
                         }`}>
                           {humanize(campaign.campaign_status)}
                         </span>
@@ -1458,77 +1458,77 @@ export default function MarketplaceDashboard() {
 
                       {campaign.image_url && (
                         <div className="mt-4">
-                          <a href={campaign.image_url} target="_blank" rel="noopener noreferrer" className="text-sm text-blue-300 underline">
+                          <a href={campaign.image_url} target="_blank" rel="noopener noreferrer" className="text-sm text-blue-800 underline">
                             Open advertising image
                           </a>
                         </div>
                       )}
 
                       {campaign.description && (
-                        <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-6 text-slate-300">
+                        <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-6 text-slate-700">
                           {campaign.description}
                         </p>
                       )}
 
                       <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
                         <div>
-                          <dt className="text-slate-400">Package</dt>
+                          <dt className="text-slate-700">Package</dt>
                           <dd className="mt-1 font-medium">{campaign.package_name}</dd>
                         </div>
                         <div>
-                          <dt className="text-slate-400">Amount</dt>
+                          <dt className="text-slate-700">Amount</dt>
                           <dd className="mt-1 font-medium">{formatNairaFromKobo(campaign.amount_kobo)}</dd>
                         </div>
                         <div>
-                          <dt className="text-slate-400">Payment</dt>
+                          <dt className="text-slate-700">Payment</dt>
                           <dd className="mt-1 font-medium">{humanize(campaign.payment_status)}</dd>
                         </div>
                         <div>
-                          <dt className="text-slate-400">Placement</dt>
+                          <dt className="text-slate-700">Placement</dt>
                           <dd className="mt-1 font-medium">{humanize(campaign.placement)}</dd>
                         </div>
                         <div>
-                          <dt className="text-slate-400">Submitted</dt>
+                          <dt className="text-slate-700">Submitted</dt>
                           <dd className="mt-1">{formatDate(campaign.created_at)}</dd>
                         </div>
                         <div>
-                          <dt className="text-slate-400">Paid at</dt>
+                          <dt className="text-slate-700">Paid at</dt>
                           <dd className="mt-1">{campaign.paid_at ? formatDate(campaign.paid_at) : "â€”"}</dd>
                         </div>
                         <div>
-                          <dt className="text-slate-400">Campaign starts</dt>
+                          <dt className="text-slate-700">Campaign starts</dt>
                           <dd className="mt-1">{campaign.starts_at ? formatDate(campaign.starts_at) : "â€”"}</dd>
                         </div>
                         <div>
-                          <dt className="text-slate-400">Campaign ends</dt>
+                          <dt className="text-slate-700">Campaign ends</dt>
                           <dd className="mt-1">{campaign.ends_at ? formatDate(campaign.ends_at) : "â€”"}</dd>
                         </div>
                         <div className="sm:col-span-2">
-                          <dt className="text-slate-400">Payment reference</dt>
+                          <dt className="text-slate-700">Payment reference</dt>
                           <dd className="mt-1 break-all font-mono text-xs">{campaign.paystack_reference}</dd>
                         </div>
                       </dl>
 
                       <p className="mt-4 text-sm">
-                        <a href={campaign.target_url} target="_blank" rel="noopener noreferrer" className="text-blue-300 underline underline-offset-4">
+                        <a href={campaign.target_url} target="_blank" rel="noopener noreferrer" className="text-blue-800 underline underline-offset-4">
                           Open campaign destination
                         </a>
                       </p>
 
                       {campaign.admin_review_note && (
-                        <div className="mt-4 rounded-lg border border-slate-700 p-3 text-sm text-slate-300">
+                        <div className="mt-4 rounded-lg border border-blue-300 p-3 text-sm text-slate-700">
                           <span className="font-semibold">Review note: </span>
                           {campaign.admin_review_note}
                         </div>
                       )}
 
                       {canReview ? (
-                        <div className="mt-5 flex flex-wrap gap-3 border-t border-slate-700 pt-4">
+                        <div className="mt-5 flex flex-wrap gap-3 border-t border-blue-300 pt-4">
                           <button
                             type="button"
                             disabled={advertisingActionId !== null}
                             onClick={() => void reviewAdvertisingCampaign(campaign, "approve")}
-                            className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold hover:bg-emerald-600 disabled:opacity-50"
+                            className="rounded-lg bg-green-700 px-4 py-2 text-sm font-semibold hover:bg-emerald-600 disabled:opacity-50"
                           >
                             {isProcessing ? "Processing..." : "Approve campaign"}
                           </button>
@@ -1536,13 +1536,13 @@ export default function MarketplaceDashboard() {
                             type="button"
                             disabled={advertisingActionId !== null}
                             onClick={() => void reviewAdvertisingCampaign(campaign, "reject")}
-                            className="rounded-lg border border-red-700 px-4 py-2 text-sm font-semibold text-red-200 hover:bg-red-950 disabled:opacity-50"
+                            className="rounded-lg border border-red-700 px-4 py-2 text-sm font-semibold text-red-800 hover:bg-red-50 disabled:opacity-50"
                           >
                             {isProcessing ? "Processing..." : "Reject campaign"}
                           </button>
                         </div>
                       ) : (
-                        <p className="mt-4 text-xs text-slate-400">
+                        <p className="mt-4 text-xs text-slate-700">
                           No review actions are available for this campaign status.
                         </p>
                       )}
@@ -1557,44 +1557,44 @@ export default function MarketplaceDashboard() {
         <section className="mt-6 space-y-6">
           <div>
             <h2 className="text-xl font-bold">International supplier bank details</h2>
-            <p className="mt-2 text-sm text-slate-400">
+            <p className="mt-2 text-sm text-slate-700">
               Review international supplier beneficiary and bank information. Approval confirms that the details passed Samiz review; it does not initiate a transfer or guarantee that a payment provider will accept the beneficiary.
             </p>
           </div>
 
           {internationalPayoutError && (
-            <div role="alert" className="rounded-lg border border-red-800 bg-red-950 p-4 text-sm text-red-200">
+            <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">
               {internationalPayoutError}
             </div>
           )}
 
           {internationalPayoutMessage && (
-            <div role="status" className="rounded-lg border border-emerald-800 bg-emerald-950 p-4 text-sm text-emerald-200">
+            <div role="status" className="rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-800">
               {internationalPayoutMessage}
             </div>
           )}
 
           {internationalPayoutDetailLoading && (
-            <p className="rounded-lg border border-slate-700 p-4 text-sm text-slate-300">
+            <p className="rounded-lg border border-blue-300 p-4 text-sm text-slate-700">
               Loading and recording access to supplier bank details...
             </p>
           )}
 
           {internationalPayoutDetails?.payout && internationalPayoutDetails.supplier && selectedInternationalSupplier === internationalPayoutDetails.supplier.id && (
-            <article className="rounded-xl border border-blue-700 bg-slate-900 p-5">
+            <article className="rounded-xl border border-blue-700 bg-[#DBEAFE] p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <h3 className="text-lg font-semibold">
                     {internationalPayoutDetails.supplier.businessName || "Supplier"}
                   </h3>
-                  <p className="mt-1 text-sm text-slate-300">
+                  <p className="mt-1 text-sm text-slate-700">
                     {internationalPayoutDetails.supplier.contactName || "Contact unavailable"}
                   </p>
-                  <p className="mt-1 break-all text-sm text-slate-400">
+                  <p className="mt-1 break-all text-sm text-slate-700">
                     {internationalPayoutDetails.supplier.contactEmail || "Email unavailable"}
                   </p>
                 </div>
-                <span className="rounded-full border border-blue-700 px-3 py-1 text-xs font-semibold text-blue-200">
+                <span className="rounded-full border border-blue-700 px-3 py-1 text-xs font-semibold text-blue-900">
                   {humanize(internationalPayoutDetails.payout.reviewStatus)}
                 </span>
               </div>
@@ -1614,7 +1614,7 @@ export default function MarketplaceDashboard() {
                   ["Beneficiary registered address", "beneficiaryAddress"],
                 ] as const).map(([label, key]) => (
                   <div key={key} className="min-w-0">
-                    <dt className="text-slate-400">{label}</dt>
+                    <dt className="text-slate-700">{label}</dt>
                     <dd className="mt-1 break-words font-medium">
                       {String(internationalPayoutDetails.payout?.details?.[key] ?? "Not provided")}
                     </dd>
@@ -1624,21 +1624,21 @@ export default function MarketplaceDashboard() {
 
               <div className="mt-5 grid gap-3 text-sm sm:grid-cols-2">
                 <p>
-                  <span className="text-slate-400">Submitted:</span>{" "}
+                  <span className="text-slate-700">Submitted:</span>{" "}
                   {formatDate(internationalPayoutDetails.payout.submittedAt)}
                 </p>
                 <p>
-                  <span className="text-slate-400">Last reviewed:</span>{" "}
+                  <span className="text-slate-700">Last reviewed:</span>{" "}
                   {internationalPayoutDetails.payout.reviewedAt
                     ? formatDate(internationalPayoutDetails.payout.reviewedAt)
                     : "Not reviewed"}
                 </p>
                 <p>
-                  <span className="text-slate-400">Reviewed by:</span>{" "}
+                  <span className="text-slate-700">Reviewed by:</span>{" "}
                   {internationalPayoutDetails.payout.reviewedBy || "Not reviewed"}
                 </p>
                 <p>
-                  <span className="text-slate-400">Admin note:</span>{" "}
+                  <span className="text-slate-700">Admin note:</span>{" "}
                   {internationalPayoutDetails.payout.adminNote || "None"}
                 </p>
               </div>
@@ -1654,7 +1654,7 @@ export default function MarketplaceDashboard() {
                         "approve",
                         internationalPayoutDetails.supplier!.businessName || "Supplier",
                       )}
-                      className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-600 disabled:opacity-50"
+                      className="rounded-lg bg-green-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-600 disabled:opacity-50"
                     >
                       Approve bank details
                     </button>
@@ -1666,7 +1666,7 @@ export default function MarketplaceDashboard() {
                         "reject",
                         internationalPayoutDetails.supplier!.businessName || "Supplier",
                       )}
-                      className="rounded-lg border border-red-700 px-4 py-2 text-sm font-semibold text-red-200 hover:bg-red-950 disabled:opacity-50"
+                      className="rounded-lg border border-red-700 px-4 py-2 text-sm font-semibold text-red-800 hover:bg-red-50 disabled:opacity-50"
                     >
                       Reject details
                     </button>
@@ -1682,7 +1682,7 @@ export default function MarketplaceDashboard() {
                       "disable",
                       internationalPayoutDetails.supplier!.businessName || "Supplier",
                     )}
-                    className="rounded-lg border border-amber-700 px-4 py-2 text-sm font-semibold text-amber-200 hover:bg-amber-950 disabled:opacity-50"
+                    className="rounded-lg border border-amber-700 px-4 py-2 text-sm font-semibold text-amber-800 hover:bg-amber-50 disabled:opacity-50"
                   >
                     Disable payout details
                   </button>
@@ -1694,7 +1694,7 @@ export default function MarketplaceDashboard() {
                     setInternationalPayoutDetails(null);
                     setSelectedInternationalSupplier(null);
                   }}
-                  className="rounded-lg border border-slate-600 px-4 py-2 text-sm font-semibold text-slate-200 hover:bg-slate-800"
+                  className="rounded-lg border border-blue-300 px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-[#DBEAFE]"
                 >
                   Close details
                 </button>
@@ -1706,11 +1706,11 @@ export default function MarketplaceDashboard() {
             <h3 className="mb-3 text-lg font-semibold">Supplier submissions</h3>
 
             {internationalPayoutLoading ? (
-              <p className="rounded-xl border border-slate-700 p-6 text-slate-300">
+              <p className="rounded-xl border border-blue-300 p-6 text-slate-700">
                 Loading international payout submissions...
               </p>
             ) : internationalPayoutRecords.length === 0 ? (
-              <p className="rounded-xl border border-slate-700 p-6 text-slate-300">
+              <p className="rounded-xl border border-blue-300 p-6 text-slate-700">
                 No international supplier bank details have been submitted yet.
               </p>
             ) : (
@@ -1718,44 +1718,44 @@ export default function MarketplaceDashboard() {
                 {internationalPayoutRecords.map((record) => (
                   <article
                     key={record.supplierId}
-                    className="rounded-xl border border-slate-700 bg-slate-900 p-5"
+                    className="rounded-xl border border-blue-300 bg-[#DBEAFE] p-5"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="min-w-0">
                         <h4 className="font-semibold">{record.businessName}</h4>
-                        <p className="mt-1 text-sm text-slate-300">
+                        <p className="mt-1 text-sm text-slate-700">
                           {record.contactName || "Contact unavailable"}
                         </p>
-                        <p className="mt-1 break-all text-sm text-slate-400">
+                        <p className="mt-1 break-all text-sm text-slate-700">
                           {record.contactEmail || "Email unavailable"}
                         </p>
                       </div>
-                      <span className="rounded-full border border-slate-600 px-3 py-1 text-xs font-semibold">
+                      <span className="rounded-full border border-blue-300 px-3 py-1 text-xs font-semibold">
                         {humanize(record.reviewStatus)}
                       </span>
                     </div>
 
                     <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
                       <div>
-                        <dt className="text-slate-400">Bank country</dt>
+                        <dt className="text-slate-700">Bank country</dt>
                         <dd className="mt-1">{record.bankCountry}</dd>
                       </div>
                       <div>
-                        <dt className="text-slate-400">Currency</dt>
+                        <dt className="text-slate-700">Currency</dt>
                         <dd className="mt-1">{record.settlementCurrency}</dd>
                       </div>
                       <div>
-                        <dt className="text-slate-400">Account ending</dt>
+                        <dt className="text-slate-700">Account ending</dt>
                         <dd className="mt-1">â€¢â€¢â€¢â€¢ {record.accountLast4}</dd>
                       </div>
                       <div>
-                        <dt className="text-slate-400">Submitted</dt>
+                        <dt className="text-slate-700">Submitted</dt>
                         <dd className="mt-1">{formatDate(record.submittedAt)}</dd>
                       </div>
                     </dl>
 
                     {record.adminNote && (
-                      <p className="mt-3 text-sm text-slate-400">
+                      <p className="mt-3 text-sm text-slate-700">
                         Admin note: {record.adminNote}
                       </p>
                     )}
@@ -1764,7 +1764,7 @@ export default function MarketplaceDashboard() {
                       type="button"
                       disabled={internationalPayoutDetailLoading}
                       onClick={() => void loadInternationalPayoutDetails(record.supplierId)}
-                      className="mt-5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-50"
+                      className="mt-5 rounded-lg bg-[#1D4ED8] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1E40AF] disabled:opacity-50"
                     >
                       View bank details
                     </button>
@@ -1775,7 +1775,7 @@ export default function MarketplaceDashboard() {
           </div>
         </section>
       ) : loading ? (
-        <p className="py-12 text-slate-300">Loading marketplace queues...</p>
+        <p className="py-12 text-slate-700">Loading marketplace queues...</p>
       ) : tab === "suppliers" ? (
         <section className="mt-6">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
@@ -1784,7 +1784,7 @@ export default function MarketplaceDashboard() {
               value={supplierFilter}
               onChange={(event) => setSupplierFilter(event.target.value)}
               aria-label="Filter suppliers by verification status"
-              className="rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-sm"
+              className="rounded-lg border border-blue-300 bg-[#DBEAFE] px-3 py-2 text-sm"
             >
               {supplierStatuses.map((status) => (
                 <option key={status} value={status}>
@@ -1795,7 +1795,7 @@ export default function MarketplaceDashboard() {
           </div>
 
           {filteredSuppliers.length === 0 ? (
-            <p className="rounded-xl border border-slate-700 p-6 text-slate-300">
+            <p className="rounded-xl border border-blue-300 p-6 text-slate-700">
               No suppliers match this filter.
             </p>
           ) : (
@@ -1803,38 +1803,38 @@ export default function MarketplaceDashboard() {
               {filteredSuppliers.map((supplier) => (
                 <article
                   key={supplier.id}
-                  className="rounded-xl border border-slate-700 bg-slate-900 p-5"
+                  className="rounded-xl border border-blue-300 bg-[#DBEAFE] p-5"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <h3 className="text-lg font-bold">{supplier.business_name}</h3>
-                    <span className="rounded-full bg-slate-800 px-3 py-1 text-xs capitalize text-slate-200">
+                    <span className="rounded-full bg-[#DBEAFE] px-3 py-1 text-xs capitalize text-slate-800">
                       {humanize(supplier.verification_status)}
                     </span>
                   </div>
                   <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
                     <div>
-                      <dt className="text-slate-400">Contact</dt>
+                      <dt className="text-slate-700">Contact</dt>
                       <dd className="mt-1">{supplier.contact_name}</dd>
                     </div>
                     <div>
-                      <dt className="text-slate-400">Phone</dt>
+                      <dt className="text-slate-700">Phone</dt>
                       <dd className="mt-1 break-words">{supplier.contact_phone}</dd>
                     </div>
                     <div className="sm:col-span-2">
-                      <dt className="text-slate-400">Email</dt>
+                      <dt className="text-slate-700">Email</dt>
                       <dd className="mt-1 break-words">{supplier.contact_email}</dd>
                     </div>
                     <div className="sm:col-span-2">
-                      <dt className="text-slate-400">Business address</dt>
+                      <dt className="text-slate-700">Business address</dt>
                       <dd className="mt-1 break-words">
                         {supplier.business_address || "Not provided"}
                       </dd>
                     </div>
                     <div className="sm:col-span-2">
-                      <dt className="text-slate-400">Business website</dt>
+                      <dt className="text-slate-700">Business website</dt>
                       <dd className="mt-1 break-all">
                         {supplier.website_url ? (
-                          <a href={supplier.website_url} target="_blank" rel="noopener noreferrer" className="text-blue-300 underline hover:text-blue-200">
+                          <a href={supplier.website_url} target="_blank" rel="noopener noreferrer" className="text-blue-800 underline hover:text-blue-900">
                             {supplier.website_url}
                           </a>
                         ) : (
@@ -1842,7 +1842,7 @@ export default function MarketplaceDashboard() {
                         )}
                       </dd>
                     </div>                    <div className="sm:col-span-2">
-                      <dt className="text-slate-400">Registered</dt>
+                      <dt className="text-slate-700">Registered</dt>
                       <dd className="mt-1">{formatDate(supplier.created_at)}</dd>
                     </div>
                   </dl>
@@ -1856,7 +1856,7 @@ export default function MarketplaceDashboard() {
                         setPayoutMethodError("");
                         setPayoutMethodMessage("");
                       }}
-                      className="rounded-lg border border-blue-500 px-4 py-2 text-sm font-semibold text-blue-200 hover:bg-slate-800"
+                      className="rounded-lg border border-blue-500 px-4 py-2 text-sm font-semibold text-blue-900 hover:bg-[#DBEAFE]"
                     >
                       View full application
                     </button>
@@ -1868,7 +1868,7 @@ export default function MarketplaceDashboard() {
                           onClick={() =>
                             void moderate("supplier", supplier.id, "approve", supplier.business_name)
                           }
-                          className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold hover:bg-emerald-600 disabled:opacity-50"
+                          className="rounded-lg bg-green-700 px-4 py-2 text-sm font-semibold hover:bg-emerald-600 disabled:opacity-50"
                         >
                           {moderatingId === `supplier:${supplier.id}` ? "Processing..." : "Approve supplier"}
                         </button>
@@ -1878,7 +1878,7 @@ export default function MarketplaceDashboard() {
                           onClick={() =>
                             void moderate("supplier", supplier.id, "reject", supplier.business_name)
                           }
-                          className="rounded-lg bg-red-800 px-4 py-2 text-sm font-semibold hover:bg-red-700 disabled:opacity-50"
+                          className="rounded-lg bg-red-700 px-4 py-2 text-sm font-semibold hover:bg-red-700 disabled:opacity-50"
                         >
                           Reject supplier
                         </button>
@@ -1898,7 +1898,7 @@ export default function MarketplaceDashboard() {
               value={productFilter}
               onChange={(event) => setProductFilter(event.target.value)}
               aria-label="Filter products by moderation status"
-              className="rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-sm"
+              className="rounded-lg border border-blue-300 bg-[#DBEAFE] px-3 py-2 text-sm"
             >
               {productStatuses.map((status) => (
                 <option key={status} value={status}>
@@ -1909,7 +1909,7 @@ export default function MarketplaceDashboard() {
           </div>
 
           {filteredProducts.length === 0 ? (
-            <p className="rounded-xl border border-slate-700 p-6 text-slate-300">
+            <p className="rounded-xl border border-blue-300 p-6 text-slate-700">
               No products match this filter.
             </p>
           ) : (
@@ -1922,31 +1922,31 @@ export default function MarketplaceDashboard() {
                 return (
                   <article
                     key={product.id}
-                    className="rounded-xl border border-slate-700 bg-slate-900 p-5"
+                    className="rounded-xl border border-blue-300 bg-[#DBEAFE] p-5"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <h3 className="text-lg font-bold">{product.name}</h3>
-                      <span className="rounded-full bg-slate-800 px-3 py-1 text-xs capitalize text-slate-200">
+                      <span className="rounded-full bg-[#DBEAFE] px-3 py-1 text-xs capitalize text-slate-800">
                         {humanize(product.product_status)}
                       </span>
                     </div>
-                    <p className="mt-2 text-sm text-slate-300">
+                    <p className="mt-2 text-sm text-slate-700">
                       Supplier: {supplier?.business_name ?? "Supplier record unavailable"}
                     </p>
-                    <p className="mt-3 line-clamp-3 text-sm text-slate-300">
+                    <p className="mt-3 line-clamp-3 text-sm text-slate-700">
                       {product.description}
                     </p>
                     <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
                       <div>
-                        <dt className="text-slate-400">Category</dt>
+                        <dt className="text-slate-700">Category</dt>
                         <dd className="mt-1">{humanize(product.category)}</dd>
                       </div>
                       <div>
-                        <dt className="text-slate-400">Price type</dt>
+                        <dt className="text-slate-700">Price type</dt>
                         <dd className="mt-1">{humanize(product.price_type)}</dd>
                       </div>
                       <div>
-                        <dt className="text-slate-400">Indicative price</dt>
+                        <dt className="text-slate-700">Indicative price</dt>
                         <dd className="mt-1">
                           {product.indicative_price == null
                             ? "Quote required"
@@ -1954,12 +1954,12 @@ export default function MarketplaceDashboard() {
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-slate-400">Submitted</dt>
+                        <dt className="text-slate-700">Submitted</dt>
                         <dd className="mt-1">{formatDate(product.created_at)}</dd>
                       </div>
                     </dl>
                     {product.admin_review_note && (
-                      <p className="mt-3 text-sm text-amber-200">
+                      <p className="mt-3 text-sm text-amber-800">
                         Previous review note: {product.admin_review_note}
                       </p>
                     )}
@@ -1967,7 +1967,7 @@ export default function MarketplaceDashboard() {
                       <button
                         type="button"
                         onClick={() => setSelectedProduct(product.id)}
-                        className="rounded-lg border border-blue-500 px-4 py-2 text-sm font-semibold text-blue-200 hover:bg-slate-800"
+                        className="rounded-lg border border-blue-500 px-4 py-2 text-sm font-semibold text-blue-900 hover:bg-[#DBEAFE]"
                       >
                         View full listing
                       </button>
@@ -1979,7 +1979,7 @@ export default function MarketplaceDashboard() {
                             onClick={() =>
                               void moderate("product", product.id, "approve", product.name)
                             }
-                            className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold hover:bg-emerald-600 disabled:opacity-50"
+                            className="rounded-lg bg-green-700 px-4 py-2 text-sm font-semibold hover:bg-emerald-600 disabled:opacity-50"
                           >
                             {moderatingId === `product:${product.id}` ? "Processing..." : "Approve product"}
                           </button>
@@ -1989,7 +1989,7 @@ export default function MarketplaceDashboard() {
                             onClick={() =>
                               void moderate("product", product.id, "reject", product.name)
                             }
-                            className="rounded-lg bg-red-800 px-4 py-2 text-sm font-semibold hover:bg-red-700 disabled:opacity-50"
+                            className="rounded-lg bg-red-700 px-4 py-2 text-sm font-semibold hover:bg-red-700 disabled:opacity-50"
                           >
                             Reject product
                           </button>
@@ -2006,13 +2006,13 @@ export default function MarketplaceDashboard() {
         <section className="mt-6">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-xl font-bold">Marketplace orders</h2>
-            <p className="text-sm text-slate-400">
+            <p className="text-sm text-slate-700">
               Showing up to {orders.length} most recent orders
             </p>
           </div>
 
           {orders.length === 0 ? (
-            <p className="rounded-xl border border-slate-700 p-6 text-slate-300">
+            <p className="rounded-xl border border-blue-300 p-6 text-slate-700">
               No marketplace orders were returned.
             </p>
           ) : (
@@ -2028,75 +2028,75 @@ export default function MarketplaceDashboard() {
                 return (
                   <article
                     key={order.id}
-                    className="rounded-xl border border-slate-700 bg-slate-900 p-5"
+                    className="rounded-xl border border-blue-300 bg-[#DBEAFE] p-5"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <h3 className="text-lg font-bold">
                         {order.product_name}
                       </h3>
-                      <span className="rounded-full bg-slate-800 px-3 py-1 text-xs capitalize text-slate-200">
+                      <span className="rounded-full bg-[#DBEAFE] px-3 py-1 text-xs capitalize text-slate-800">
                         {humanize(order.payment_status)}
                       </span>
                     </div>
 
                     <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-2">
                       <div>
-                        <dt className="text-slate-400">Customer</dt>
+                        <dt className="text-slate-700">Customer</dt>
                         <dd className="mt-1">{order.customer_name}</dd>
                       </div>
                       <div>
-                        <dt className="text-slate-400">Phone</dt>
+                        <dt className="text-slate-700">Phone</dt>
                         <dd className="mt-1 break-words">
                           {order.customer_phone}
                         </dd>
                       </div>
                       <div className="sm:col-span-2">
-                        <dt className="text-slate-400">Email</dt>
+                        <dt className="text-slate-700">Email</dt>
                         <dd className="mt-1 break-words">
                           {order.customer_email}
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-slate-400">Supplier</dt>
+                        <dt className="text-slate-700">Supplier</dt>
                         <dd className="mt-1">
                           {supplier?.business_name ?? order.supplier_id}
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-slate-400">Quantity</dt>
+                        <dt className="text-slate-700">Quantity</dt>
                         <dd className="mt-1">{order.quantity}</dd>
                       </div>
                       <div>
-                        <dt className="text-slate-400">Order subtotal</dt>
+                        <dt className="text-slate-700">Order subtotal</dt>
                         <dd className="mt-1 font-semibold">
                           {formatNairaFromKobo(order.subtotal_kobo)}
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-slate-400">Platform commission</dt>
+                        <dt className="text-slate-700">Platform commission</dt>
                         <dd className="mt-1">
                           {formatNairaFromKobo(order.commission_kobo)}
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-slate-400">Supplier amount</dt>
+                        <dt className="text-slate-700">Supplier amount</dt>
                         <dd className="mt-1">
                           {formatNairaFromKobo(order.supplier_amount_kobo)}
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-slate-400">Created</dt>
+                        <dt className="text-slate-700">Created</dt>
                         <dd className="mt-1">{formatDate(order.created_at)}</dd>
                       </div>
                       <div className="sm:col-span-2">
-                        <dt className="text-slate-400">Paystack reference</dt>
+                        <dt className="text-slate-700">Paystack reference</dt>
                         <dd className="mt-1 break-all">
                           {order.paystack_reference}
                         </dd>
                       </div>
                       {order.paystack_transaction_id != null && (
                         <div className="sm:col-span-2">
-                          <dt className="text-slate-400">
+                          <dt className="text-slate-700">
                             Paystack transaction ID
                           </dt>
                           <dd className="mt-1">
@@ -2106,19 +2106,19 @@ export default function MarketplaceDashboard() {
                       )}
                       {order.paid_at && (
                         <div className="sm:col-span-2">
-                          <dt className="text-slate-400">Paid at</dt>
+                          <dt className="text-slate-700">Paid at</dt>
                           <dd className="mt-1">{formatDate(order.paid_at)}</dd>
                         </div>
                       )}
                       <div>
-                        <dt className="text-slate-400">Fulfilment status</dt>
+                        <dt className="text-slate-700">Fulfilment status</dt>
                         <dd className="mt-1 font-medium">
                           {humanize(order.fulfilment_status || "not_started")}
                         </dd>
                       </div>
                       {order.fulfilment_updated_at && (
                         <div>
-                          <dt className="text-slate-400">Last fulfilment update</dt>
+                          <dt className="text-slate-700">Last fulfilment update</dt>
                           <dd className="mt-1">
                             {formatDate(order.fulfilment_updated_at)}
                           </dd>
@@ -2126,35 +2126,35 @@ export default function MarketplaceDashboard() {
                       )}
                       {order.dispatched_at && (
                         <div>
-                          <dt className="text-slate-400">Dispatched at</dt>
+                          <dt className="text-slate-700">Dispatched at</dt>
                           <dd className="mt-1">{formatDate(order.dispatched_at)}</dd>
                         </div>
                       )}
                       {order.delivered_at && (
                         <div>
-                          <dt className="text-slate-400">Delivered at</dt>
+                          <dt className="text-slate-700">Delivered at</dt>
                           <dd className="mt-1">{formatDate(order.delivered_at)}</dd>
                         </div>
                       )}
-                      <div className="sm:col-span-2 rounded-lg border border-slate-700 bg-slate-800/50 p-4">
-                        <dt className="font-semibold text-slate-200">
+                      <div className="sm:col-span-2 rounded-lg border border-blue-300 bg-[#DBEAFE]/50 p-4">
+                        <dt className="font-semibold text-slate-800">
                           Payment allocation
                         </dt>
-                        <dd className="mt-2 text-sm text-slate-300">
+                        <dd className="mt-2 text-sm text-slate-700">
                           The order subtotal, platform commission, and supplier amount above show the recorded allocation for this order. Payment status and fulfilment status are tracked separately.
                         </dd>
                       </div>
                       <div className="sm:col-span-2">
-                        <dt className="text-slate-400">Audit history</dt>
+                        <dt className="text-slate-700">Audit history</dt>
                         <dd className="mt-2">
                           {orderEvents.length === 0 ? (
-                            <p className="text-slate-400">No audit events recorded.</p>
+                            <p className="text-slate-700">No audit events recorded.</p>
                           ) : (
                             <ol className="space-y-3">
                               {orderEvents.slice(0, 5).map((event) => (
                                 <li
                                   key={event.id}
-                                  className="rounded-lg border border-slate-700 p-3"
+                                  className="rounded-lg border border-blue-300 p-3"
                                 >
                                   <div className="flex flex-wrap items-center justify-between gap-2">
                                     <span className="font-medium">
@@ -2164,11 +2164,11 @@ export default function MarketplaceDashboard() {
                                         : ""}
                                       {humanize(event.new_status)}
                                     </span>
-                                    <span className="text-xs text-slate-400">
+                                    <span className="text-xs text-slate-700">
                                       {formatDate(event.created_at)}
                                     </span>
                                   </div>
-                                  <p className="mt-1 text-xs text-slate-400">
+                                  <p className="mt-1 text-xs text-slate-700">
                                     Actor role: {humanize(event.actor_role)}
                                   </p>
                                   {event.note && (
@@ -2177,7 +2177,7 @@ export default function MarketplaceDashboard() {
                                     </p>
                                   )}
                                   {event.evidence_reference && (
-                                    <p className="mt-2 break-all text-xs text-slate-400">
+                                    <p className="mt-2 break-all text-xs text-slate-700">
                                       Evidence reference: {event.evidence_reference}
                                     </p>
                                   )}
@@ -2188,7 +2188,7 @@ export default function MarketplaceDashboard() {
                         </dd>
                       </div>
                       <div className="sm:col-span-2">
-                        <dt className="text-slate-400">Order ID</dt>
+                        <dt className="text-slate-700">Order ID</dt>
                         <dd className="mt-1 break-all">{order.id}</dd>
                       </div>
                     </dl>
@@ -2204,70 +2204,70 @@ export default function MarketplaceDashboard() {
         <section className="mt-6">
           <div className="mb-5">
             <h2 className="text-xl font-bold">Supplier Agreement Acceptance</h2>
-            <p className="mt-2 text-sm text-slate-400">
+            <p className="mt-2 text-sm text-slate-700">
               Review recorded supplier agreement acceptances, signatories, timestamps, and agreement hashes.
             </p>
           </div>
           {agreementLoading ? (
-            <p className="rounded-xl border border-slate-700 p-6 text-slate-300">
+            <p className="rounded-xl border border-blue-300 p-6 text-slate-700">
               Loading supplier agreement records...
             </p>
           ) : agreementError ? (
-            <div role="alert" className="rounded-xl border border-red-800 bg-red-950 p-6 text-red-200">
+            <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-6 text-red-800">
               {agreementError}
             </div>
           ) : agreementRecords.length === 0 ? (
-            <p className="rounded-xl border border-slate-700 p-6 text-slate-300">
+            <p className="rounded-xl border border-blue-300 p-6 text-slate-700">
               No supplier agreement acceptance records found.
             </p>
           ) : (
             <div className="grid gap-4 lg:grid-cols-2">
               {agreementRecords.map((record) => (
-                <article key={record.id} className="rounded-xl border border-slate-700 bg-slate-900 p-5">
+                <article key={record.id} className="rounded-xl border border-blue-300 bg-[#DBEAFE] p-5">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <h3 className="text-lg font-semibold">
                         {record.supplier?.business_name || "Supplier profile unavailable"}
                       </h3>
-                      <p className="mt-1 text-sm text-slate-300">
+                      <p className="mt-1 text-sm text-slate-700">
                         {record.supplier?.contact_name || "Contact name unavailable"}
                       </p>
-                      <p className="mt-1 break-all text-sm text-slate-400">
+                      <p className="mt-1 break-all text-sm text-slate-700">
                         {record.supplier?.contact_email || "Contact email unavailable"}
                       </p>
                     </div>
-                    <span className="rounded-full border border-emerald-700 bg-emerald-950 px-3 py-1 text-xs font-semibold text-emerald-200">
+                    <span className="rounded-full border border-emerald-700 bg-green-50 px-3 py-1 text-xs font-semibold text-green-800">
                       Agreement accepted
                     </span>
                   </div>
                   <dl className="mt-5 grid gap-4 text-sm sm:grid-cols-2">
                     <div>
-                      <dt className="text-slate-400">Signatory</dt>
+                      <dt className="text-slate-700">Signatory</dt>
                       <dd className="mt-1 font-medium">{record.signatory_name}</dd>
                     </div>
                     <div>
-                      <dt className="text-slate-400">Accepted at</dt>
+                      <dt className="text-slate-700">Accepted at</dt>
                       <dd className="mt-1">{formatDate(record.accepted_at)}</dd>
                     </div>
                     <div>
-                      <dt className="text-slate-400">Agreement version</dt>
+                      <dt className="text-slate-700">Agreement version</dt>
                       <dd className="mt-1">{record.agreement_version}</dd>
                     </div>
                     <div>
-                      <dt className="text-slate-400">Acceptance method</dt>
+                      <dt className="text-slate-700">Acceptance method</dt>
                       <dd className="mt-1">{humanize(record.acceptance_method)}</dd>
                     </div>
                     <div className="sm:col-span-2">
-                      <dt className="text-slate-400">Supplier ID</dt>
+                      <dt className="text-slate-700">Supplier ID</dt>
                       <dd className="mt-1 break-all">{record.supplier_id}</dd>
                     </div>
                     <div className="sm:col-span-2">
-                      <dt className="text-slate-400">Agreement SHA-256</dt>
+                      <dt className="text-slate-700">Agreement SHA-256</dt>
                       <dd className="mt-1 break-all font-mono text-xs">{record.agreement_sha256}</dd>
                     </div>
                     <div className="sm:col-span-2">
-                      <dt className="text-slate-400">Recorded acceptance statement</dt>
-                      <dd className="mt-2 whitespace-pre-wrap break-words rounded-lg border border-slate-700 bg-slate-800/50 p-3 text-slate-200">
+                      <dt className="text-slate-700">Recorded acceptance statement</dt>
+                      <dd className="mt-2 whitespace-pre-wrap break-words rounded-lg border border-blue-300 bg-[#DBEAFE]/50 p-3 text-slate-800">
                         {record.acceptance_statement}
                       </dd>
                     </div>
@@ -2288,7 +2288,7 @@ export default function MarketplaceDashboard() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="supplier-detail-title"
-            className="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-slate-700 bg-slate-900 p-6"
+            className="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-blue-300 bg-[#DBEAFE] p-6"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-4">
@@ -2298,7 +2298,7 @@ export default function MarketplaceDashboard() {
               <button
                 type="button"
                 onClick={() => setSelectedSupplier(null)}
-                className="rounded-lg border border-slate-600 px-3 py-1"
+                className="rounded-lg border border-blue-300 px-3 py-1"
               >
                 Close
               </button>
@@ -2317,23 +2317,23 @@ export default function MarketplaceDashboard() {
                 ["Supplier ID", supplierDetail.id],
               ].map(([label, value]) => (
                 <div key={label}>
-                  <dt className="text-slate-400">{label}</dt>
+                  <dt className="text-slate-700">{label}</dt>
                   <dd className="mt-1 break-words">{value}</dd>
                 </div>
               ))}
             </dl>
-            <p className="mt-6 text-sm text-amber-200">
+            <p className="mt-6 text-sm text-amber-800">
               Use the application card to approve or reject a pending supplier.
             </p>
 
-            <section className="mt-6 rounded-xl border border-slate-700 bg-slate-950 p-4">
+            <section className="mt-6 rounded-xl border border-blue-300 bg-[#DBEAFE] p-4">
               <h3 className="text-base font-semibold">
                 Supplier payout configuration
               </h3>
 
               <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
                 <div>
-                  <dt className="text-slate-400">Current payout method</dt>
+                  <dt className="text-slate-700">Current payout method</dt>
                   <dd className="mt-1 font-medium">
                     {{
                       not_configured: "Not configured",
@@ -2344,21 +2344,21 @@ export default function MarketplaceDashboard() {
                 </div>
 
                 <div>
-                  <dt className="text-slate-400">Paystack payout status</dt>
+                  <dt className="text-slate-700">Paystack payout status</dt>
                   <dd className="mt-1">
                     {supplierDetail.payout_status || "Not available"}
                   </dd>
                 </div>
 
                 <div>
-                  <dt className="text-slate-400">International bank review</dt>
+                  <dt className="text-slate-700">International bank review</dt>
                   <dd className="mt-1">
                     {supplierDetail.international_payout_review_status || "not_submitted"}
                   </dd>
                 </div>
 
                 <div>
-                  <dt className="text-slate-400">Supplier approval</dt>
+                  <dt className="text-slate-700">Supplier approval</dt>
                   <dd className="mt-1">
                     {supplierDetail.verification_status}
                   </dd>
@@ -2368,7 +2368,7 @@ export default function MarketplaceDashboard() {
               <div className="mt-4">
                 <label
                   htmlFor="supplier-payout-method"
-                  className="mb-2 block text-sm font-medium text-slate-200"
+                  className="mb-2 block text-sm font-medium text-slate-800"
                 >
                   Select payout method
                 </label>
@@ -2382,7 +2382,7 @@ export default function MarketplaceDashboard() {
                     setPayoutMethodMessage("");
                   }}
                   disabled={payoutMethodSaving}
-                  className="w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-sm text-white"
+                  className="w-full rounded-lg border border-blue-300 bg-[#DBEAFE] px-3 py-2 text-sm text-slate-900"
                 >
                   <option value="not_configured">
                     Not configured
@@ -2409,7 +2409,7 @@ export default function MarketplaceDashboard() {
                   </option>
                 </select>
 
-                <p className="mt-2 text-xs text-slate-400">
+                <p className="mt-2 text-xs text-slate-700">
                   Paystack requires an active Paystack subaccount.
                   International bank requires approved international bank
                   details. Opening this panel does not change the supplier&apos;s
@@ -2420,7 +2420,7 @@ export default function MarketplaceDashboard() {
               <div className="mt-4">
                 <label
                   htmlFor="supplier-payout-note"
-                  className="mb-2 block text-sm font-medium text-slate-200"
+                  className="mb-2 block text-sm font-medium text-slate-800"
                 >
                   Administrator note (optional)
                 </label>
@@ -2433,7 +2433,7 @@ export default function MarketplaceDashboard() {
                   rows={3}
                   disabled={payoutMethodSaving}
                   placeholder="Record the reason for this payout-route change..."
-                  className="w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-sm text-white"
+                  className="w-full rounded-lg border border-blue-300 bg-[#DBEAFE] px-3 py-2 text-sm text-slate-900"
                 />
 
                 <p className="mt-1 text-right text-xs text-slate-500">
@@ -2444,7 +2444,7 @@ export default function MarketplaceDashboard() {
               {payoutMethodError && (
                 <p
                   role="alert"
-                  className="mt-3 rounded-lg border border-red-800 bg-red-950 p-3 text-sm text-red-200"
+                  className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800"
                 >
                   {payoutMethodError}
                 </p>
@@ -2453,7 +2453,7 @@ export default function MarketplaceDashboard() {
               {payoutMethodMessage && (
                 <p
                   role="status"
-                  className="mt-3 rounded-lg border border-emerald-800 bg-emerald-950 p-3 text-sm text-emerald-200"
+                  className="mt-3 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-800"
                 >
                   {payoutMethodMessage}
                 </p>
@@ -2467,14 +2467,14 @@ export default function MarketplaceDashboard() {
                     payoutMethodSaving ||
                     payoutMethodDraft === supplierDetail.payout_method
                   }
-                  className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-lg bg-[#1D4ED8] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1E40AF] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {payoutMethodSaving
                     ? "Saving..."
                     : "Save payout method"}
                 </button>
 
-                <span className="text-xs text-slate-400">
+                <span className="text-xs text-slate-700">
                   A confirmation is required before the route is changed.
                 </span>
               </div>
@@ -2492,7 +2492,7 @@ export default function MarketplaceDashboard() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="product-detail-title"
-            className="max-h-[85vh] w-full max-w-3xl overflow-y-auto rounded-xl border border-slate-700 bg-slate-900 p-6"
+            className="max-h-[85vh] w-full max-w-3xl overflow-y-auto rounded-xl border border-blue-300 bg-[#DBEAFE] p-6"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-4">
@@ -2502,7 +2502,7 @@ export default function MarketplaceDashboard() {
               <button
                 type="button"
                 onClick={() => setSelectedProduct(null)}
-                className="rounded-lg border border-slate-600 px-3 py-1"
+                className="rounded-lg border border-blue-300 px-3 py-1"
               >
                 Close
               </button>
@@ -2523,14 +2523,14 @@ export default function MarketplaceDashboard() {
                 ["Product ID", productDetail.id],
               ].map(([label, value]) => (
                 <div key={label}>
-                  <dt className="text-slate-400">{label}</dt>
+                  <dt className="text-slate-700">{label}</dt>
                   <dd className="mt-1 break-words">{value}</dd>
                 </div>
               ))}
             </dl>
             <div className="mt-5">
               <h3 className="font-semibold">Description</h3>
-              <p className="mt-2 whitespace-pre-wrap text-sm text-slate-300">
+              <p className="mt-2 whitespace-pre-wrap text-sm text-slate-700">
                 {productDetail.description}
               </p>
             </div>
@@ -2539,14 +2539,14 @@ export default function MarketplaceDashboard() {
                 <h3 className="font-semibold">Image URLs</h3>
                 <ul className="mt-2 space-y-2 text-sm">
                   {productDetail.image_urls.map((url) => (
-                    <li key={url} className="break-all text-blue-200">
+                    <li key={url} className="break-all text-blue-900">
                       {url}
                     </li>
                   ))}
                 </ul>
               </div>
             )}
-            <p className="mt-6 text-sm text-amber-200">
+            <p className="mt-6 text-sm text-amber-800">
               Use the listing card to approve or reject a submitted product.
             </p>
           </section>

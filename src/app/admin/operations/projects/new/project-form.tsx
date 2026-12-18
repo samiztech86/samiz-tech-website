@@ -30,9 +30,9 @@ const initialValues: ProjectFormValues = {
 };
 
 const inputClass =
-  "mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-100";
+  "mt-1.5 w-full rounded-lg border border-blue-300 bg-[#DBEAFE] px-3 py-2.5 text-sm text-[#172554] outline-none transition placeholder:text-slate-700 focus:border-blue-600 focus:ring-2 focus:ring-blue-100";
 
-const labelClass = "block text-sm font-medium text-slate-700";
+const labelClass = "block text-sm font-medium text-[#172554]";
 
 export default function ProjectForm() {
   const router = useRouter();
@@ -180,8 +180,8 @@ export default function ProjectForm() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-50 px-4 py-6 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-4xl">
+    <main className="min-h-screen w-full max-w-none bg-[#EFF6FF] px-4 py-6 text-[#172033] sm:px-6 lg:px-8">
+      <div className="w-full max-w-none">
         <div className="mb-5">
           <a
             href="/admin/operations"
@@ -194,10 +194,10 @@ export default function ProjectForm() {
           <p className="text-sm font-semibold uppercase tracking-wider text-blue-700">
             Samiz Tech Engineering Ltd
           </p>
-          <h1 className="mt-2 text-2xl font-bold text-slate-900 sm:text-3xl">
+          <h1 className="mt-2 text-2xl font-bold text-[#172554] sm:text-3xl">
             Register New Project
           </h1>
-          <p className="mt-2 text-sm text-slate-600">
+          <p className="mt-2 text-sm text-slate-700">
             Create a project record for engineering delivery,
             installation, commissioning and client handover.
           </p>
@@ -207,11 +207,11 @@ export default function ProjectForm() {
           onSubmit={handleSubmit}
           className="space-y-6"
         >
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
-            <h2 className="text-lg font-bold text-slate-900">
+          <section className="rounded-2xl border border-blue-300 bg-[#DBEAFE] p-5 shadow-sm sm:p-7">
+            <h2 className="text-lg font-bold text-[#172554]">
               Project information
             </h2>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-sm text-slate-700">
               Identify the project and describe the agreed scope.
             </p>
 
@@ -226,7 +226,7 @@ export default function ProjectForm() {
                     ? "Generating preview..."
                     : referencePreview || "Preview unavailable"}
                 </div>
-                <p className="mt-1 text-xs font-normal text-slate-500">
+                <p className="mt-1 text-sm font-normal text-slate-700">
                   Automatically assigned when the project is registered.
                 </p>
               </div>
@@ -278,11 +278,11 @@ export default function ProjectForm() {
             </div>
           </section>
 
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
-            <h2 className="text-lg font-bold text-slate-900">
+          <section className="rounded-2xl border border-blue-300 bg-[#DBEAFE] p-5 shadow-sm sm:p-7">
+            <h2 className="text-lg font-bold text-[#172554]">
               Client information
             </h2>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-sm text-slate-700">
               Enter the client's contact details for project
               coordination and eventual handover.
             </p>
@@ -348,11 +348,11 @@ export default function ProjectForm() {
             </div>
           </section>
 
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
-            <h2 className="text-lg font-bold text-slate-900">
+          <section className="rounded-2xl border border-blue-300 bg-[#DBEAFE] p-5 shadow-sm sm:p-7">
+            <h2 className="text-lg font-bold text-[#172554]">
               Commercial information
             </h2>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-sm text-slate-700">
               Contract value is optional and can be left blank if
               it has not yet been confirmed.
             </p>
@@ -420,7 +420,7 @@ export default function ProjectForm() {
               type="button"
               onClick={() => router.push("/admin/operations")}
               disabled={submitting}
-              className="rounded-lg border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 disabled:opacity-60"
+              className="rounded-lg border border-blue-300 bg-[#DBEAFE] px-5 py-3 text-sm font-semibold text-[#172554] transition hover:bg-slate-100 disabled:opacity-60"
             >
               Cancel
             </button>
@@ -428,13 +428,13 @@ export default function ProjectForm() {
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-lg bg-blue-700 px-6 py-3 text-sm font-semibold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
+              className="rounded-lg bg-[#1D4ED8] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#1E40AF] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {submitting ? "Registering project..." : "Register project"}
             </button>
           </div>
 
-          <p className="text-xs leading-5 text-slate-500">
+          <p className="text-sm leading-5 text-slate-700">
             New projects are registered with Draft status. Registration
             does not mark installation, commissioning or client handover
             as completed.

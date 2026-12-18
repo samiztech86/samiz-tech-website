@@ -546,29 +546,29 @@ export default function ContactEnquiriesInbox() {
   const phoneLink = selected ? whatsappNumber(selected.phone) : "";
 
   return (
-    <main className="mx-auto min-h-screen w-full max-w-7xl bg-slate-950 px-4 py-8 text-white sm:px-6 lg:px-8">
+    <main className="min-h-screen w-full max-w-none bg-[#EFF6FF] px-4 py-8 text-[#172033] sm:px-6 lg:px-8">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-wider text-blue-300">
+          <p className="text-sm font-semibold uppercase tracking-wider text-blue-800">
             Samiz Tech Engineering Ltd
           </p>
           <h1 className="mt-2 text-3xl font-bold">Contact Enquiries</h1>
-          <p className="mt-2 text-sm text-slate-300">
+          <p className="mt-2 text-sm text-[#172554]">
             Review website project enquiries and manage follow-up status.
           </p>
         </div>
 
         <div className="flex flex-wrap gap-2">
-          <a href="/admin" className="rounded-lg border border-slate-600 px-3 py-2 text-sm font-semibold hover:border-blue-400">
+          <a href="/admin" className="rounded-lg border border-blue-300 px-3 py-2 text-sm font-semibold hover:border-blue-400">
             Admin dashboard
           </a>
-          <a href="/admin/marketplace" className="rounded-lg border border-slate-600 px-3 py-2 text-sm font-semibold hover:border-blue-400">
+          <a href="/admin/marketplace" className="rounded-lg border border-blue-300 px-3 py-2 text-sm font-semibold hover:border-blue-400">
             Marketplace
           </a>
-          <a href="/admin/support" className="rounded-lg border border-slate-600 px-3 py-2 text-sm font-semibold hover:border-blue-400">
+          <a href="/admin/support" className="rounded-lg border border-blue-300 px-3 py-2 text-sm font-semibold hover:border-blue-400">
             Support
           </a>
-          <a href="/admin/team-applications" className="rounded-lg border border-slate-600 px-3 py-2 text-sm font-semibold hover:border-blue-400">
+          <a href="/admin/team-applications" className="rounded-lg border border-blue-300 px-3 py-2 text-sm font-semibold hover:border-blue-400">
             Team Applications
           </a>
           <button
@@ -578,14 +578,14 @@ export default function ContactEnquiriesInbox() {
               void loadEnquiries();
             }}
             disabled={loading}
-            className="rounded-lg border border-slate-600 px-3 py-2 text-sm font-semibold hover:border-blue-400 disabled:opacity-50"
+            className="rounded-lg border border-blue-300 px-3 py-2 text-sm font-semibold hover:border-blue-400 disabled:opacity-50"
           >
             {loading ? "Refreshing..." : "Refresh"}
           </button>
           <button
             type="button"
             onClick={() => void signOut()}
-            className="rounded-lg bg-white px-3 py-2 text-sm font-semibold text-slate-900 hover:bg-slate-200"
+            className="rounded-lg bg-[#DBEAFE] px-3 py-2 text-sm font-semibold text-[#172554] hover:bg-[#BFDBFE]"
           >
             Sign out
           </button>
@@ -594,8 +594,8 @@ export default function ContactEnquiriesInbox() {
 
       <section className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {statusOptions.map((option) => (
-          <div key={option.value} className="rounded-xl border border-slate-700 bg-slate-900 p-4">
-            <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
+          <div key={option.value} className="rounded-xl border border-blue-300 bg-[#DBEAFE] p-4">
+            <p className="text-sm font-bold uppercase tracking-wider text-slate-700">
               {option.label}
             </p>
             <p className="mt-1 text-2xl font-bold tabular-nums">
@@ -606,28 +606,28 @@ export default function ContactEnquiriesInbox() {
       </section>
 
       {error && (
-        <p role="alert" className="mt-5 rounded-lg border border-red-800 bg-red-950 p-4 text-sm text-red-200">
+        <p role="alert" className="mt-5 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">
           {error}
         </p>
       )}
 
       {notice && (
-        <p role="status" className="mt-5 rounded-lg border border-green-800 bg-green-950 p-4 text-sm text-green-200">
+        <p role="status" className="mt-5 rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-800">
           {notice}
         </p>
       )}
 
       <section className="mt-6 grid min-h-[600px] gap-4 lg:grid-cols-[minmax(280px,0.85fr)_minmax(0,1.6fr)]">
-        <aside className="overflow-hidden rounded-xl border border-slate-700 bg-slate-900">
-          <div className="border-b border-slate-700 p-4">
+        <aside className="overflow-hidden rounded-xl border border-blue-300 bg-[#DBEAFE]">
+          <div className="border-b border-blue-200 p-4">
             <div className="flex items-center justify-between gap-3">
               <h2 className="font-bold">Enquiries</h2>
-              <span className="rounded-full bg-slate-800 px-2.5 py-1 text-xs text-slate-300">
+              <span className="rounded-full bg-[#EFF6FF] px-2.5 py-1 text-sm text-[#172554]">
                 {visibleEnquiries.length}
               </span>
             </div>
 
-            <label htmlFor="contact-enquiry-search" className="mt-3 block text-xs font-semibold text-slate-400">
+            <label htmlFor="contact-enquiry-search" className="mt-3 block text-sm font-semibold text-slate-700">
               Search enquiries
             </label>
             <input
@@ -636,17 +636,17 @@ export default function ContactEnquiriesInbox() {
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Name, email, phone or message"
-              className="mt-1 min-h-11 w-full rounded-lg border border-slate-600 bg-slate-950 px-3 py-2 text-sm text-white placeholder:text-slate-500"
+              className="mt-1 min-h-11 w-full rounded-lg border border-blue-300 bg-[#DBEAFE] px-3 py-2 text-sm text-[#172033] placeholder:text-slate-700"
             />
 
-            <label htmlFor="contact-enquiry-filter" className="mt-3 block text-xs font-semibold text-slate-400">
+            <label htmlFor="contact-enquiry-filter" className="mt-3 block text-sm font-semibold text-slate-700">
               Filter by status
             </label>
             <select
               id="contact-enquiry-filter"
               value={filter}
               onChange={(event) => setFilter(event.target.value as "all" | EnquiryStatus)}
-              className="mt-1 min-h-11 w-full rounded-lg border border-slate-600 bg-slate-950 px-3 py-2 text-sm text-white"
+              className="mt-1 min-h-11 w-full rounded-lg border border-blue-300 bg-[#DBEAFE] px-3 py-2 text-sm text-[#172033]"
             >
               <option value="all">All enquiries</option>
               {statusOptions.map((option) => (
@@ -656,18 +656,18 @@ export default function ContactEnquiriesInbox() {
           </div>
 
           {loading ? (
-            <p className="p-5 text-sm text-slate-400">Loading enquiries...</p>
+            <p className="p-5 text-sm text-slate-700">Loading enquiries...</p>
           ) : visibleEnquiries.length === 0 ? (
             <div className="p-5">
-              <p className="text-sm font-semibold text-slate-200">No enquiries found</p>
-              <p className="mt-1 text-sm text-slate-400">
+              <p className="text-sm font-semibold text-[#172554]">No enquiries found</p>
+              <p className="mt-1 text-sm text-slate-700">
                 Website project enquiries will appear here after submission.
               </p>
             </div>
           ) : (
             <ul className="max-h-[720px] overflow-y-auto">
               {visibleEnquiries.map((enquiry) => (
-                <li key={enquiry.id} className="border-b border-slate-800 last:border-b-0">
+                <li key={enquiry.id} className="border-b border-blue-200 last:border-b-0">
                   <button
                     type="button"
                     onClick={() => {
@@ -675,30 +675,30 @@ export default function ContactEnquiriesInbox() {
                       setNotice("");
                     }}
                     aria-pressed={selectedId === enquiry.id}
-                    className={`w-full p-4 text-left hover:bg-slate-800 ${
+                    className={`w-full p-4 text-left hover:bg-[#EFF6FF] ${
                       selectedId === enquiry.id
-                        ? "bg-slate-800 ring-1 ring-inset ring-blue-500"
+                        ? "bg-[#EFF6FF] ring-1 ring-inset ring-blue-500"
                         : ""
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <span className="min-w-0 break-words font-semibold text-white">
+                      <span className="min-w-0 break-words font-semibold text-[#172033]">
                         {enquiry.full_name}
                       </span>
                       <span className={`shrink-0 rounded-full px-2 py-1 text-[10px] font-bold uppercase ${statusStyle(enquiry.status)}`}>
                         {enquiry.status}
                       </span>
                     </div>
-                    <p className="mt-1 break-all text-xs text-slate-400">
+                    <p className="mt-1 break-all text-sm text-slate-700">
                       {enquiry.email || enquiry.phone}
                     </p>
-                    <p className="mt-2 text-sm text-slate-200">
+                    <p className="mt-2 text-sm text-[#172554]">
                       {enquiry.service || "General enquiry"}
                     </p>
-                    <p className="mt-2 line-clamp-2 text-xs text-slate-400">
+                    <p className="mt-2 line-clamp-2 text-sm text-slate-700">
                       {enquiry.message}
                     </p>
-                    <p className="mt-2 text-xs text-slate-500">
+                    <p className="mt-2 text-sm text-slate-700">
                       Received {formatDate(enquiry.created_at)}
                     </p>
                   </button>
@@ -708,38 +708,38 @@ export default function ContactEnquiriesInbox() {
           )}
         </aside>
 
-        <section className="min-w-0 overflow-hidden rounded-xl border border-slate-700 bg-slate-900">
+        <section className="min-w-0 overflow-hidden rounded-xl border border-blue-300 bg-[#DBEAFE]">
           {!selected ? (
             <div className="flex min-h-[400px] items-center justify-center p-8 text-center">
               <div>
                 <h2 className="text-lg font-semibold">Select an enquiry</h2>
-                <p className="mt-2 text-sm text-slate-400">
+                <p className="mt-2 text-sm text-slate-700">
                   Choose an enquiry from the list to review its details.
                 </p>
               </div>
             </div>
           ) : (
             <article>
-              <header className="border-b border-slate-700 p-4 sm:p-6">
+              <header className="border-b border-blue-200 p-4 sm:p-6">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                   <div className="min-w-0">
-                    <p className="text-xs font-bold uppercase tracking-wider text-blue-300">
+                    <p className="text-sm font-bold uppercase tracking-wider text-blue-800">
                       Customer details
                     </p>
                     <h2 className="mt-2 break-words text-2xl font-bold">
                       {selected.full_name}
                     </h2>
-                    <p className="mt-2 break-all text-sm text-slate-300">
+                    <p className="mt-2 break-all text-sm text-[#172554]">
                       {selected.email || "Email not provided"}
                     </p>
-                    <p className="mt-1 text-sm text-slate-300">{selected.phone}</p>
-                    <p className="mt-1 text-sm text-slate-400">
+                    <p className="mt-1 text-sm text-[#172554]">{selected.phone}</p>
+                    <p className="mt-1 text-sm text-slate-700">
                       {selected.company || "Company not provided"}
                     </p>
                   </div>
 
                   <div className="w-full sm:w-56">
-                    <label htmlFor="contact-enquiry-status" className="text-xs font-semibold text-slate-400">
+                    <label htmlFor="contact-enquiry-status" className="text-sm font-semibold text-slate-700">
                       Enquiry status
                     </label>
                     <select
@@ -747,14 +747,14 @@ export default function ContactEnquiriesInbox() {
                       value={selected.status}
                       disabled={changingStatus}
                       onChange={(event) => void updateStatus(event.target.value as EnquiryStatus)}
-                      className="mt-1 min-h-11 w-full rounded-lg border border-slate-600 bg-slate-950 px-3 py-2 text-sm text-white disabled:opacity-60"
+                      className="mt-1 min-h-11 w-full rounded-lg border border-blue-300 bg-[#DBEAFE] px-3 py-2 text-sm text-[#172033] disabled:opacity-60"
                     >
                       {statusOptions.map((option) => (
                         <option key={option.value} value={option.value}>{option.label}</option>
                       ))}
                     </select>
                     {changingStatus && (
-                      <p className="mt-2 text-xs text-slate-400">Updating status...</p>
+                      <p className="mt-2 text-sm text-slate-700">Updating status...</p>
                     )}
                   </div>
                 </div>
@@ -763,7 +763,7 @@ export default function ContactEnquiriesInbox() {
                   {selected.email && (
                     <a
                       href={`mailto:${selected.email}`}
-                      className="inline-flex min-h-10 items-center justify-center rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold hover:bg-blue-600"
+                      className="inline-flex min-h-10 items-center justify-center rounded-lg bg-[#1D4ED8] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1E40AF]"
                     >
                       Email customer
                     </a>
@@ -773,7 +773,7 @@ export default function ContactEnquiriesInbox() {
                       href={`https://wa.me/${phoneLink}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-10 items-center justify-center rounded-lg border border-slate-600 px-4 py-2 text-sm font-semibold hover:border-green-400"
+                      className="inline-flex min-h-10 items-center justify-center rounded-lg border border-blue-300 px-4 py-2 text-sm font-semibold hover:border-green-400"
                     >
                       WhatsApp
                     </a>
@@ -783,37 +783,37 @@ export default function ContactEnquiriesInbox() {
 
               <div className="space-y-6 p-4 sm:p-6">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                  <p className="text-sm font-bold uppercase tracking-wider text-slate-700">
                     Requested service
                   </p>
-                  <p className="mt-2 text-sm leading-6 text-slate-200">
+                  <p className="mt-2 text-sm leading-6 text-[#172554]">
                     {selected.service || "Not specified"}
                   </p>
                 </div>
 
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                  <p className="text-sm font-bold uppercase tracking-wider text-slate-700">
                     Project details
                   </p>
-                  <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-7 text-slate-200">
+                  <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-7 text-[#172554]">
                     {selected.message}
                   </p>
                 </div>
 
-                <div className="grid gap-4 border-t border-slate-700 pt-5 sm:grid-cols-2">
+                <div className="grid gap-4 border-t border-blue-200 pt-5 sm:grid-cols-2">
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                    <p className="text-sm font-bold uppercase tracking-wider text-slate-700">
                       Enquiry received
                     </p>
-                    <p className="mt-2 text-sm text-slate-200">
+                    <p className="mt-2 text-sm text-[#172554]">
                       {formatDate(selected.created_at)}
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                    <p className="text-sm font-bold uppercase tracking-wider text-slate-700">
                       Last status update
                     </p>
-                    <p className="mt-2 text-sm text-slate-200">
+                    <p className="mt-2 text-sm text-[#172554]">
                       {formatDate(selected.updated_at)}
                     </p>
                   </div>
@@ -821,17 +821,17 @@ export default function ContactEnquiriesInbox() {
 
                 {selected.service === "Manufacturer Partnership" && (
 
-                  <section className="rounded-xl border border-blue-800 bg-slate-950 p-4 sm:p-5">
+                  <section className="rounded-xl border border-blue-800 bg-[#DBEAFE] p-4 sm:p-5">
 
                     <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
 
                       <div>
 
-                        <h3 className="text-base font-bold text-white">Manufacturer onboarding payment</h3>
+                        <h3 className="text-base font-bold text-[#172033]">Manufacturer onboarding payment</h3>
 
-                        <p className="mt-1 text-sm text-slate-400">
+                        <p className="mt-1 text-sm text-slate-700">
 
-                          One-time onboarding fee: <strong className="text-white">₦250,000</strong>.
+                          One-time onboarding fee: <strong className="text-[#172033]">₦250,000</strong>.
 
                           The 5% marketplace sales commission is separate and applies to successfully completed marketplace sales.
 
@@ -839,7 +839,7 @@ export default function ContactEnquiriesInbox() {
 
                       </div>
 
-                      <span className="shrink-0 rounded-full bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-300">
+                      <span className="shrink-0 rounded-full bg-[#EFF6FF] px-3 py-1 text-sm font-semibold text-[#172554]">
 
                         Admin payment request
 
@@ -851,7 +851,7 @@ export default function ContactEnquiriesInbox() {
 
                     {paymentError && (
 
-                      <p role="alert" className="mt-4 rounded-lg border border-red-800 bg-red-950 p-3 text-sm text-red-200">
+                      <p role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">
 
                         {paymentError}
 
@@ -863,7 +863,7 @@ export default function ContactEnquiriesInbox() {
 
                     {paymentNotice && (
 
-                      <p role="status" className="mt-4 rounded-lg border border-green-800 bg-green-950 p-3 text-sm text-green-200">
+                      <p role="status" className="mt-4 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-800">
 
                         {paymentNotice}
 
@@ -875,17 +875,17 @@ export default function ContactEnquiriesInbox() {
 
                     {paymentRequestLoading ? (
 
-                      <p className="mt-4 text-sm text-slate-400">Checking existing payment requests...</p>
+                      <p className="mt-4 text-sm text-slate-700">Checking existing payment requests...</p>
 
                     ) : paymentRequest ? (
 
-                      <div className="mt-4 space-y-3 rounded-lg border border-slate-700 bg-slate-900 p-4">
+                      <div className="mt-4 space-y-3 rounded-lg border border-blue-300 bg-[#DBEAFE] p-4">
 
                         <div className="flex flex-wrap items-center justify-between gap-2">
 
-                          <p className="font-semibold text-white">Payment request record</p>
+                          <p className="font-semibold text-[#172033]">Payment request record</p>
 
-                          <span className="rounded-full bg-slate-800 px-3 py-1 text-xs font-bold uppercase text-slate-200">
+                          <span className="rounded-full bg-[#EFF6FF] px-3 py-1 text-sm font-bold uppercase text-[#172554]">
 
                             {paymentRequest.payment_status}
 
@@ -897,81 +897,81 @@ export default function ContactEnquiriesInbox() {
 
                           <div>
 
-                            <dt className="text-xs text-slate-400">Amount</dt>
+                            <dt className="text-sm text-slate-700">Amount</dt>
 
-                            <dd className="mt-1 font-semibold text-white">₦250,000 NGN</dd>
-
-                          </div>
-
-                          <div>
-
-                            <dt className="text-xs text-slate-400">Customer email</dt>
-
-                            <dd className="mt-1 break-all text-slate-200">{paymentRequest.customer_email}</dd>
+                            <dd className="mt-1 font-semibold text-[#172033]">₦250,000 NGN</dd>
 
                           </div>
 
                           <div>
 
-                            <dt className="text-xs text-slate-400">Payment reference</dt>
+                            <dt className="text-sm text-slate-700">Customer email</dt>
 
-                            <dd className="mt-1 break-all font-mono text-xs text-slate-200">{paymentRequest.paystack_reference}</dd>
+                            <dd className="mt-1 break-all text-[#172554]">{paymentRequest.customer_email}</dd>
 
                           </div>
 
                           <div>
 
-                            <dt className="text-xs text-slate-400">Payment email notification</dt>
+                            <dt className="text-sm text-slate-700">Payment reference</dt>
 
-                            <dd className="mt-1 text-slate-200">{paymentRequest.notification_status}</dd>
+                            <dd className="mt-1 break-all font-mono text-sm text-[#172554]">{paymentRequest.paystack_reference}</dd>
+
+                          </div>
+
+                          <div>
+
+                            <dt className="text-sm text-slate-700">Payment email notification</dt>
+
+                            <dd className="mt-1 text-[#172554]">{paymentRequest.notification_status}</dd>
 
                           </div>
 
                         </dl>
 
-                        <div className="border-t border-slate-700 pt-3">
+                        <div className="border-t border-blue-200 pt-3">
 
-                          <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Agreed onboarding scope</p>
+                          <p className="text-sm font-semibold uppercase tracking-wide text-slate-700">Agreed onboarding scope</p>
 
-                          <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-slate-200">{paymentRequest.agreed_scope}</p>
+                          <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-[#172554]">{paymentRequest.agreed_scope}</p>
 
-                          <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-slate-400">Agreed commercial terms</p>
+                          <p className="mt-3 text-sm font-semibold uppercase tracking-wide text-slate-700">Agreed commercial terms</p>
 
-                          <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-slate-200">{paymentRequest.agreed_terms}</p>
+                          <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-[#172554]">{paymentRequest.agreed_terms}</p>
 
                         </div>
 
                         {paymentRequest.paid_at && (
 
-                          <p className="text-sm text-green-300">Payment confirmed: {formatDate(paymentRequest.paid_at)}</p>
+                          <p className="text-sm text-green-800">Payment confirmed: {formatDate(paymentRequest.paid_at)}</p>
 
                         )}
 
                         {paymentRequest.payment_status === "paid" && (
 
-                          <div className="space-y-3 rounded-lg border border-slate-700 bg-slate-950 p-4">
+                          <div className="space-y-3 rounded-lg border border-blue-200 bg-[#DBEAFE] p-4">
 
-                            <p className="text-sm font-semibold text-white">Official payment receipt</p>
+                            <p className="text-sm font-semibold text-[#172033]">Official payment receipt</p>
 
                             <dl className="grid gap-3 text-sm sm:grid-cols-2">
 
                               <div>
-                                <dt className="text-xs text-slate-400">Receipt number</dt>
-                                <dd className="mt-1 break-all font-mono text-slate-200">
+                                <dt className="text-sm text-slate-700">Receipt number</dt>
+                                <dd className="mt-1 break-all font-mono text-[#172554]">
                                   {paymentRequest.receipt_number || "Not generated yet"}
                                 </dd>
                               </div>
 
                               <div>
-                                <dt className="text-xs text-slate-400">Receipt email status</dt>
-                                <dd className="mt-1 text-slate-200">
+                                <dt className="text-sm text-slate-700">Receipt email status</dt>
+                                <dd className="mt-1 text-[#172554]">
                                   {paymentRequest.receipt_email_status || "Not processed"}
                                 </dd>
                               </div>
 
                             </dl>
 
-                            <p className="text-xs leading-5 text-slate-400">
+                            <p className="text-sm leading-5 text-slate-700">
                               The receipt confirms payment only. It does not confirm completion of manufacturer onboarding, credential approval or product publication.
                             </p>
 
@@ -982,7 +982,7 @@ export default function ContactEnquiriesInbox() {
                                 receiptRetrying ||
                                 paymentRequest.receipt_email_status === "sending"
                               }
-                              className="inline-flex min-h-11 items-center justify-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
+                              className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#1D4ED8] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1E40AF] disabled:cursor-not-allowed disabled:opacity-50"
                             >
                               {receiptRetrying
                                 ? "—"
@@ -1007,7 +1007,7 @@ export default function ContactEnquiriesInbox() {
       type="button"
       onClick={() => void retryManufacturerPaymentNotification()}
       disabled={paymentNotificationRetrying || paymentRequest.notification_status === "sending"}
-      className="inline-flex min-h-11 items-center justify-center rounded-lg border border-blue-500 px-4 py-2 text-sm font-semibold text-blue-200 hover:bg-blue-950 disabled:cursor-not-allowed disabled:opacity-50"
+      className="inline-flex min-h-11 items-center justify-center rounded-lg border border-blue-500 px-4 py-2 text-sm font-semibold text-blue-800 hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-50"
     >
       {paymentNotificationRetrying
         ? "—"
@@ -1026,7 +1026,7 @@ export default function ContactEnquiriesInbox() {
 
                             rel="noopener noreferrer"
 
-                            className="inline-flex min-h-11 items-center justify-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500"
+                            className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#1D4ED8] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1E40AF]"
 
                           >
 
@@ -1039,7 +1039,7 @@ export default function ContactEnquiriesInbox() {
 
                         {paymentRequest.payment_status !== "paid" && (
 
-                          <p className="text-xs leading-5 text-amber-300">
+                          <p className="text-sm leading-5 text-amber-800">
 
                             An existing request is recorded. Do not create another request or send a new checkout link until this payment has been reconciled.
 
@@ -1055,7 +1055,7 @@ export default function ContactEnquiriesInbox() {
 
                         {!selected.email ? (
 
-                          <p className="rounded-lg border border-amber-800 bg-amber-950 p-3 text-sm text-amber-200">
+                          <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
 
                             This enquiry has no customer email address. A payment request cannot be created until the correct customer email is available.
 
@@ -1065,9 +1065,9 @@ export default function ContactEnquiriesInbox() {
 
                           <>
 
-                            <p className="text-sm text-slate-300">
+                            <p className="text-sm text-[#172554]">
 
-                              The payment request will be sent to <strong className="break-all text-white">{selected.email}</strong>.
+                              The payment request will be sent to <strong className="break-all text-[#172033]">{selected.email}</strong>.
 
                               Confirm the scope and commercial terms with the manufacturer before initiating payment.
 
@@ -1075,7 +1075,7 @@ export default function ContactEnquiriesInbox() {
 
                             <div>
 
-                              <label htmlFor="manufacturer-agreed-scope" className="block text-sm font-semibold text-slate-200">
+                              <label htmlFor="manufacturer-agreed-scope" className="block text-sm font-semibold text-[#172554]">
 
                                 Agreed onboarding scope
 
@@ -1097,17 +1097,17 @@ export default function ContactEnquiriesInbox() {
 
                                 placeholder="Describe the onboarding deliverables and agreed scope..."
 
-                                className="mt-2 w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-sm text-white placeholder:text-slate-500"
+                                className="mt-2 w-full rounded-lg border border-blue-300 bg-[#DBEAFE] px-3 py-2 text-sm text-[#172033] placeholder:text-slate-700"
 
                               />
 
-                              <p className="mt-1 text-xs text-slate-500">{agreedScope.trim().length}/3000 characters (minimum 10)</p>
+                              <p className="mt-1 text-sm text-slate-700">{agreedScope.trim().length}/3000 characters (minimum 10)</p>
 
                             </div>
 
                             <div>
 
-                              <label htmlFor="manufacturer-agreed-terms" className="block text-sm font-semibold text-slate-200">
+                              <label htmlFor="manufacturer-agreed-terms" className="block text-sm font-semibold text-[#172554]">
 
                                 Agreed commercial terms
 
@@ -1129,15 +1129,15 @@ export default function ContactEnquiriesInbox() {
 
                                 placeholder="Record the fee, payment understanding, responsibilities and any agreed conditions..."
 
-                                className="mt-2 w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-sm text-white placeholder:text-slate-500"
+                                className="mt-2 w-full rounded-lg border border-blue-300 bg-[#DBEAFE] px-3 py-2 text-sm text-[#172033] placeholder:text-slate-700"
 
                               />
 
-                              <p className="mt-1 text-xs text-slate-500">{agreedTerms.trim().length}/3000 characters (minimum 10)</p>
+                              <p className="mt-1 text-sm text-slate-700">{agreedTerms.trim().length}/3000 characters (minimum 10)</p>
 
                             </div>
 
-                            <label className="flex items-start gap-3 text-sm leading-6 text-slate-300">
+                            <label className="flex items-start gap-3 text-sm leading-6 text-[#172554]">
 
                               <input
 
@@ -1181,7 +1181,7 @@ export default function ContactEnquiriesInbox() {
 
                               }
 
-                              className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+                              className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-[#1D4ED8] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1E40AF] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
 
                             >
 
@@ -1199,7 +1199,7 @@ export default function ContactEnquiriesInbox() {
 
 
 
-                    <p className="mt-4 border-t border-slate-800 pt-3 text-xs leading-5 text-slate-500">
+                    <p className="mt-4 border-t border-blue-200 pt-3 text-sm leading-5 text-slate-700">
 
                       Payment confirmation does not automatically approve the manufacturer, verify company credentials, or publish its profile or products. Those steps remain subject to Samiz Tech's onboarding review. Existing manufacturer agreements remain subject to their original terms.
 
@@ -1216,7 +1216,7 @@ export default function ContactEnquiriesInbox() {
         </section>
       </section>
 
-      <p className="mt-4 text-xs leading-5 text-slate-500">
+      <p className="mt-4 text-sm leading-5 text-slate-700">
         Customer enquiry information is available only in this authenticated admin area.
         The inbox displays the latest 100 enquiries.
       </p>
