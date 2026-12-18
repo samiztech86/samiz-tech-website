@@ -28,9 +28,11 @@ type ManufacturerPaymentRequest = {
   payment_status: "pending" | "paid" | "failed" | "cancelled" | "expired";
   paystack_reference: string;
   checkout_url: string | null;
-  notification_status: "pending" | "sent" | "failed";
+  notification_status: "pending" | "sending" | "sent" | "failed";
   notification_sent_at: string | null;
   paid_at: string | null;
+  receipt_number: string | null;
+  receipt_email_status: "pending" | "sending" | "sent" | "failed" | null;
   created_at: string;
   updated_at: string;
 };
@@ -42,12 +44,12 @@ const statusOptions: { value: EnquiryStatus; label: string }[] = [
 ];
 
 function formatDate(value: string | null | undefined) {
-  if (!value) return "ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â";
+  if (!value) return "-";
 
   const date = new Date(value);
 
   return Number.isNaN(date.getTime())
-    ? "ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â"
+    ? "-"
     : date.toLocaleString("en-NG", {
         dateStyle: "medium",
         timeStyle: "short",
@@ -89,6 +91,8 @@ export default function ContactEnquiriesInbox() {
   const [paymentRequest, setPaymentRequest] = useState<ManufacturerPaymentRequest | null>(null);
   const [paymentRequestLoading, setPaymentRequestLoading] = useState(false);
   const [paymentRequestCreating, setPaymentRequestCreating] = useState(false);
+  const [receiptRetrying, setReceiptRetrying] = useState(false);
+  const [paymentNotificationRetrying, setPaymentNotificationRetrying] = useState(false);
   const [agreedScope, setAgreedScope] = useState("");
   const [agreedTerms, setAgreedTerms] = useState("");
   const [agreementConfirmed, setAgreementConfirmed] = useState(false);
@@ -309,6 +313,159 @@ export default function ContactEnquiriesInbox() {
       );
     } finally {
       setPaymentRequestCreating(false);
+    }
+  }
+
+  async function retryManufacturerPaymentNotification() {
+    if (
+      !paymentRequest ||
+      paymentRequest.payment_status !== "pending" ||
+      !paymentRequest.checkout_url ||
+      paymentRequest.notification_status === "sent" ||
+      paymentNotificationRetrying
+    ) {
+      return;
+    }
+
+    setPaymentNotificationRetrying(true);
+    setPaymentError("");
+    setPaymentNotice("");
+
+    try {
+      const response = await fetch(
+        "/api/admin/manufacturer-onboarding-payments/retry-notification",
+        {
+          method: "POST",
+          credentials: "same-origin",
+          cache: "no-store",
+          headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            paymentRequestId: paymentRequest.id,
+          }),
+        },
+      );
+
+      if (response.status === 401 || response.status === 403) {
+        window.location.replace("/admin/login");
+        return;
+      }
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Unable to retry payment email.");
+      }
+
+      if (selected?.id) {
+        const lookupResponse = await fetch(
+          `/api/admin/manufacturer-onboarding-payments?enquiryId=${encodeURIComponent(selected.id)}`,
+          {
+            method: "GET",
+            credentials: "same-origin",
+            cache: "no-store",
+            headers: { Accept: "application/json" },
+          },
+        );
+
+        if (lookupResponse.status === 401 || lookupResponse.status === 403) {
+          window.location.replace("/admin/login");
+          return;
+        }
+
+        const lookupData = await lookupResponse.json();
+
+        if (lookupResponse.ok && lookupData.paymentRequest) {
+          setPaymentRequest(
+            lookupData.paymentRequest as ManufacturerPaymentRequest,
+          );
+        }
+      }
+
+      setPaymentNotice(data.message || "Payment email retry processed.");
+    } catch (err) {
+      setPaymentError(
+        err instanceof Error ? err.message : "Unable to retry payment email.",
+      );
+    } finally {
+      setPaymentNotificationRetrying(false);
+    }
+  }
+  async function retryManufacturerReceiptEmail() {
+    if (
+      !paymentRequest ||
+      paymentRequest.payment_status !== "paid" ||
+      receiptRetrying ||
+      paymentRequest.receipt_email_status === "sending"
+    ) {
+      return;
+    }
+
+    setReceiptRetrying(true);
+    setPaymentError("");
+    setPaymentNotice("");
+
+    try {
+      const response = await fetch(
+        "/api/admin/manufacturer-onboarding-receipts/retry",
+        {
+          method: "POST",
+          credentials: "same-origin",
+          cache: "no-store",
+          headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            paymentRequestId: paymentRequest.id,
+            resendSentReceipt: paymentRequest.receipt_email_status === "sent",
+          }),
+        },
+      );
+
+      if (response.status === 401 || response.status === 403) {
+        window.location.replace("/admin/login");
+        return;
+      }
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Unable to retry receipt email.");
+      }
+
+      if (selected?.id) {
+        const lookupResponse = await fetch(
+          `/api/admin/manufacturer-onboarding-payments?enquiryId=${encodeURIComponent(selected.id)}`,
+          {
+            method: "GET",
+            credentials: "same-origin",
+            cache: "no-store",
+            headers: { Accept: "application/json" },
+          },
+        );
+
+        if (lookupResponse.status === 401 || lookupResponse.status === 403) {
+          window.location.replace("/admin/login");
+          return;
+        }
+
+        const lookupData = await lookupResponse.json();
+
+        if (lookupResponse.ok && lookupData.paymentRequest) {
+          setPaymentRequest(lookupData.paymentRequest as ManufacturerPaymentRequest);
+        }
+      }
+
+      setPaymentNotice(data.message || "Receipt email retry processed.");
+    } catch (err) {
+      setPaymentError(
+        err instanceof Error ? err.message : "Unable to retry receipt email.",
+      );
+    } finally {
+      setReceiptRetrying(false);
     }
   }
 
@@ -790,9 +947,78 @@ export default function ContactEnquiriesInbox() {
 
                         )}
 
+                        {paymentRequest.payment_status === "paid" && (
+
+                          <div className="space-y-3 rounded-lg border border-slate-700 bg-slate-950 p-4">
+
+                            <p className="text-sm font-semibold text-white">Official payment receipt</p>
+
+                            <dl className="grid gap-3 text-sm sm:grid-cols-2">
+
+                              <div>
+                                <dt className="text-xs text-slate-400">Receipt number</dt>
+                                <dd className="mt-1 break-all font-mono text-slate-200">
+                                  {paymentRequest.receipt_number || "Not generated yet"}
+                                </dd>
+                              </div>
+
+                              <div>
+                                <dt className="text-xs text-slate-400">Receipt email status</dt>
+                                <dd className="mt-1 text-slate-200">
+                                  {paymentRequest.receipt_email_status || "Not processed"}
+                                </dd>
+                              </div>
+
+                            </dl>
+
+                            <p className="text-xs leading-5 text-slate-400">
+                              The receipt confirms payment only. It does not confirm completion of manufacturer onboarding, credential approval or product publication.
+                            </p>
+
+                            <button
+                              type="button"
+                              onClick={retryManufacturerReceiptEmail}
+                              disabled={
+                                receiptRetrying ||
+                                paymentRequest.receipt_email_status === "sending"
+                              }
+                              className="inline-flex min-h-11 items-center justify-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                              {receiptRetrying
+                                ? "—"
+                                : paymentRequest.receipt_email_status === "sent"
+                                  ? "—"
+                                  : paymentRequest.receipt_email_status === "failed"
+                                    ? "—"
+                                    : paymentRequest.receipt_email_status === "sending"
+                                      ? "—"
+                                      : "Generate and send receipt"}
+                            </button>
+
+                          </div>
+
+                        )}
+
                         {paymentRequest.payment_status === "pending" && paymentRequest.checkout_url && (
 
-                          <a
+                          <div className="flex flex-wrap gap-3">
+  {paymentRequest.notification_status !== "sent" && (
+    <button
+      type="button"
+      onClick={() => void retryManufacturerPaymentNotification()}
+      disabled={paymentNotificationRetrying || paymentRequest.notification_status === "sending"}
+      className="inline-flex min-h-11 items-center justify-center rounded-lg border border-blue-500 px-4 py-2 text-sm font-semibold text-blue-200 hover:bg-blue-950 disabled:cursor-not-allowed disabled:opacity-50"
+    >
+      {paymentNotificationRetrying
+        ? "—"
+        : paymentRequest.notification_status === "failed"
+          ? "—"
+          : paymentRequest.notification_status === "sending"
+            ? "—"
+            : "Send payment instructions"}
+    </button>
+  )}
+<a
 
                             href={paymentRequest.checkout_url}
 
@@ -807,6 +1033,7 @@ export default function ContactEnquiriesInbox() {
                             Open Paystack checkout
 
                           </a>
+</div>
 
                         )}
 

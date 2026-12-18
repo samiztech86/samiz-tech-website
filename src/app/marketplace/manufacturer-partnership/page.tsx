@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import ManufacturerPartnershipForm from "./manufacturer-partnership-form";
 
 export const metadata: Metadata = {
   title: "Manufacturer Partnership | Samiz Tech Marketplace",
   description:
-    "Partner with Samiz Tech to introduce your electrical, solar, power and energy technology products to the Nigerian market.",
+    "Apply to join the Samiz Tech Manufacturer Partnership Programme and introduce your electrical, solar, power and energy technology products to the Nigerian market.",
 };
 
 export default function ManufacturerPartnershipPage() {
@@ -29,22 +30,24 @@ export default function ManufacturerPartnershipPage() {
             </p>
 
             <h1 className="max-w-4xl text-4xl font-bold leading-tight sm:text-5xl">
-              Bring Your Brand Closer to the Nigerian Market
+              Take Your Brand Closer to the Nigerian Market
             </h1>
 
             <p className="mt-6 max-w-3xl text-lg leading-8 text-slate-100">
-              We work with manufacturers and established brands in solar,
-              electrical materials, power distribution, energy storage and
-              related technology to make their products accessible to customers
-              and project buyers through the Samiz Tech Marketplace.
+              Samiz Tech works with manufacturers and established brands
+              across electrical engineering, cable solutions, solar
+              technology, power distribution and energy storage. Through our
+              marketplace, we help position approved brands and their products
+              before Nigerian customers, electrical contractors, distributors
+              and project buyers.
             </p>
 
             <div className="mt-9 flex flex-wrap gap-4">
               <a
-                href="/contact?service=Manufacturer%20Partnership"
+                href="#manufacturer-enquiry"
                 className="inline-flex items-center justify-center bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-500"
               >
-                Enquire About Partnership
+                Apply for Manufacturer Partnership
               </a>
 
               <a
@@ -61,37 +64,96 @@ export default function ManufacturerPartnershipPage() {
       <section className="mx-auto grid max-w-6xl gap-10 px-5 py-16 sm:px-8 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <h2 className="text-2xl font-bold">
-            Manufacturer Onboarding Programme
+            Manufacturer Partnership &amp; Market Entry Programme
           </h2>
 
           <p className="mt-4 leading-7 text-slate-600">
-            Our programme is designed for manufacturers and established
-            brands seeking a structured marketplace presence and access to
-            prospective customers in Nigeria.
+            Our manufacturer partnership programme provides a structured
+            route for eligible manufacturers and established brands seeking
+            to establish or strengthen their product presence in Nigeria.
+            We work with each prospective partner to understand its business,
+            product range and commercial objectives before agreeing on an
+            onboarding scope.
           </p>
 
           <h3 className="mt-9 text-xl font-semibold">
-            What the onboarding package covers
+            What the onboarding programme covers
           </h3>
 
           <ul className="mt-4 space-y-3 text-slate-700">
-            <li>Manufacturer and business information review and verification.</li>
-            <li>Manufacturer or brand profile creation on the marketplace.</li>
-            <li>Initial product catalogue configuration and listing.</li>
-            <li>Marketplace integration and product enquiry access.</li>
-            <li>Initial brand visibility and launch support within the agreed scope.</li>
+            <li>
+              <strong>Business and brand review:</strong> Review of the
+              manufacturer&apos;s company information, brand and product
+              portfolio.
+            </li>
+            <li>
+              <strong>Manufacturer profile:</strong> Setup of an approved
+              manufacturer or brand profile on the Samiz Tech Marketplace.
+            </li>
+            <li>
+              <strong>Product catalogue:</strong> Initial product information,
+              categories, specifications and catalogue listing configuration.
+            </li>
+            <li>
+              <strong>Marketplace access:</strong> Product enquiry visibility
+              and access to prospective Nigerian customers and project buyers.
+            </li>
+            <li>
+              <strong>Launch support:</strong> Initial brand visibility and
+              marketplace launch support within the scope agreed by both
+              parties.
+            </li>
           </ul>
 
           <h3 className="mt-9 text-xl font-semibold">
-            Partnership process
+            How the partnership process works
           </h3>
 
           <ol className="mt-4 list-inside list-decimal space-y-3 text-slate-700">
-            <li>Submit a manufacturer partnership enquiry.</li>
-            <li>Samiz Tech reviews your company, product range and proposal.</li>
-            <li>Both parties discuss and agree on the onboarding scope and terms.</li>
-            <li>Onboarding and catalogue setup proceed following agreement.</li>
+            <li>
+              <strong>Submit your application.</strong> Provide your company
+              details, product categories and business profile through the
+              application form. No payment is required at this stage.
+            </li>
+            <li>
+              <strong>Application review.</strong> Samiz Tech reviews the
+              information submitted and may request additional company,
+              product or verification documents.
+            </li>
+            <li>
+              <strong>Agree on the partnership.</strong> Both parties discuss
+              and confirm the onboarding scope, deliverables, fee and
+              applicable commercial terms before payment is requested.
+            </li>
+            <li>
+              <strong>Pay securely through Paystack.</strong> Once the
+              agreement is confirmed, Samiz Tech issues a payment request
+              with a secure Paystack checkout link sent to the manufacturer&apos;s
+              registered email address. Payment is processed online through
+              Paystack.
+            </li>
+            <li>
+              <strong>Automatic payment verification and onboarding.</strong>
+              Samiz Tech&apos;s system verifies the transaction directly with
+              Paystack using its unique payment reference. Following
+              successful verification, the agreed onboarding work proceeds,
+              subject to the required company and product information.
+            </li>
           </ol>
+
+          <div className="mt-9 border-l-4 border-blue-600 bg-blue-50 p-5">
+            <h3 className="font-semibold text-slate-900">
+              Payment security and confirmation
+            </h3>
+            <p className="mt-2 leading-7 text-slate-700">
+              Applications do not trigger an automatic charge. Payment is
+              requested only after the partnership scope and terms have been
+              agreed. Transactions are processed through Paystack and
+              independently verified by the Samiz Tech system. A payment
+              screenshot or transfer notification is not a substitute for
+              successful transaction verification.
+            </p>
+          </div>
         </div>
 
         <aside className="h-fit border border-slate-200 bg-white p-7 shadow-sm">
@@ -104,6 +166,10 @@ export default function ManufacturerPartnershipPage() {
               One-time manufacturer onboarding fee
             </p>
             <p className="mt-1 text-3xl font-bold">&#8358;250,000</p>
+            <p className="mt-2 text-sm leading-6 text-slate-600">
+              Payable after the onboarding scope and applicable terms have
+              been reviewed and agreed by both parties.
+            </p>
           </div>
 
           <div className="my-6 border-t border-slate-200" />
@@ -122,40 +188,45 @@ export default function ManufacturerPartnershipPage() {
 
           <p className="text-sm leading-6 text-slate-600">
             The one-time onboarding fee is separate from the 5% marketplace
-            sales commission. The onboarding scope, fee and applicable terms
-            will be discussed and agreed by both parties before payment is
-            initiated. Any existing partnership agreement remains subject
-            to its agreed terms.
+            sales commission. The onboarding fee, scope and applicable terms
+            will be discussed and agreed before a payment request is issued.
+            Existing manufacturer partnership agreements remain subject to
+            their already agreed terms.
           </p>
 
           <a
-            href="/contact?service=Manufacturer%20Partnership"
+            href="#manufacturer-enquiry"
             className="mt-7 flex w-full items-center justify-center bg-blue-600 px-5 py-3 text-center font-semibold text-white transition hover:bg-blue-500"
           >
-            Contact Our Team
+            Apply for Manufacturer Partnership
           </a>
         </aside>
       </section>
 
+      <ManufacturerPartnershipForm />
+
       <section className="border-t border-slate-200 bg-white px-5 py-12 sm:px-8">
         <div className="mx-auto max-w-6xl">
           <h2 className="text-2xl font-bold">
-            Is this programme for every supplier?
+            Who should apply?
           </h2>
 
           <p className="mt-4 max-w-4xl leading-7 text-slate-600">
-            No. This manufacturer partnership programme is intended for
-            manufacturers and established brands. Businesses and individuals
-            applying through the ordinary supplier registration process
-            should continue to use the standard supplier onboarding route.
-            The manufacturer partnership fee does not automatically apply
-            to ordinary supplier registration.
+            This programme is intended for manufacturers and established
+            brands seeking a structured marketplace partnership in Nigeria.
+            Distributors, resellers, contractors and individuals who simply
+            want to list or source products should use the standard supplier
+            registration or relevant marketplace process instead. The
+            manufacturer partnership onboarding fee does not automatically
+            apply to ordinary supplier registration.
           </p>
 
           <p className="mt-5 text-sm leading-6 text-slate-500">
+            All applications and proposed products are subject to review.
             Product enquiries, availability, specifications, pricing and
-            delivery are confirmed individually. Marketplace participation
-            does not guarantee sales or a particular level of customer demand.
+            delivery arrangements are confirmed individually. Marketplace
+            participation does not guarantee sales, customer demand or a
+            particular level of commercial performance.
           </p>
         </div>
       </section>

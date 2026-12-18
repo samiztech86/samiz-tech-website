@@ -1,7 +1,8 @@
-import "server-only";
+﻿import "server-only";
 
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseServer } from "@/lib/supabase/server";
+import { processManufacturerOnboardingReceipt } from "@/lib/receipts/manufacturer-onboarding";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -233,6 +234,9 @@ export async function POST(request: NextRequest) {
         }, 409);
       }
 
+      const receiptDelivery =
+        await processManufacturerOnboardingReceipt(paymentRequest.id);
+
       return respond({
         success: true,
         verified: true,
@@ -240,6 +244,8 @@ export async function POST(request: NextRequest) {
         paymentStatus: "paid",
         reference,
         paidAt: paymentRequest.paid_at,
+        receiptNumber: receiptDelivery.receiptNumber,
+        receiptEmailStatus: receiptDelivery.emailStatus,
         message: "Payment confirmed. Manufacturer onboarding remains subject to Samiz review and approval.",
       });
     }
@@ -303,6 +309,9 @@ export async function POST(request: NextRequest) {
         }, 500);
       }
 
+      const receiptDelivery =
+        await processManufacturerOnboardingReceipt(latestRequest.id);
+
       return respond({
         success: true,
         verified: true,
@@ -310,9 +319,14 @@ export async function POST(request: NextRequest) {
         paymentStatus: "paid",
         reference,
         paidAt: latestRequest.paid_at,
+        receiptNumber: receiptDelivery.receiptNumber,
+        receiptEmailStatus: receiptDelivery.emailStatus,
         message: "Payment confirmed. Manufacturer onboarding remains subject to Samiz review and approval.",
       });
     }
+
+    const receiptDelivery =
+      await processManufacturerOnboardingReceipt(updatedRequest.id);
 
     return respond({
       success: true,
@@ -321,6 +335,8 @@ export async function POST(request: NextRequest) {
       paymentStatus: "paid",
       reference,
       paidAt: updatedRequest.paid_at,
+      receiptNumber: receiptDelivery.receiptNumber,
+      receiptEmailStatus: receiptDelivery.emailStatus,
       message: "Payment confirmed. Manufacturer onboarding remains subject to Samiz review and approval.",
     });
   } catch {

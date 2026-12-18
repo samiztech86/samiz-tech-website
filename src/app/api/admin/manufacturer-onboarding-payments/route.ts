@@ -80,7 +80,34 @@ export async function GET(request: NextRequest) {
       return respond({ error: "Unable to load the manufacturer payment request." }, 500);
     }
 
-    return respond({ paymentRequest: paymentRequest ?? null });
+    let receipt: {
+      receipt_number: string;
+      email_status: string;
+    } | null = null;
+
+    if (paymentRequest?.payment_status === "paid") {
+      const { data: receiptRecord, error: receiptError } = await supabaseServer
+        .from("manufacturer_onboarding_receipts")
+        .select("receipt_number, email_status")
+        .eq("payment_request_id", paymentRequest.id)
+        .maybeSingle();
+
+      if (receiptError) {
+        console.error("Manufacturer payment: receipt status lookup unavailable.");
+      } else {
+        receipt = receiptRecord;
+      }
+    }
+
+    return respond({
+      paymentRequest: paymentRequest
+        ? {
+            ...paymentRequest,
+            receipt_number: receipt?.receipt_number ?? null,
+            receipt_email_status: receipt?.email_status ?? null,
+          }
+        : null,
+    });
   } catch (error) {
     console.error(
       "Manufacturer payment lookup failed:",
@@ -386,29 +413,74 @@ export async function POST(request: NextRequest) {
       }, 500);
     }
 
-    const emailResult = await sendManufacturerOnboardingPaymentRequestEmail({
-      recipient: customerEmail,
-      customerName: enquiry.full_name,
-      companyName: enquiry.company || "Not provided",
-      agreedScope,
-      agreedTerms,
-      checkoutUrl: checkoutUrl.toString(),
-      reference,
-    });
+    const { data: claimRows, error: claimError } = await supabaseServer.rpc(
+      "claim_manufacturer_onboarding_payment_notification",
+      { p_payment_request_id: paymentRequest.id },
+    );
 
-    const notificationStatus = emailResult.success ? "sent" : "failed";
+    const claim = Array.isArray(claimRows) ? claimRows[0] : null;
 
-    const { error: notificationUpdateError } = await supabaseServer
+    if (
+      claimError ||
+      !claim ||
+      claim.id !== paymentRequest.id ||
+      typeof claim.claimed_at !== "string"
+    ) {
+      console.error("Manufacturer payment: initial notification claim could not be obtained.");
+      return respond({
+        success: true,
+        paymentRequestId: paymentRequest.id,
+        reference,
+        amountKobo: AMOUNT_KOBO,
+        currency: CURRENCY,
+        paymentStatus: "pending",
+        notificationStatus: "pending",
+        checkoutUrl: checkoutUrl.toString(),
+        message: "Payment request created. The payment email was not sent; use the admin retry action.",
+      });
+    }
+
+    const claimedAt = claim.claimed_at;
+    let emailSent = false;
+
+    try {
+      const emailResult = await sendManufacturerOnboardingPaymentRequestEmail({
+        recipient: customerEmail,
+        customerName: enquiry.full_name,
+        companyName: enquiry.company || "Not provided",
+        agreedScope,
+        agreedTerms,
+        checkoutUrl: checkoutUrl.toString(),
+        reference,
+      });
+
+      emailSent = emailResult.success;
+    } catch {
+      console.error("Manufacturer payment: initial notification send failed.");
+    }
+
+    const notificationStatus = emailSent ? "sent" : "failed";
+
+    const {
+      data: notificationUpdate,
+      error: notificationUpdateError,
+    } = await supabaseServer
       .from("manufacturer_onboarding_payment_requests")
       .update({
         notification_status: notificationStatus,
-        notification_sent_at: emailResult.success ? new Date().toISOString() : null,
+        notification_sent_at: emailSent ? new Date().toISOString() : null,
+        notification_claimed_at: null,
         updated_at: new Date().toISOString(),
       })
-      .eq("id", paymentRequest.id);
+      .eq("id", paymentRequest.id)
+      .eq("payment_status", "pending")
+      .eq("notification_status", "sending")
+      .eq("notification_claimed_at", claimedAt)
+      .select("id")
+      .maybeSingle();
 
-    if (notificationUpdateError) {
-      console.error("Manufacturer payment: notification result could not be stored.");
+    if (notificationUpdateError || !notificationUpdate) {
+      console.error("Manufacturer payment: notification result could not be confirmed.");
     }
 
     return respond({
@@ -418,11 +490,15 @@ export async function POST(request: NextRequest) {
       amountKobo: AMOUNT_KOBO,
       currency: CURRENCY,
       paymentStatus: "pending",
-      notificationStatus: notificationUpdateError ? "unknown" : notificationStatus,
+      notificationStatus: notificationUpdateError || !notificationUpdate
+        ? "unknown"
+        : notificationStatus,
       checkoutUrl: checkoutUrl.toString(),
-      message: emailResult.success
-        ? "Payment request created and checkout instructions submitted to the manufacturer's email address."
-        : "Payment request created, but the email could not be confirmed. The checkout link is available for admin follow-up.",
+      message: notificationUpdateError || !notificationUpdate
+        ? "Payment request created, but the email result could not be confirmed in the database. Check its notification status before retrying."
+        : emailSent
+          ? "Payment request created and checkout instructions submitted to the manufacturer's email address."
+          : "Payment request created, but the email could not be sent. Use the admin retry action after checking the email configuration.",
     });
   } catch (error) {
     console.error(

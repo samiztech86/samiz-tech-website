@@ -1,4 +1,4 @@
-import "server-only";
+﻿import "server-only";
 
 import { Resend } from "resend";
 
@@ -262,4 +262,89 @@ export async function sendManufacturerOnboardingPaymentRequestEmail(details: {
     "Samiz Tech: Manufacturer onboarding payment request",
     lines,
   );
+}
+
+// Sends the official payment receipt PDF to the customer email stored
+// against the verified manufacturer onboarding receipt.
+export async function sendManufacturerOnboardingReceiptEmail(details: {
+  recipient: string;
+  customerName: string;
+  companyName: string;
+  receiptNumber: string;
+  amount: string;
+  paymentReference: string;
+  paidAt: string;
+  pdf: Buffer;
+}): Promise<MarketplaceEmailResult> {
+  try {
+    if (
+      !details.recipient.trim() ||
+      !details.receiptNumber.trim() ||
+      !details.paymentReference.trim() ||
+      details.pdf.length === 0
+    ) {
+      return {
+        success: false,
+        error: "Receipt email is missing required details or PDF attachment.",
+      };
+    }
+
+    const { resend, from } = getMarketplaceEmailConfiguration();
+
+    const { data, error } = await resend.emails.send({
+      from,
+      to: [details.recipient],
+      subject: `Samiz Tech payment receipt: ${details.receiptNumber}`,
+      text: [
+        `Hello ${details.customerName},`,
+        "",
+        "We have successfully verified your manufacturer onboarding payment through Paystack.",
+        "",
+        `Company: ${details.companyName}`,
+        `Receipt number: ${details.receiptNumber}`,
+        `Amount received: ${details.amount}`,
+        `Payment reference: ${details.paymentReference}`,
+        `Payment date: ${details.paidAt}`,
+        "",
+        "Your official payment receipt is attached as a PDF.",
+        "",
+        "This receipt confirms payment only. It does not confirm completion of manufacturer onboarding, business verification, product certification, or approval/publication of products on the Samiz marketplace. Those steps remain subject to separate Samiz Tech review and approval.",
+        "",
+        "Please retain the attached receipt for your records.",
+        "",
+        "Samiz Tech Engineering Ltd",
+        "Where Engineering Meets Energy",
+      ].join("\n"),
+      attachments: [
+        {
+          filename: `${details.receiptNumber}.pdf`,
+          content: details.pdf,
+        },
+      ],
+    });
+
+    if (error) {
+      return {
+        success: false,
+        error: error.message || "Resend rejected the receipt email.",
+      };
+    }
+
+    if (!data?.id) {
+      return {
+        success: false,
+        error: "Resend did not return an email ID for the receipt.",
+      };
+    }
+
+    return { success: true };
+  } catch (error) {
+    return {
+      success: false,
+      error:
+        error instanceof Error
+          ? error.message
+          : "Unknown manufacturer receipt email error.",
+    };
+  }
 }

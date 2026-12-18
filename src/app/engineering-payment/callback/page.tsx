@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -69,7 +69,7 @@ export default function EngineeringPaymentCallbackPage() {
             : "Your engineering assessment payment is verified. Samiz will process your order according to its current status.";
 
         setMessage(
-          `Your â‚¦10,000 payment has been verified. ${statusMessage}`,
+          `Your ₦10,000 payment has been verified. ${statusMessage}`,
         );
       } catch {
         if (!active) return;

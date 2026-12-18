@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 export default function ContactPage() {
   const [name, setName] = useState("");
@@ -9,13 +9,7 @@ export default function ContactPage() {
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [service, setService] = useState("");
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
 
-    if (params.get("service") === "Manufacturer Partnership") {
-      setService("Manufacturer Partnership");
-    }
-  }, []);
   const [message, setMessage] = useState("");
 
   const [submissionStatus, setSubmissionStatus] = useState<
@@ -283,7 +277,7 @@ export default function ContactPage() {
                     <option value="Facility Maintenance">
                       Facility Maintenance
                     </option>
-                    <option value="Manufacturer Partnership">Manufacturer Partnership</option>
+
                     <option value="Other">Other</option>
                   </select>
                 </div>
@@ -482,5 +476,3 @@ export default function ContactPage() {
     </main>
   );
 }
-
-
