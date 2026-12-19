@@ -401,7 +401,7 @@ export default function AdminDashboard() {
                     <dt className="text-xs font-bold uppercase tracking-wider text-slate-800">
                       Reference
                     </dt>
-                    <dd className="mt-1 truncate font-mono text-xs text-slate-800">
+                    <dd className="mt-1 min-w-0 break-all font-mono text-xs text-slate-800">
                       {order.payment_reference}
                     </dd>
                   </div>
