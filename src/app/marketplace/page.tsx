@@ -5,6 +5,7 @@ import MarketplaceAdSlot from "@/components/MarketplaceAdSlot";
 import MarketplaceProductShare from "@/components/MarketplaceProductShare";
 import MarketplaceProductGallery from "@/components/MarketplaceProductGallery";
 import Link from "next/link";
+import { ArrowRight, PackageSearch, ClipboardList, ShoppingBag, Boxes, BookOpen, Store, Handshake, LogIn } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 
@@ -479,66 +480,61 @@ export default function MarketplacePage() {
             home, business or project.
           </p>
 
-          <div className="mt-8 flex flex-wrap gap-3">
-            <a
-              href="#marketplace-products"
-              className="inline-flex items-center justify-center bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-500"
-            >
-              Browse All Products
-            </a>
-            <a
-              href={buildEnquiryUrl("a product not currently listed")}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center border border-white/30 px-6 py-3 font-semibold text-white transition hover:bg-white/10"
-            >
-              Request a Product
-            </a>
-            <a
-              href="/marketplace/bulk-orders"
-              className="inline-flex items-center justify-center border border-amber-300 bg-transparent px-6 py-3 font-semibold text-white transition hover:bg-white/10"
-            >
-              Bulk Orders & Factory Pricing
-            </a>
-            <a
-              href="/marketplace/my-quotes"
-              className="inline-flex items-center justify-center border border-blue-300 bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-500"
-            >
-              My Quotes
-            </a>
-            <a
-              href="/marketplace/my-orders"
-              className="inline-flex items-center justify-center border border-blue-300 bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-500"
-            >
-              My Orders
-            </a>
-            <a
-              href="/marketplace/how-it-works"
-              className="inline-flex items-center justify-center border border-white/30 px-6 py-3 font-semibold text-white transition hover:bg-white/10"
-            >
-              How It Works
-            </a>
-            <a
-              href="/marketplace/supplier/register"
-              className="inline-flex items-center justify-center border border-white/30 px-6 py-3 font-semibold text-white transition hover:bg-white/10"
-            >
-              Become a Supplier
-            </a>
-            <a
-              href="/marketplace/manufacturer-partnership"
-              className="inline-flex items-center justify-center border border-white/30 px-6 py-3 font-semibold text-white transition hover:bg-white/10"
-            >
-              Manufacturer Partnership
-            </a>
-            <a
-              href="/marketplace/supplier/login"
-              className="inline-flex items-center justify-center border border-white/30 px-6 py-3 font-semibold text-white transition hover:bg-white/10"
-            >
-              Supplier Sign In
-            </a>
+          <div className="mt-8 max-w-3xl space-y-4">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <a
+                href="#marketplace-products"
+                className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-blue-300/70 bg-gradient-to-b from-blue-500 to-blue-700 px-4 py-3 text-sm font-bold text-white shadow-lg transition duration-200 hover:-translate-y-0.5 hover:from-blue-400 hover:to-blue-600 active:translate-y-0"
+              >
+                <ShoppingBag className="h-4 w-4 shrink-0" />
+                <span>Browse All Products</span>
+                <ArrowRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5" />
+              </a>
+              <a
+                href={buildEnquiryUrl("a product not currently listed")}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-3 text-sm font-bold text-white shadow-lg backdrop-blur-sm transition duration-200 hover:-translate-y-0.5 hover:bg-white/15 active:translate-y-0"
+              >
+                <PackageSearch className="h-4 w-4 shrink-0 text-blue-200" />
+                <span>Request a Product</span>
+                <ArrowRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5" />
+              </a>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              <a href="/marketplace/bulk-orders" className="inline-flex min-h-11 min-w-0 items-center gap-2 rounded-xl border border-amber-300/35 bg-amber-300/[0.08] px-3 py-2.5 text-left text-xs font-semibold leading-5 text-amber-50 shadow-md transition hover:-translate-y-0.5 hover:bg-amber-300/[0.13] sm:text-sm">
+                <Boxes className="h-4 w-4 shrink-0 text-amber-200" />
+                <span>Bulk Orders & Factory Pricing</span>
+              </a>
+              <a href="/marketplace/my-quotes" className="inline-flex min-h-11 min-w-0 items-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-3 py-2.5 text-left text-xs font-semibold leading-5 text-slate-100 shadow-md transition hover:-translate-y-0.5 hover:border-blue-300/60 hover:bg-white/10 sm:text-sm">
+                <ClipboardList className="h-4 w-4 shrink-0 text-blue-200" />
+                <span>My Quotes</span>
+              </a>
+              <a href="/marketplace/my-orders" className="inline-flex min-h-11 min-w-0 items-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-3 py-2.5 text-left text-xs font-semibold leading-5 text-slate-100 shadow-md transition hover:-translate-y-0.5 hover:border-blue-300/60 hover:bg-white/10 sm:text-sm">
+                <ShoppingBag className="h-4 w-4 shrink-0 text-blue-200" />
+                <span>My Orders</span>
+              </a>
+              <a href="/marketplace/how-it-works" className="inline-flex min-h-11 min-w-0 items-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-3 py-2.5 text-left text-xs font-semibold leading-5 text-slate-100 shadow-md transition hover:-translate-y-0.5 hover:border-blue-300/60 hover:bg-white/10 sm:text-sm">
+                <BookOpen className="h-4 w-4 shrink-0 text-blue-200" />
+                <span>How It Works</span>
+              </a>
+              <a href="/marketplace/supplier/register" className="inline-flex min-h-11 min-w-0 items-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-3 py-2.5 text-left text-xs font-semibold leading-5 text-slate-100 shadow-md transition hover:-translate-y-0.5 hover:border-blue-300/60 hover:bg-white/10 sm:text-sm">
+                <Store className="h-4 w-4 shrink-0 text-blue-200" />
+                <span>Become a Supplier</span>
+              </a>
+              <a href="/marketplace/manufacturer-partnership" className="inline-flex min-h-11 min-w-0 items-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-3 py-2.5 text-left text-xs font-semibold leading-5 text-slate-100 shadow-md transition hover:-translate-y-0.5 hover:border-blue-300/60 hover:bg-white/10 sm:text-sm">
+                <Handshake className="h-4 w-4 shrink-0 text-blue-200" />
+                <span>Manufacturer Partnership</span>
+              </a>
+              <a href="/marketplace/supplier/login" className="col-span-2 inline-flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-3 py-2.5 text-xs font-semibold leading-5 text-slate-100 shadow-md transition hover:-translate-y-0.5 hover:border-blue-300/60 hover:bg-white/10 sm:col-span-1 sm:text-sm">
+                <LogIn className="h-4 w-4 shrink-0 text-blue-200" />
+                <span>Supplier Sign In</span>
+              </a>
+            </div>
           </div>
 
-          <p className="mt-6 max-w-3xl text-sm leading-6 text-slate-400">
+<p className="mt-6 max-w-3xl text-sm leading-6 text-slate-400">
             Product availability, specifications, prices and delivery are
             confirmed individually. Listings do not imply that stock is held
        by Samiz.

@@ -940,7 +940,7 @@ export default function SupplierDashboardPage() {
             <button
               type="button"
               onClick={() => void loadDashboard()}
-              className="mt-4 bg-blue-700 px-4 py-2 text-sm font-semibold text-white"
+              className="mt-4 rounded-xl bg-blue-700 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800"
             >
               Try again
             </button>
@@ -956,7 +956,7 @@ export default function SupplierDashboardPage() {
           </section>
         ) : data ? (
           <>
-            <section className="mt-8 border border-slate-200 bg-white p-6">
+            <section className="mt-8 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm shadow-slate-200/60">
               <h2 className="text-xl font-bold">
                 {data.profile?.business_name ?? "Supplier account"}
               </h2>
@@ -977,13 +977,13 @@ export default function SupplierDashboardPage() {
               ) : null}
 
               <div className="mt-6 grid gap-4 sm:grid-cols-2">
-                <div className="border border-slate-200 p-4">
+                <div className="rounded-xl border border-slate-200/80 bg-gradient-to-br from-white to-blue-50/40 p-4">
                   <p className="text-sm text-slate-600">Your products</p>
                   <p className="mt-1 text-2xl font-bold">
                     {data.products.length}
                   </p>
                 </div>
-                <div className="border border-slate-200 p-4">
+                <div className="rounded-xl border border-slate-200/80 bg-gradient-to-br from-white to-blue-50/40 p-4">
                   <p className="text-sm text-slate-600">
                     Available quote requests
                   </p>
@@ -994,8 +994,12 @@ export default function SupplierDashboardPage() {
               </div>
             </section>
 
-                        <section className="mt-8 border border-slate-200 bg-white p-6">
-              <h2 className="text-xl font-bold">Supplier Agreement</h2>
+                        <section className="mt-8 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm shadow-slate-200/60">
+              <details className="group">
+  <summary className="flex cursor-pointer list-none items-center justify-between gap-4">
+    <h2 className="text-xl font-bold">Supplier Agreement</h2>
+    <span aria-hidden="true" className="text-xl text-slate-500 transition-transform duration-200 group-open:rotate-180">v</span>
+  </summary>
               <p className="mt-2 text-sm leading-6 text-slate-600">
                 Review and accept the current agreement for this supplier account.
                 Product submission and quotation access will require acceptance.
@@ -1018,7 +1022,7 @@ export default function SupplierDashboardPage() {
                 </div>
               ) : agreementData?.agreement ? (
                 <>
-                  <div className="mt-4 border border-slate-200 bg-slate-50 p-4">
+                  <div className="mt-4 rounded-xl border border-slate-200/80 bg-slate-50/80 p-4">
                     <h3 className="font-semibold">{agreementData.agreement.title}</h3>
                     <p className="mt-1 text-xs text-slate-600">
                       Version {agreementData.agreement.agreement_version}
@@ -1058,7 +1062,7 @@ export default function SupplierDashboardPage() {
                           autoComplete="name"
                           value={agreementSignatoryName}
                           onChange={(event) => setAgreementSignatoryName(event.target.value)}
-                          className="mt-2 w-full border border-slate-300 px-3 py-2 text-sm"
+                          className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
                         />
                       </div>
 
@@ -1082,7 +1086,7 @@ export default function SupplierDashboardPage() {
                       <button
                         type="submit"
                         disabled={agreementSubmitting || agreementLoading || !agreementChecked}
-                        className="bg-blue-700 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
+                        className="rounded-xl bg-blue-700 px-5 py-3 text-sm font-semibold text-white shadow-sm shadow-blue-200 transition hover:-translate-y-0.5 hover:bg-blue-800 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         {agreementSubmitting ? "Recording acceptance..." : "I Agree and Accept"}
                       </button>
@@ -1094,9 +1098,14 @@ export default function SupplierDashboardPage() {
                   The agreement has not loaded yet.
                 </p>
               )}
-            </section>
-<section className="mt-8 border border-slate-200 bg-white p-6">
-              <h2 className="text-xl font-bold">Supplier payout account</h2>
+            </details>
+</section>
+<section className="mt-8 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm shadow-slate-200/60">
+              <details className="group">
+  <summary className="flex cursor-pointer list-none items-center justify-between gap-4">
+    <h2 className="text-xl font-bold">Supplier payout account</h2>
+    <span aria-hidden="true" className="text-xl text-slate-500 transition-transform duration-200 group-open:rotate-180">v</span>
+  </summary>
               <p className="mt-2 text-sm leading-6 text-slate-600">
                 Configure the Nigerian bank account where marketplace proceeds
                 will be settled. Your account must be verified before payouts
@@ -1108,7 +1117,7 @@ export default function SupplierDashboardPage() {
                   Payout setup is available only to approved suppliers.
                 </p>
               ) : data.profile.payout_status === "active" && !payoutChangeMode ? (
-                <div className="mt-5 border border-emerald-200 bg-emerald-50 p-4">
+                <div className="mt-5 rounded-xl border border-emerald-200/80 bg-emerald-50/70 p-4">
                   <p className="font-semibold text-emerald-900">
                     Payout account active
                   </p>
@@ -1142,7 +1151,7 @@ export default function SupplierDashboardPage() {
                       setPayoutBankError("");
                       setPayoutSuccess("");
                     }}
-                    className="mt-5 bg-blue-700 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-800"
+                    className="mt-5 rounded-xl bg-blue-700 px-5 py-3 text-sm font-semibold text-white shadow-sm shadow-blue-200 transition hover:-translate-y-0.5 hover:bg-blue-800 hover:shadow-md"
                   >
                     Change payout account
                   </button>
@@ -1175,7 +1184,7 @@ export default function SupplierDashboardPage() {
                       onChange={(event) => setPayoutBankCode(event.target.value)}
                       required
                       disabled={payoutBanksLoading || payoutSubmitting}
-                      className="w-full border border-slate-300 bg-white px-3 py-3 text-sm"
+                      className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
                     >
                       <option value="">
                         {payoutBanksLoading ? "Loading banks..." : "Select your bank"}
@@ -1209,7 +1218,7 @@ export default function SupplierDashboardPage() {
                       required
                       disabled={payoutSubmitting}
                       placeholder="Enter 10-digit account number"
-                      className="w-full border border-slate-300 px-3 py-3 text-sm"
+                      className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
                     />
                   </div>
 
@@ -1238,7 +1247,7 @@ export default function SupplierDashboardPage() {
                       payoutBanksLoading ||
                       payoutBanks.length === 0
                     }
-                    className="bg-blue-700 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="rounded-xl bg-blue-700 px-5 py-3 text-sm font-semibold text-white shadow-sm shadow-blue-200 transition hover:-translate-y-0.5 hover:bg-blue-800 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {payoutSubmitting ? "Verifying account..." : payoutChangeMode ? "Verify and update payout account" : "Verify and save payout account"}
                   </button>
@@ -1267,10 +1276,16 @@ export default function SupplierDashboardPage() {
                   </p>
                 </form>
               )}
+            </details>
             </section>
 
-            <section className="mt-8 border border-slate-200 bg-white p-6">
-              <h2 className="text-xl font-bold">International Bank Account</h2>
+            <section className="mt-8 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm shadow-slate-200/60">
+              <details className="group">
+  <summary className="flex cursor-pointer list-none items-center justify-between gap-4">
+    <h2 className="text-xl font-bold">International Bank Account</h2>
+    <span aria-hidden="true" className="text-xl text-slate-500 transition-transform duration-200 group-open:rotate-180">v</span>
+  </summary>
+
               <p className="mt-2 text-sm leading-6 text-slate-600">
                 Suppliers with international bank accounts can submit their
                 beneficiary and bank details here. Details are encrypted and
@@ -1291,7 +1306,7 @@ export default function SupplierDashboardPage() {
                   ) : null}
 
                   {internationalPayout ? (
-                    <div className="mt-5 border border-slate-200 bg-slate-50 p-4">
+                    <div className="mt-5 rounded-xl border border-slate-200/80 bg-slate-50/80 p-4">
                       <p className="font-semibold text-slate-900">
                         International payout details: {internationalPayout.reviewStatus}
                       </p>
@@ -1350,7 +1365,7 @@ export default function SupplierDashboardPage() {
                         maxLength={160}
                         value={beneficiaryName}
                         onChange={(event) => setBeneficiaryName(event.target.value)}
-                        className="w-full border border-slate-300 px-3 py-3 text-sm"
+                        className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
                         autoComplete="organization"
                       />
                     </div>
@@ -1367,7 +1382,7 @@ export default function SupplierDashboardPage() {
                         pattern="[A-Za-z]{2}"
                         value={internationalBankCountry}
                         onChange={(event) => setInternationalBankCountry(event.target.value.toUpperCase())}
-                        className="w-full border border-slate-300 px-3 py-3 text-sm"
+                        className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
                         placeholder="CN"
                       />
                     </div>
@@ -1382,7 +1397,7 @@ export default function SupplierDashboardPage() {
                         maxLength={160}
                         value={internationalBankName}
                         onChange={(event) => setInternationalBankName(event.target.value)}
-                        className="w-full border border-slate-300 px-3 py-3 text-sm"
+                        className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
                         autoComplete="off"
                       />
                     </div>
@@ -1397,7 +1412,7 @@ export default function SupplierDashboardPage() {
                         maxLength={120}
                         value={internationalBankBranch}
                         onChange={(event) => setInternationalBankBranch(event.target.value)}
-                        className="w-full border border-slate-300 px-3 py-3 text-sm"
+                        className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
                       />
                     </div>
 
@@ -1411,7 +1426,7 @@ export default function SupplierDashboardPage() {
                         maxLength={64}
                         value={internationalAccountNumber}
                         onChange={(event) => setInternationalAccountNumber(event.target.value)}
-                        className="w-full border border-slate-300 px-3 py-3 text-sm"
+                        className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
                         autoComplete="off"
                       />
                     </div>
@@ -1425,7 +1440,7 @@ export default function SupplierDashboardPage() {
                         maxLength={34}
                         value={internationalIban}
                         onChange={(event) => setInternationalIban(event.target.value.toUpperCase())}
-                        className="w-full border border-slate-300 px-3 py-3 text-sm"
+                        className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
                         autoComplete="off"
                       />
                     </div>
@@ -1441,7 +1456,7 @@ export default function SupplierDashboardPage() {
                         maxLength={11}
                         value={internationalSwiftBic}
                         onChange={(event) => setInternationalSwiftBic(event.target.value.toUpperCase())}
-                        className="w-full border border-slate-300 px-3 py-3 text-sm"
+                        className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
                         placeholder="8 or 11 characters"
                         autoComplete="off"
                       />
@@ -1459,7 +1474,7 @@ export default function SupplierDashboardPage() {
                         pattern="[A-Za-z]{3}"
                         value={settlementCurrency}
                         onChange={(event) => setSettlementCurrency(event.target.value.toUpperCase())}
-                        className="w-full border border-slate-300 px-3 py-3 text-sm"
+                        className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
                         placeholder="USD, CNY, EUR..."
                       />
                     </div>
@@ -1475,7 +1490,7 @@ export default function SupplierDashboardPage() {
                         rows={2}
                         value={internationalBankAddress}
                         onChange={(event) => setInternationalBankAddress(event.target.value)}
-                        className="w-full border border-slate-300 px-3 py-3 text-sm"
+                        className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
                       />
                     </div>
 
@@ -1490,7 +1505,7 @@ export default function SupplierDashboardPage() {
                         rows={2}
                         value={beneficiaryAddress}
                         onChange={(event) => setBeneficiaryAddress(event.target.value)}
-                        className="w-full border border-slate-300 px-3 py-3 text-sm"
+                        className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
                       />
                     </div>
 
@@ -1498,7 +1513,7 @@ export default function SupplierDashboardPage() {
                       <button
                         type="submit"
                         disabled={internationalPayoutSubmitting || internationalPayoutLoading}
-                        className="bg-blue-700 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
+                        className="rounded-xl bg-blue-700 px-5 py-3 text-sm font-semibold text-white shadow-sm shadow-blue-200 transition hover:-translate-y-0.5 hover:bg-blue-800 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         {internationalPayoutSubmitting
                           ? "Submitting details..."
@@ -1516,8 +1531,9 @@ export default function SupplierDashboardPage() {
                   </form>
                 </>
               )}
+            </details>
             </section>
-            <section className="mt-8 border border-slate-200 bg-white p-6">
+            <section className="mt-8 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm shadow-slate-200/60">
               <h2 className="text-xl font-bold">{editingProductId ? "Edit product listing" : "Add a product listing"}</h2>
               <p className="mt-2 text-sm leading-6 text-slate-600">
                 Create a product draft for review. Drafts are not publicly
@@ -1548,7 +1564,7 @@ export default function SupplierDashboardPage() {
                       maxLength={180}
                       value={productName}
                       onChange={(event) => setProductName(event.target.value)}
-                      className="w-full border border-slate-300 px-3 py-2"
+                      className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
                       placeholder="e.g. 5kVA Hybrid Inverter"
                     />
                   </div>
@@ -1567,7 +1583,7 @@ export default function SupplierDashboardPage() {
                           setProductCustomCategory("");
                         }
                       }}
-                      className="w-full border border-slate-300 bg-white px-3 py-2"
+                      className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
                     >
                       <option value="solar_backup_power">Solar & Backup Power</option>
                       <option value="electrical_materials">Electrical Materials</option>
@@ -1611,7 +1627,7 @@ export default function SupplierDashboardPage() {
                           maxLength={80}
                           value={productCustomCategory}
                           onChange={(event) => setProductCustomCategory(event.target.value)}
-                          className="w-full border border-slate-300 px-3 py-2"
+                          className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
                           placeholder="e.g. Industrial UPS Systems"
                         />
                         <p className="mt-1 text-xs text-slate-500">
@@ -1630,7 +1646,7 @@ export default function SupplierDashboardPage() {
                       maxLength={120}
                       value={productBrand}
                       onChange={(event) => setProductBrand(event.target.value)}
-                      className="w-full border border-slate-300 px-3 py-2"
+                      className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
                       placeholder="Manufacturer or brand"
                     />
                   </div>
@@ -1644,7 +1660,7 @@ export default function SupplierDashboardPage() {
                       maxLength={120}
                       value={productModel}
                       onChange={(event) => setProductModel(event.target.value)}
-                      className="w-full border border-slate-300 px-3 py-2"
+                      className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
                       placeholder="Model or part number"
                     />
                   </div>
@@ -1658,7 +1674,7 @@ export default function SupplierDashboardPage() {
                       required
                       value={productPriceType}
                       onChange={(event) => setProductPriceType(event.target.value)}
-                      className="w-full border border-slate-300 bg-white px-3 py-2"
+                      className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
                     >
                       <option value="quote_only">Request a quotation</option>
                       <option value="indicative">Show indicative price (NGN)</option>
@@ -1679,7 +1695,7 @@ export default function SupplierDashboardPage() {
                         step="0.01"
                         value={productPrice}
                         onChange={(event) => setProductPrice(event.target.value)}
-                        className="w-full border border-slate-300 px-3 py-2"
+                        className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
                         placeholder="0.00"
                       />
                     </div>
@@ -1697,7 +1713,7 @@ export default function SupplierDashboardPage() {
                       rows={5}
                       value={productDescription}
                       onChange={(event) => setProductDescription(event.target.value)}
-                      className="w-full border border-slate-300 px-3 py-2"
+                      className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
                       placeholder="Describe the specifications, features, condition and intended use."
                     />
                   </div>
@@ -1861,7 +1877,7 @@ export default function SupplierDashboardPage() {
                     <button
                       type="submit"
                       disabled={productSubmitting}
-                      className="bg-blue-700 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
+                      className="rounded-xl bg-blue-700 px-5 py-3 text-sm font-semibold text-white shadow-sm shadow-blue-200 transition hover:-translate-y-0.5 hover:bg-blue-800 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       {productSubmitting
                         ? "Saving product..."
@@ -1890,7 +1906,7 @@ export default function SupplierDashboardPage() {
                   {data.products.map((product) => (
                     <article
                       key={product.id}
-                      className="border border-slate-200 bg-white p-5"
+                      className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-200/50 transition-shadow duration-200 hover:shadow-md"
                     >
                       {product.image_urls?.length ? (
                         <div className="mb-4 grid grid-cols-2 gap-2">
@@ -1914,7 +1930,7 @@ export default function SupplierDashboardPage() {
                         <button
                           type="button"
                           onClick={() => startEditingProduct(product)}
-                          className="mt-3 w-full border border-blue-700 px-3 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-50"
+                          className="mt-3 w-full rounded-xl border border-blue-200 bg-blue-50/50 px-3 py-2 text-sm font-semibold text-blue-700 transition hover:border-blue-400 hover:bg-blue-50"
                         >
                           Edit listing
                         </button>
@@ -1946,7 +1962,7 @@ export default function SupplierDashboardPage() {
                             onClick={() =>
                               void manageProduct(product.id, "is_available", !product.is_available)
                             }
-                            className="w-full border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+                            className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100 text-sm font-semibold text-slate-800 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
                           >
                             {managingProductId === product.id
                               ? "Updating..."
@@ -1967,7 +1983,7 @@ export default function SupplierDashboardPage() {
                             onClick={() =>
                               void manageProduct(product.id, "is_listed", !product.is_listed)
                             }
-                            className="w-full border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+                            className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100 text-sm font-semibold text-slate-800 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
                           >
                             {managingProductId === product.id
                               ? "Updating..."
@@ -1995,7 +2011,7 @@ export default function SupplierDashboardPage() {
                             type="button"
                             disabled={submittingProductId === product.id}
                             onClick={() => void submitProductForReview(product.id)}
-                            className="bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
+                            className="rounded-xl bg-blue-700 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
                           >
                             {submittingProductId === product.id
                               ? "Submitting..."
@@ -2012,7 +2028,7 @@ export default function SupplierDashboardPage() {
                   ))}
                 </div>
               ) : (
-                <p className="mt-3 border border-slate-200 bg-white p-5 text-sm text-slate-600">
+                <p className="mt-3 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-200/50 transition-shadow duration-200 hover:shadow-md text-sm text-slate-600">
                   You have no product listings yet. Use the form above to add your first product draft.
                 </p>
               )}
@@ -2038,7 +2054,7 @@ export default function SupplierDashboardPage() {
                     return (
                       <article
                         key={order.id}
-                        className="border border-slate-200 bg-white p-5"
+                        className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-200/50 transition-shadow duration-200 hover:shadow-md"
                       >
                         <div className="flex flex-wrap items-start justify-between gap-3">
                           <div>
@@ -2247,7 +2263,7 @@ export default function SupplierDashboardPage() {
                   })}
                 </div>
               ) : (
-                <p className="mt-3 border border-slate-200 bg-white p-5 text-sm text-slate-600">
+                <p className="mt-3 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-200/50 transition-shadow duration-200 hover:shadow-md text-sm text-slate-600">
                   No marketplace orders have been recorded for your products yet.
                 </p>
               )}
@@ -2269,7 +2285,7 @@ export default function SupplierDashboardPage() {
                     return (
                       <article
                         key={request.id}
-                        className="border border-slate-200 bg-white p-5"
+                        className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-200/50 transition-shadow duration-200 hover:shadow-md"
                       >
                         <div className="flex flex-wrap justify-between gap-3">
                           <h3 className="font-bold">
@@ -2335,7 +2351,7 @@ export default function SupplierDashboardPage() {
                                 max="999999999999"
                                 step="0.01"
                                 required
-                                className="w-full border border-slate-300 px-3 py-2 text-sm"
+                                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
                                 placeholder="e.g. 189000"
                               />
                             </div>
@@ -2352,7 +2368,7 @@ export default function SupplierDashboardPage() {
                                 name="estimatedLeadTime"
                                 type="text"
                                 maxLength={200}
-                                className="w-full border border-slate-300 px-3 py-2 text-sm"
+                                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
                                 placeholder="e.g. 7–10 working days"
                               />
                             </div>
@@ -2369,7 +2385,7 @@ export default function SupplierDashboardPage() {
                                 name="quoteValidUntil"
                                 type="date"
                                 min={new Date().toISOString().slice(0, 10)}
-                                className="w-full border border-slate-300 px-3 py-2 text-sm"
+                                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
                               />
                             </div>
 
@@ -2387,7 +2403,7 @@ export default function SupplierDashboardPage() {
                                 minLength={1}
                                 maxLength={5000}
                                 rows={4}
-                                className="w-full border border-slate-300 px-3 py-2 text-sm"
+                                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
                                 placeholder="Describe what is included, delivery terms, warranty, and any exclusions."
                               />
                             </div>
@@ -2407,7 +2423,7 @@ export default function SupplierDashboardPage() {
                             <button
                               type="submit"
                               disabled={quoteSubmittingId === request.id}
-                              className="bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
+                              className="rounded-xl bg-blue-700 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
                             >
                               {quoteSubmittingId === request.id
                                 ? "Submitting quotation..."
@@ -2420,7 +2436,7 @@ export default function SupplierDashboardPage() {
                   })}
                 </div>
               ) : (
-                <p className="mt-3 border border-slate-200 bg-white p-5 text-sm text-slate-600">
+                <p className="mt-3 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-200/50 transition-shadow duration-200 hover:shadow-md text-sm text-slate-600">
                   No eligible quote requests are available for your products.
                 </p>
               )}

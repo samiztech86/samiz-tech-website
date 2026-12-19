@@ -21,6 +21,10 @@ export default function ManufacturerPartnershipPage() {
             sizes="100vw"
             className="object-cover object-center"
           />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent via-slate-950/60 to-slate-950 sm:h-40"
+          />
         </div>
 
         <div className="px-5 py-14 sm:px-8 sm:py-16">
