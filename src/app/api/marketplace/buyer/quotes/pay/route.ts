@@ -3,6 +3,7 @@ import "server-only";
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseRouteHandlerClient } from "@/lib/supabase/route-handler";
 import { supabaseServer } from "@/lib/supabase/server";
+import { resolveSupplierPayoutRoute } from "@/lib/marketplace/payout-routing";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -217,40 +218,30 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { data: supplier, error: supplierError } =
-      await supabaseServer
-        .from("marketplace_supplier_profiles")
-        .select(
-          "id, verification_status, payout_status, payout_subaccount_code, payout_subaccount_code_test",
-        )
-        .eq("id", quoteRequest.supplier_id)
-        .maybeSingle();
+    const secretKey = process.env.PAYSTACK_SECRET_KEY;
+    const configuredAppUrl = process.env.NEXT_PUBLIC_APP_URL;
 
-    if (supplierError) {
-      console.error("Quote payment: supplier lookup failed.");
+    if (!secretKey || !configuredAppUrl) {
+      console.error("Quote payment: required server configuration is missing.");
       return respond(
-        { error: "Unable to validate supplier payment details." },
+        { error: "Marketplace checkout is not configured." },
         500,
       );
     }
 
-    if (!supplier || supplier.verification_status !== "approved") {
+    const paystackEnvironment =
+      secretKey.startsWith("sk_test_")
+        ? "test"
+        : secretKey.startsWith("sk_live_")
+          ? "live"
+          : null;
+
+    if (!paystackEnvironment) {
       return respond(
-        { error: "This supplier is not approved for marketplace sales." },
-        409,
+        { error: "Marketplace payment configuration is invalid." },
+        500,
       );
     }
-
-    if (supplier.payout_status !== "active") {
-      return respond(
-        {
-          error:
-            "This supplier has not completed payout setup. Please contact support.",
-        },
-        409,
-      );
-    }
-
     const commissionKobo = Math.round(totalKobo * 0.05);
     const supplierAmountKobo = totalKobo - commissionKobo;
 
@@ -265,37 +256,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const secretKey = process.env.PAYSTACK_SECRET_KEY;
-    const configuredAppUrl = process.env.NEXT_PUBLIC_APP_URL;
-
-    if (!secretKey || !configuredAppUrl) {
-      console.error("Quote payment: required server configuration is missing.");
-      return respond(
-        { error: "Marketplace checkout is not configured." },
-        500,
-      );
-    }
-
-    const subaccountCode =
-      secretKey.startsWith("sk_test_")
-        ? supplier.payout_subaccount_code_test
-        : secretKey.startsWith("sk_live_")
-          ? supplier.payout_subaccount_code
-          : null;
-
-    if (
-      typeof subaccountCode !== "string" ||
-      !/^ACCT_[A-Za-z0-9]+$/.test(subaccountCode)
-    ) {
-      return respond(
-        {
-          error:
-            "This supplier has not completed payout setup for the configured payment environment.",
-        },
-        409,
-      );
-    }
-
+    let payoutMethod: "paystack_subaccount" | "international_bank";
+    let subaccountCode: string | null = null;
     let appUrl: URL;
 
     try {
@@ -330,7 +292,7 @@ export async function POST(request: NextRequest) {
       await supabaseServer
         .from("marketplace_orders")
         .select(
-          "id, buyer_id, payment_status, paystack_reference, subtotal_kobo, quoted_total_kobo, paystack_transaction_id",
+          "id, buyer_id, payment_status, paystack_reference, subtotal_kobo, quoted_total_kobo, paystack_transaction_id, payout_method_snapshot, paystack_subaccount_code_snapshot, paystack_environment_snapshot",
         )
         .eq("quote_id", quoteId)
         .maybeSingle();
@@ -405,6 +367,79 @@ export async function POST(request: NextRequest) {
         );
       }
 
+      const savedMethod = existingOrder.payout_method_snapshot;
+      const savedSubaccount =
+        existingOrder.paystack_subaccount_code_snapshot;
+      const savedEnvironment =
+        existingOrder.paystack_environment_snapshot;
+
+      if (
+        savedMethod === null &&
+        savedSubaccount === null &&
+        savedEnvironment === null
+      ) {
+        return respond(
+          {
+            error:
+              "This quotation order has no saved payout routing details and requires support review. No new payment was started.",
+            orderId: existingOrder.id,
+          },
+          409,
+        );
+      }
+
+      if (savedEnvironment !== paystackEnvironment) {
+        return respond(
+          {
+            error:
+              "The saved payment environment does not match the current Paystack configuration. Contact support before retrying.",
+            orderId: existingOrder.id,
+          },
+          409,
+        );
+      }
+
+      if (savedMethod === "paystack_subaccount") {
+        if (
+          typeof savedSubaccount !== "string" ||
+          !/^ACCT_[A-Za-z0-9]+$/.test(savedSubaccount)
+        ) {
+          return respond(
+            {
+              error:
+                "The saved Paystack subaccount details are invalid. Contact support before retrying.",
+              orderId: existingOrder.id,
+            },
+            409,
+          );
+        }
+
+        payoutMethod = "paystack_subaccount";
+        subaccountCode = savedSubaccount;
+      } else if (savedMethod === "international_bank") {
+        if (savedSubaccount !== null) {
+          return respond(
+            {
+              error:
+                "The saved international payout route contains conflicting subaccount details. Contact support.",
+              orderId: existingOrder.id,
+            },
+            409,
+          );
+        }
+
+        payoutMethod = "international_bank";
+        subaccountCode = null;
+      } else {
+        return respond(
+          {
+            error:
+              "The saved payout route is unsupported or incomplete. Contact support before retrying.",
+            orderId: existingOrder.id,
+          },
+          409,
+        );
+      }
       reference = `samiz-mkt-${Date.now()}-${crypto.randomUUID()}`;
 
       const { data: retriedOrder, error: retryError } =
@@ -434,6 +469,33 @@ export async function POST(request: NextRequest) {
 
       orderId = retriedOrder.id;
     } else {
+      const payoutRouteResult = await resolveSupplierPayoutRoute(
+        supabaseServer,
+        quoteRequest.supplier_id,
+      );
+
+      if (!payoutRouteResult.ok) {
+        console.error(
+          "Quote payment: supplier payout route is unavailable.",
+          payoutRouteResult.reason,
+        );
+
+        return respond(
+          {
+            error:
+              "This supplier's payout configuration is not ready for marketplace checkout.",
+          },
+          payoutRouteResult.reason === "supplier_lookup_failed" ||
+            payoutRouteResult.reason === "international_beneficiary_lookup_failed"
+            ? 500
+            : 409,
+        );
+      }
+
+      payoutMethod = payoutRouteResult.route.payoutMethod;
+      subaccountCode =
+        payoutRouteResult.route.paystackSubaccountCode;
+
       reference = `samiz-mkt-${Date.now()}-${crypto.randomUUID()}`;
 
       const quantity = Number(quoteRequest.quantity);
@@ -468,6 +530,9 @@ export async function POST(request: NextRequest) {
             customer_phone: customerPhone,
             payment_status: "pending",
             paystack_reference: reference,
+            payout_method_snapshot: payoutMethod,
+            paystack_subaccount_code_snapshot: subaccountCode,
+            paystack_environment_snapshot: paystackEnvironment,
             quote_request_id: requestId,
             quote_id: quoteId,
             quoted_total_kobo: totalKobo,
@@ -516,7 +581,9 @@ export async function POST(request: NextRequest) {
             currency: "NGN",
             reference,
             callback_url: callbackUrl,
-            subaccount: subaccountCode,
+            ...(payoutMethod === "paystack_subaccount"
+              ? { subaccount: subaccountCode }
+              : {}),
             metadata: {
               marketplace_order_id: orderId,
               quote_request_id: requestId,

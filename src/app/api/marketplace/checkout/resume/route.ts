@@ -83,7 +83,7 @@ export async function POST(request: NextRequest) {
     const { data: order, error: orderError } = await supabaseServer
       .from("marketplace_orders")
       .select(
-        "id, buyer_id, product_id, supplier_id, product_name, quantity, subtotal_kobo, currency, customer_email, payment_status, paystack_reference, paystack_transaction_id, quote_id",
+        "id, buyer_id, product_id, supplier_id, product_name, quantity, subtotal_kobo, currency, customer_email, payment_status, paystack_reference, paystack_transaction_id, quote_id, payout_method_snapshot, paystack_subaccount_code_snapshot, paystack_environment_snapshot",
       )
       .eq("id", orderId)
       .eq("buyer_id", authData.user.id)
@@ -168,46 +168,101 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { data: supplier, error: supplierError } =
-      await supabaseServer
-        .from("marketplace_supplier_profiles")
-        .select(
-          "id, verification_status, payout_status, payout_subaccount_code, payout_subaccount_code_test",
-        )
-        .eq("id", order.supplier_id)
-        .maybeSingle();
+    const currentPaystackEnvironment =
+      secretKey.startsWith("sk_test_")
+        ? "test"
+        : secretKey.startsWith("sk_live_")
+          ? "live"
+          : null;
 
-    if (supplierError) {
-      console.error("Marketplace payment resume: supplier lookup failed.");
+    if (!currentPaystackEnvironment) {
       return respond(
-        { error: "Unable to validate supplier payment configuration." },
+        { error: "Marketplace payment configuration is incomplete." },
         500,
       );
     }
 
-    const subaccountCode =
-      supplier && secretKey.startsWith("sk_test_")
-        ? supplier.payout_subaccount_code_test
-        : supplier && secretKey.startsWith("sk_live_")
-          ? supplier.payout_subaccount_code
-          : null;
+    const payoutMethod = order.payout_method_snapshot;
+    const savedSubaccountCode =
+      order.paystack_subaccount_code_snapshot;
+    const savedPaystackEnvironment =
+      order.paystack_environment_snapshot;
 
+    // Historical orders without routing snapshots must not be silently
+    // assigned the supplier's current payout destination.
     if (
-      !supplier ||
-      supplier.verification_status !== "approved" ||
-      supplier.payout_status !== "active" ||
-      typeof subaccountCode !== "string" ||
-      !/^ACCT_[A-Za-z0-9]+$/.test(subaccountCode)
+      payoutMethod === null &&
+      savedSubaccountCode === null &&
+      savedPaystackEnvironment === null
     ) {
       return respond(
         {
           error:
-            "The supplier payout configuration is not ready. No payment was started.",
+            "This order predates payout routing snapshots and requires support review. No new payment was started.",
         },
         409,
       );
     }
 
+    if (
+      savedPaystackEnvironment !== "test" &&
+      savedPaystackEnvironment !== "live"
+    ) {
+      return respond(
+        {
+          error:
+            "The saved payment routing details are incomplete or invalid. No new payment was started.",
+        },
+        409,
+      );
+    }
+
+    if (savedPaystackEnvironment !== currentPaystackEnvironment) {
+      return respond(
+        {
+          error:
+            "The saved payment environment does not match the current Paystack configuration. Contact support before retrying.",
+        },
+        409,
+      );
+    }
+
+    let subaccountCode: string | null = null;
+
+    if (payoutMethod === "paystack_subaccount") {
+      if (
+        typeof savedSubaccountCode !== "string" ||
+        !/^ACCT_[A-Za-z0-9]+$/.test(savedSubaccountCode)
+      ) {
+        return respond(
+          {
+            error:
+              "The saved Paystack subaccount details are invalid. No new payment was started.",
+          },
+          409,
+        );
+      }
+
+      subaccountCode = savedSubaccountCode;
+    } else if (payoutMethod === "international_bank") {
+      if (savedSubaccountCode !== null) {
+        return respond(
+          {
+            error:
+              "The saved international payout route contains conflicting subaccount details. Contact support.",
+          },
+          409,
+        );
+      }
+    } else {
+      return respond(
+        {
+          error:
+            "The saved payout route is unsupported or incomplete. Contact support before retrying.",
+        },
+        409,
+      );
+    }
     const appUrl = process.env.NEXT_PUBLIC_APP_URL;
 
     if (!appUrl) {
@@ -362,7 +417,9 @@ export async function POST(request: NextRequest) {
               "/marketplace/payment/callback",
               baseUrl,
             ).toString(),
-            subaccount: subaccountCode,
+            ...(payoutMethod === "paystack_subaccount"
+              ? { subaccount: subaccountCode }
+              : {}),
             metadata: {
               marketplace_order_id: order.id,
               product_id: order.product_id,

@@ -3,6 +3,7 @@ import "server-only";
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseRouteHandlerClient } from "@/lib/supabase/route-handler";
 import { supabaseServer } from "@/lib/supabase/server";
+import { resolveSupplierPayoutRoute } from "@/lib/marketplace/payout-routing";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -264,50 +265,48 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { data: supplier, error: supplierError } =
-      await supabaseServer
-        .from("marketplace_supplier_profiles")
-        .select(
-          "id, verification_status, payout_status, payout_subaccount_code, payout_subaccount_code_test",
-        )
-        .eq("id", product.supplier_id)
-        .maybeSingle();
+    const routingResult = await resolveSupplierPayoutRoute(
+      supabaseServer,
+      product.supplier_id,
+    );
 
-    if (supplierError) {
-      console.error("Marketplace checkout: supplier lookup failed.");
-      return respond(
-        { error: "Unable to validate the supplier. Please try again." },
-        500,
-      );
-    }
+    if (!routingResult.ok) {
+      if (
+        routingResult.reason === "supplier_lookup_failed" ||
+        routingResult.reason === "international_beneficiary_lookup_failed"
+      ) {
+        console.error(
+          "Marketplace checkout: payout routing lookup failed.",
+          routingResult.reason,
+        );
 
-    if (!supplier || supplier.verification_status !== "approved") {
-      return respond(
-        { error: "This supplier is not approved for marketplace sales." },
-        409,
-      );
-    }
+        return respond(
+          { error: "Unable to validate the supplier payment configuration." },
+          500,
+        );
+      }
 
-    const subaccountCode =
-      secretKey.startsWith("sk_test_")
-        ? supplier.payout_subaccount_code_test
-        : secretKey.startsWith("sk_live_")
-          ? supplier.payout_subaccount_code
-          : null;
+      if (routingResult.reason === "paystack_environment_invalid") {
+        console.error(
+          "Marketplace checkout: Paystack environment is invalid.",
+        );
 
-    if (
-      supplier.payout_status !== "active" ||
-      typeof subaccountCode !== "string" ||
-      !/^ACCT_[A-Za-z0-9]+$/.test(subaccountCode)
-    ) {
+        return respond(
+          { error: "Payment configuration is temporarily unavailable." },
+          503,
+        );
+      }
+
       return respond(
         {
           error:
-            "This supplier has not completed payout setup. Please try another product or contact support.",
+            "This supplier has not completed the required payout setup. Please try another product or contact support.",
         },
         409,
       );
     }
+
+    const payoutRoute = routingResult.route;
 
     let buyerId: string | null = null;
 
@@ -340,6 +339,9 @@ export async function POST(request: NextRequest) {
           commission_kobo: commissionKobo,
           supplier_amount_kobo: supplierAmountKobo,
           currency: "NGN",
+          payout_method_snapshot: payoutRoute.payoutMethod,
+          paystack_subaccount_code_snapshot: payoutRoute.paystackSubaccountCode,
+          paystack_environment_snapshot: payoutRoute.paystackEnvironment,
           customer_name: customerName,
           customer_email: customerEmail,
           customer_phone: customerPhone,
@@ -381,7 +383,9 @@ export async function POST(request: NextRequest) {
             currency: "NGN",
             reference,
             callback_url: callbackUrl,
-            subaccount: subaccountCode,
+            ...(payoutRoute.payoutMethod === "paystack_subaccount"
+              ? { subaccount: payoutRoute.paystackSubaccountCode }
+              : {}),
             metadata: {
               marketplace_order_id: order.id,
               product_id: product.id,

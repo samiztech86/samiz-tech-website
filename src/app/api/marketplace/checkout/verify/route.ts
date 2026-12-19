@@ -203,38 +203,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // A retry after successful verification must not create a second
-    // payment record or replace the original transaction ID.
-    if (order.payment_status === "paid") {
-      if (Number(order.paystack_transaction_id) !== transaction.id) {
-        console.error(
-          "Marketplace verification: paid order has a transaction ID mismatch.",
-        );
-
-        return respond(
-          {
-            error:
-              "This order is already marked paid, but its transaction record requires support review.",
-          },
-          409,
-        );
-      }
-
-      return respond({
-        success: true,
-        verified: true,
-        orderId: order.id,
-        paymentStatus: "paid",
-        reference,
-        amountKobo: Number(order.subtotal_kobo),
-        currency: order.currency,
-        paidAt: order.paid_at,
-      });
-    }
-
     // Only pending orders can transition automatically to paid.
     // Failed, cancelled or refunded orders require reconciliation.
-    if (order.payment_status !== "pending") {
+    if (order.payment_status !== "pending" && order.payment_status !== "paid") {
       return respond(
         {
           error:
@@ -251,31 +222,31 @@ export async function POST(request: NextRequest) {
         ? new Date(transaction.paid_at).toISOString()
         : new Date().toISOString();
 
-    const { data: updatedOrder, error: updateError } =
-      await supabaseServer
-        .from("marketplace_orders")
-        .update({
-          payment_status: "paid",
-          paystack_transaction_id: transaction.id,
-          paid_at: paidAt,
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", order.id)
-        .eq("paystack_reference", reference)
-        .eq("payment_status", "pending")
-        .select(
-          "id, payment_status, paystack_transaction_id, paid_at, subtotal_kobo, currency",
-        )
-        .maybeSingle();
+    const {
+      data: confirmationData,
+      error: confirmationError,
+    } = await supabaseServer.rpc(
+      "confirm_marketplace_order_payment_and_create_payable",
+      {
+        p_order_id: order.id,
+        p_reference: reference,
+        p_transaction_id: transaction.id,
+        p_amount_kobo: transaction.amount,
+        p_currency: transaction.currency,
+        p_paid_at: paidAt,
+      },
+    );
 
-    if (updateError) {
+    if (confirmationError) {
       console.error(
-        "Marketplace verification: payment was verified but the order update failed.",
+        "Marketplace verification: atomic payment confirmation failed.",
+        confirmationError.message,
       );
+
       return respond(
         {
           error:
-            "Payment was verified, but the order status could not be saved. Please contact Samiz support with your payment reference.",
+            "Payment was verified by Paystack, but the order confirmation requires support review. Please contact Samiz support with your payment reference.",
           verified: true,
           reference,
         },
@@ -283,53 +254,75 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (!updatedOrder) {
-      // Another request may have completed the transition first.
-      const { data: latestOrder, error: latestError } =
-        await supabaseServer
-          .from("marketplace_orders")
-          .select(
-            "id, payment_status, paystack_transaction_id, paid_at, subtotal_kobo, currency",
-          )
-          .eq("id", order.id)
-          .eq("paystack_reference", reference)
-          .maybeSingle();
+    if (
+      !Array.isArray(confirmationData) ||
+      confirmationData.length !== 1
+    ) {
+      console.error(
+        "Marketplace verification: atomic confirmation returned an unexpected result.",
+      );
 
-      if (
-        latestError ||
-        !latestOrder ||
-        latestOrder.payment_status !== "paid" ||
-        Number(latestOrder.paystack_transaction_id) !== transaction.id
-      ) {
-        console.error(
-          "Marketplace verification: concurrent payment update needs reconciliation.",
-        );
-
-        return respond(
-          {
-            error:
-              "Payment was verified, but the final order status needs support review.",
-            verified: true,
-            reference,
-          },
-          500,
-        );
-      }
-
-      return respond({
-        success: true,
-        verified: true,
-        orderId: latestOrder.id,
-        paymentStatus: "paid",
-        reference,
-        amountKobo: Number(latestOrder.subtotal_kobo),
-        currency: latestOrder.currency,
-        paidAt: latestOrder.paid_at,
-      });
+      return respond(
+        {
+          error:
+            "Payment was verified, but the final order confirmation requires support review.",
+          verified: true,
+          reference,
+        },
+        500,
+      );
     }
+
+    const confirmation = confirmationData[0];
+    const confirmedTransactionId = Number(
+      confirmation.result_transaction_id,
+    );
+    const confirmedPaidAt = confirmation.result_paid_at;
+
+    if (
+      confirmation.result_order_id !== order.id ||
+      confirmation.result_payment_status !== "paid" ||
+      confirmedTransactionId !== transaction.id ||
+      typeof confirmedPaidAt !== "string" ||
+      !Number.isFinite(Date.parse(confirmedPaidAt)) ||
+      typeof confirmation.payment_transitioned !== "boolean" ||
+      typeof confirmation.payable_created !== "boolean" ||
+      !(
+        confirmation.result_payable_id === null ||
+        typeof confirmation.result_payable_id === "string"
+      ) ||
+      (confirmation.payable_created &&
+        !confirmation.result_payable_id)
+    ) {
+      console.error(
+        "Marketplace verification: atomic confirmation result failed validation.",
+      );
+
+      return respond(
+        {
+          error:
+            "Payment was verified, but the final order confirmation requires support review.",
+          verified: true,
+          reference,
+        },
+        500,
+      );
+    }
+
+    const paymentTransitioned = confirmation.payment_transitioned;
+
+    const updatedOrder = {
+      id: confirmation.result_order_id,
+      payment_status: confirmation.result_payment_status,
+      paystack_transaction_id: confirmedTransactionId,
+      paid_at: confirmedPaidAt,
+      subtotal_kobo: order.subtotal_kobo,
+      currency: order.currency,
+    };
 
     // Notify only after this request successfully changes pending -> paid.
     // Already-paid retries and concurrent updates return through earlier branches.
+    if (paymentTransitioned) {
     try {
       const [
         { data: product, error: productLookupError },
@@ -403,6 +396,7 @@ export async function POST(request: NextRequest) {
           ? notificationError.message
           : "Unknown notification error.",
       );
+    }
     }
     return respond({
       success: true,

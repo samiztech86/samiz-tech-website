@@ -132,8 +132,43 @@ type InternationalPayoutDetailResponse = {
   error?: string;
 };
 
-type QueueTab = "suppliers" | "products" | "orders" | "agreements" | "communications" | "advertising" | "international-payouts";
+type QueueTab = "suppliers" | "products" | "orders" | "agreements" | "communications" | "advertising" | "international-payouts" | "payables";
 
+type SupplierPayableQueueRecord = {
+  id: string;
+  order_id: string;
+  supplier_id: string;
+  source_currency: string;
+  gross_subtotal_kobo: number;
+  samiz_commission_kobo: number;
+  supplier_amount_kobo: number;
+  status: string;
+  merchant_settlement_reference: string | null;
+  merchant_settlement_confirmed_at: string | null;
+  merchant_settlement_confirmed_by: string | null;
+  available_at: string | null;
+  paid_at: string | null;
+  created_at: string;
+  updated_at: string;
+  supplier: {
+    id: string;
+    business_name: string | null;
+    contact_name: string | null;
+    contact_email: string | null;
+  } | null;
+  order: {
+    id: string;
+    product_name: string | null;
+    paystack_reference: string | null;
+    created_at: string | null;
+    payment_status: string | null;
+  } | null;
+};
+
+type SupplierPayablesQueueResponse = {
+  records?: SupplierPayableQueueRecord[];
+  error?: string;
+};
 type AdminNotification = {
   id: string;
   event_type: string;
@@ -322,6 +357,11 @@ export default function MarketplaceDashboard() {
   const [internationalPayoutDetailLoading, setInternationalPayoutDetailLoading] = useState(false);
   const [internationalPayoutActionId, setInternationalPayoutActionId] = useState<string | null>(null);
 
+  const [payableRecords, setPayableRecords] = useState<SupplierPayableQueueRecord[]>([]);
+  const [payableLoading, setPayableLoading] = useState(false);
+  const [payableError, setPayableError] = useState("");
+  const [payableMessage, setPayableMessage] = useState("");
+  const [payableActionId, setPayableActionId] = useState<string | null>(null);
   const [adminNotifications, setAdminNotifications] = useState<AdminNotification[]>([]);
   const [notificationUnreadCount, setNotificationUnreadCount] = useState(0);
   const [notificationError, setNotificationError] = useState("");
@@ -538,6 +578,35 @@ export default function MarketplaceDashboard() {
     }
   }, []);
 
+  const loadSupplierPayables = useCallback(async () => {
+    setPayableLoading(true);
+    setPayableError("");
+
+    try {
+      const response = await fetch("/api/admin/marketplace/payables/queue", {
+        method: "GET",
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: { Accept: "application/json" },
+      });
+
+      const result = (await response.json()) as SupplierPayablesQueueResponse;
+
+      if (!response.ok) {
+        throw new Error(result.error || "Unable to load supplier payables.");
+      }
+
+      setPayableRecords(result.records ?? []);
+    } catch (error) {
+      setPayableError(
+        error instanceof Error
+          ? error.message
+          : "Unable to load supplier payables.",
+      );
+    } finally {
+      setPayableLoading(false);
+    }
+  }, []);
   const loadInternationalPayoutDetails = useCallback(
     async (supplierId: string) => {
       setSelectedInternationalSupplier(supplierId);
@@ -837,6 +906,15 @@ export default function MarketplaceDashboard() {
   }, [tab, loadInternationalPayoutQueue]);
 
   useEffect(() => {
+    if (tab !== "payables") return;
+
+    const timer = window.setTimeout(() => {
+      void loadSupplierPayables();
+    }, 0);
+
+    return () => window.clearTimeout(timer);
+  }, [tab, loadSupplierPayables]);
+  useEffect(() => {
     if (tab !== "agreements") return;
 
     const timer = window.setTimeout(() => {
@@ -1123,6 +1201,8 @@ export default function MarketplaceDashboard() {
                 void loadAgreementRecords(true);
               } else if (tab === "international-payouts") {
                 void loadInternationalPayoutQueue();
+              } else if (tab === "payables") {
+                void loadSupplierPayables();
               } else {
                 void loadQueues(true);
               }
@@ -1132,7 +1212,9 @@ export default function MarketplaceDashboard() {
                 ? advertisingLoading || advertisingRefreshing
                 : tab === "international-payouts"
                   ? internationalPayoutLoading
-                  : loading || refreshing
+                  : tab === "payables"
+                    ? payableLoading
+                    : loading || refreshing
             }
             className="rounded-lg bg-[#1D4ED8] px-4 py-2 text-sm font-semibold hover:bg-[#1E40AF] disabled:opacity-60"
           >
@@ -1144,11 +1226,15 @@ export default function MarketplaceDashboard() {
                 ? internationalPayoutLoading
                   ? "Refreshing international payouts..."
                   : "Refresh international payouts"
-                : refreshing
-                  ? "Refreshing..."
-                  : tab === "agreements"
-                    ? "Refresh agreements"
-                    : "Refresh queues"}
+                : tab === "payables"
+                  ? payableLoading
+                    ? "Refreshing supplier payables..."
+                    : "Refresh supplier payables"
+                  : refreshing
+                    ? "Refreshing..."
+                    : tab === "agreements"
+                      ? "Refresh agreements"
+                      : "Refresh queues"}
           </button>
         </div>
       </header>
@@ -1364,6 +1450,18 @@ export default function MarketplaceDashboard() {
           }`}
         >
           International Payouts ({internationalPayoutRecords.filter((record) => record.reviewStatus === "pending").length} pending)
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab("payables")}
+          aria-pressed={tab === "payables"}
+          className={`rounded-lg px-4 py-2 text-sm font-semibold ${
+            tab === "payables"
+              ? "bg-[#DBEAFE] text-blue-900"
+              : "bg-[#DBEAFE] text-blue-900 hover:bg-[#BFDBFE]"
+          }`}
+        >
+          Supplier Payables ({payableRecords.length})
         </button>
         <button
           type="button"
@@ -1774,7 +1872,189 @@ export default function MarketplaceDashboard() {
             )}
           </div>
         </section>
-      ) : loading ? (
+      ) : tab === "payables" ? (
+        <section className="mt-6 space-y-6">
+          <div>
+            <h2 className="text-xl font-bold">Supplier Payables</h2>
+            <p className="mt-2 text-sm text-slate-700">
+              Track supplier entitlements, confirm receipt of merchant settlement,
+              and prepare available balances for supplier payment.
+            </p>
+            <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+              Confirm merchant settlement only after checking Samiz Tech's actual
+              bank or Paystack settlement records. Customer payment verification
+              alone does not prove that merchant funds have settled.
+            </p>
+          </div>
+
+          {payableError && (
+            <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+              {payableError}
+            </div>
+          )}
+
+          {payableMessage && (
+            <div role="status" className="rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-800">
+              {payableMessage}
+            </div>
+          )}
+
+          {payableLoading ? (
+            <p className="py-10 text-slate-700">Loading supplier payables...</p>
+          ) : payableRecords.length === 0 ? (
+            <div className="rounded-xl border border-blue-200 bg-[#F8FBFF] p-8 text-center">
+              <h3 className="font-semibold text-slate-900">No supplier payables found</h3>
+              <p className="mt-2 text-sm text-slate-600">
+                Supplier entitlements will appear here when qualifying international-route orders are confirmed as paid.
+              </p>
+            </div>
+          ) : (
+            <div className="grid gap-4">
+              {payableRecords.map((record) => (
+                <article key={record.id} className="rounded-xl border border-blue-200 bg-white p-5 shadow-sm">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <h3 className="font-semibold text-slate-900">
+                        {record.supplier?.business_name || record.supplier?.contact_name || "Supplier"}
+                      </h3>
+                      <p className="mt-1 text-sm text-slate-600">
+                        {record.supplier?.contact_email || "No supplier email available"}
+                      </p>
+                    </div>
+                    <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-900">
+                      {record.status.replaceAll("_", " ")}
+                    </span>
+                  </div>
+
+                  <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    <div>
+                      <p className="text-xs text-slate-500">Supplier entitlement</p>
+                      <p className="mt-1 font-semibold">
+                        {formatNairaFromKobo(record.supplier_amount_kobo)}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-slate-500">Order subtotal</p>
+                      <p className="mt-1 font-medium">
+                        {formatNairaFromKobo(record.gross_subtotal_kobo)}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-slate-500">Samiz commission</p>
+                      <p className="mt-1 font-medium">
+                        {formatNairaFromKobo(record.samiz_commission_kobo)}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-slate-500">Order reference</p>
+                      <p className="mt-1 break-all text-sm font-medium">
+                        {record.order?.paystack_reference || "Unavailable"}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="mt-4 border-t border-slate-100 pt-4 text-sm text-slate-600">
+                    <p>Product: {record.order?.product_name || "Unavailable"}</p>
+                    <p className="mt-1">
+                      Created: {new Date(record.created_at).toLocaleString()}
+                    </p>
+                    {record.merchant_settlement_reference && (
+                      <p className="mt-1 break-all">
+                        Merchant settlement reference: {record.merchant_settlement_reference}
+                      </p>
+                    )}
+                    {record.available_at && (
+                      <p className="mt-1">
+                        Available since: {new Date(record.available_at).toLocaleString()}
+                      </p>
+                    )}
+                    {record.paid_at && (
+                      <p className="mt-1">
+                        Recorded as paid: {new Date(record.paid_at).toLocaleString()}
+                      </p>
+                    )}
+                  </div>
+
+                  {record.status === "awaiting_merchant_settlement" && (
+                    <button
+                      type="button"
+                      disabled={payableActionId === record.id}
+                      onClick={async () => {
+                        const settlementReference = window.prompt(
+                          "Enter the actual Samiz merchant settlement reference:"
+                        )?.trim();
+
+                        if (!settlementReference) return;
+
+                        const note = window.prompt(
+                          "Optional reconciliation note (leave blank if none):"
+                        )?.trim() || "";
+
+                        setPayableActionId(record.id);
+                        setPayableError("");
+                        setPayableMessage("");
+
+                        try {
+                          const response = await fetch("/api/admin/marketplace/payable-settlement", {
+                            method: "POST",
+                            credentials: "same-origin",
+                            headers: {
+                              "Content-Type": "application/json",
+                              Accept: "application/json",
+                            },
+                            body: JSON.stringify({
+                              payableId: record.id,
+                              settlementReference,
+                              note,
+                            }),
+                          });
+
+                          const result = await response.json();
+
+                          if (!response.ok) {
+                            throw new Error(result.error || "Unable to confirm merchant settlement.");
+                          }
+
+                          setPayableMessage("Merchant settlement confirmed. The payable is now available for supplier payout; it has not been marked as paid.");
+                          await loadSupplierPayables();
+                        } catch (error) {
+                          setPayableError(
+                            error instanceof Error
+                              ? error.message
+                              : "Unable to confirm merchant settlement."
+                          );
+                        } finally {
+                          setPayableActionId(null);
+                        }
+                      }}
+                      className="mt-5 rounded-lg bg-[#1D4ED8] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1E40AF] disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {payableActionId === record.id ? "Confirming..." : "Confirm Merchant Settlement"}
+                    </button>
+                  )}
+
+                  {record.status === "available" && (
+                    <p className="mt-5 rounded-lg bg-blue-50 p-3 text-sm text-blue-900">
+                      Merchant settlement confirmed. This payable is ready for the separate supplier payment process.
+                    </p>
+                  )}
+
+                  {record.status === "partially_paid" && (
+                    <p className="mt-5 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+                      This payable has been partially paid. The remaining balance requires reconciliation.
+                    </p>
+                  )}
+
+                  {record.status === "paid" && (
+                    <p className="mt-5 rounded-lg bg-green-50 p-3 text-sm text-green-900">
+                      This payable is recorded as paid.
+                    </p>
+                  )}
+                </article>
+              ))}
+            </div>
+          )}
+        </section>      ) : loading ? (
         <p className="py-12 text-slate-700">Loading marketplace queues...</p>
       ) : tab === "suppliers" ? (
         <section className="mt-6">
