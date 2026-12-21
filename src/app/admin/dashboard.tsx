@@ -229,6 +229,12 @@ export default function AdminDashboard() {
             Samiz Operations
           </a>
           <a
+            href="/admin/growth-engine"
+            className="rounded-lg border border-blue-700 bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800"
+          >
+            Growth Engine
+          </a>
+          <a
             href="/admin/contact-enquiries"
             className="rounded-lg border border-blue-300 bg-[#DBEAFE] px-4 py-2 text-sm font-semibold text-blue-900 hover:bg-[#BFDBFE]"
           >
