@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { gunzipSync } from "node:zlib";
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { classifyGrowthDemand } from "@/lib/growth-engine/sector-intelligence";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -1586,6 +1587,8 @@ export async function POST(request: NextRequest) {
 
     runId = run.id;
 
+    const sourceScanStartedAt = new Date().toISOString();
+
     const sourceResults = await Promise.allSettled([
       fetchRecentNotices(),
       fetchOgunAdverts(),
@@ -1610,10 +1613,6 @@ export async function POST(request: NextRequest) {
       anambra: anambraResult.status === "fulfilled" ? "completed" : "failed",
       ocp: ocpResult.status === "fulfilled" ? "completed" : "failed",
     };
-
-    if (sourceResults.slice(0, 5).every((result) => result.status === "rejected")) {
-      throw new Error("All five live procurement feeds failed. No live discovery results were collected.");
-    }
 
     const posts = lagosResult.status === "fulfilled" ? lagosResult.value : [];
     const adverts = ogunResult.status === "fulfilled" ? ogunResult.value : [];
@@ -1664,6 +1663,11 @@ export async function POST(request: NextRequest) {
       .map((candidate) => ({
         ...candidate,
         product_categories: classifyProductCategories(
+          candidate.title,
+          candidate.excerpt,
+          candidate.matched_terms,
+        ),
+        sector_intelligence: classifyGrowthDemand(
           candidate.title,
           candidate.excerpt,
           candidate.matched_terms,
@@ -1719,6 +1723,7 @@ export async function POST(request: NextRequest) {
     const ocpClassifiedCandidates = ocpCandidates.map((candidate) => ({
   ...candidate,
   product_categories: classifyProductCategories(candidate.title, candidate.excerpt, candidate.matched_terms),
+  sector_intelligence: classifyGrowthDemand(candidate.title, candidate.excerpt, candidate.matched_terms),
 }));
     const candidates = await attachMarketplaceMatches([
       ...classifiedCandidates,
@@ -1765,6 +1770,105 @@ export async function POST(request: NextRequest) {
   ? String(ocpResult.reason).slice(0, 500)
   : null,
     };
+
+    const sourceScanFinishedAt = new Date().toISOString();
+
+    const sourceRunWrites = await Promise.all([
+      supabaseAdmin.rpc("record_growth_discovery_source_run", {
+        p_source_key: "lagos_ppa",
+        p_agent_run_id: runId,
+        p_scan_status: sourceStatus.lagos === "completed" ? "succeeded" : "failed",
+        p_started_at: sourceScanStartedAt,
+        p_finished_at: sourceScanFinishedAt,
+        p_records_fetched: posts.length,
+        p_candidates_accepted: classifiedPool.filter(
+          (item) => item.source_name === "Lagos Public Procurement Agency",
+        ).length,
+        p_diagnostics: diagnostics.lagos,
+        p_error_message: sourceErrors.lagos,
+      }),
+      supabaseAdmin.rpc("record_growth_discovery_source_run", {
+        p_source_key: "ogun_eprocurement",
+        p_agent_run_id: runId,
+        p_scan_status: sourceStatus.ogun === "completed" ? "succeeded" : "failed",
+        p_started_at: sourceScanStartedAt,
+        p_finished_at: sourceScanFinishedAt,
+        p_records_fetched: adverts.length,
+        p_candidates_accepted: classifiedPool.filter(
+          (item) => item.source_name === "Ogun State eProcurement",
+        ).length,
+        p_diagnostics: diagnostics.ogun,
+        p_error_message: sourceErrors.ogun,
+      }),
+      supabaseAdmin.rpc("record_growth_discovery_source_run", {
+        p_source_key: "nipex",
+        p_agent_run_id: runId,
+        p_scan_status: sourceStatus.nipex === "completed" ? "succeeded" : "failed",
+        p_started_at: sourceScanStartedAt,
+        p_finished_at: sourceScanFinishedAt,
+        p_records_fetched: nipexOpportunities.length,
+        p_candidates_accepted: classifiedPool.filter(
+          (item) => item.source_name === "NipeX",
+        ).length,
+        p_diagnostics: diagnostics.nipex,
+        p_error_message: sourceErrors.nipex,
+      }),
+      supabaseAdmin.rpc("record_growth_discovery_source_run", {
+        p_source_key: "benue_procurement",
+        p_agent_run_id: runId,
+        p_scan_status: sourceStatus.benue === "completed" ? "succeeded" : "failed",
+        p_started_at: sourceScanStartedAt,
+        p_finished_at: sourceScanFinishedAt,
+        p_records_fetched: benueTenders.length,
+        p_candidates_accepted: classifiedPool.filter(
+          (item) => item.source_name === "Benue State Public Procurement Commission",
+        ).length,
+        p_diagnostics: diagnostics.benue,
+        p_error_message: sourceErrors.benue,
+      }),
+      supabaseAdmin.rpc("record_growth_discovery_source_run", {
+        p_source_key: "anambra_procurement",
+        p_agent_run_id: runId,
+        p_scan_status: sourceStatus.anambra === "completed" ? "succeeded" : "failed",
+        p_started_at: sourceScanStartedAt,
+        p_finished_at: sourceScanFinishedAt,
+        p_records_fetched: anambraTenders.length,
+        p_candidates_accepted: classifiedPool.filter(
+          (item) =>
+            item.source_name === "Anambra State Bureau of Public Procurement",
+        ).length,
+        p_diagnostics: diagnostics.anambra,
+        p_error_message: sourceErrors.anambra,
+      }),
+      supabaseAdmin.rpc("record_growth_discovery_source_run", {
+        p_source_key: "nocopo_ocds_2026",
+        p_agent_run_id: runId,
+        p_scan_status: sourceStatus.ocp === "completed" ? "succeeded" : "failed",
+        p_started_at: sourceScanStartedAt,
+        p_finished_at: sourceScanFinishedAt,
+        p_records_fetched: ocpData.recordsProcessed,
+        p_candidates_accepted: ocpClassifiedCandidates.length,
+        p_diagnostics: {
+          records_scanned: ocpData.recordsProcessed,
+          candidates_staged: ocpClassifiedCandidates.length,
+        },
+        p_error_message: sourceErrors.ocp,
+      }),
+    ]);
+
+    const sourceRunWriteError = sourceRunWrites.find((result) => result.error)?.error;
+
+    if (sourceRunWriteError) {
+      throw new Error(
+        `Unable to persist discovery source history: ${sourceRunWriteError.message}`,
+      );
+    }
+
+    if (sourceResults.slice(0, 5).every((result) => result.status === "rejected")) {
+      throw new Error(
+        "All five live procurement feeds failed. No live discovery results were collected.",
+      );
+    }
 
     // Persist discovery candidates before marking the run complete.
     // Conflict updates intentionally omit review_status, review_note,
@@ -1918,7 +2022,6 @@ export async function POST(request: NextRequest) {
     return respond({ error: "Market Discovery worker failed." }, 500);
   }
 }
-
 
 
 

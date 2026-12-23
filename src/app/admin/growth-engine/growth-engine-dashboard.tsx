@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { GROWTH_SECTORS } from "@/lib/growth-engine/sector-intelligence";
 
 type Prospect = {
   id: string;
@@ -86,6 +87,25 @@ function getCandidateCategories(candidate: DiscoveryCandidate): string[] {
     ? categories.filter((category): category is string => typeof category === "string")
     : [];
 }
+type CandidateSectorIntelligence = {
+  sectors: Array<{ sectorId: string; sectorName: string; score: number; matchedTerms: string[] }>;
+  intents: string[];
+  primarySector: string | null;
+  totalScore: number;
+  buyingSignalScore: number;
+  evidenceTerms: string[];
+  demandStrength: "high" | "medium" | "early";
+  requiresHumanReview: true;
+};
+
+function getCandidateSectorIntelligence(candidate: DiscoveryCandidate): CandidateSectorIntelligence | null {
+  const value = candidate.candidate_data.sector_intelligence;
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const data = value as Record<string, unknown>;
+  if (!Array.isArray(data.sectors) || !Array.isArray(data.intents)) return null;
+  return data as CandidateSectorIntelligence;
+}
+
 type Metrics = {
   totalProspects: number;
   qualifiedProspects: number;
@@ -175,14 +195,58 @@ type DiscoveryRun = {
   source_errors: Record<string, string | null>;
 };
 
+type DiscoverySourceRun = {
+  id: string;
+  scan_status: string;
+  started_at: string | null;
+  finished_at: string | null;
+  records_fetched: number;
+  candidates_accepted: number;
+  error_message: string | null;
+};
+
+type DiscoverySource = {
+  id: string;
+  source_key: string;
+  source_name: string;
+  source_url: string;
+  source_type: string;
+  country_code: string;
+  regions: string[];
+  sector_coverage: string[];
+  is_enabled: boolean;
+  scan_interval_minutes: number;
+  last_attempt_at: string | null;
+  last_success_at: string | null;
+  consecutive_failures: number;
+  total_attempts: number;
+  total_successes: number;
+  total_failures: number;
+  total_records_fetched: number;
+  total_candidates_accepted: number;
+  last_error: string | null;
+  recent_runs: DiscoverySourceRun[];
+};
+
+type DiscoverySourceSummary = {
+  total: number;
+  enabled: number;
+  disabled: number;
+  failing: number;
+};
 export default function GrowthEngineDashboard() {
   const [metrics, setMetrics] = useState<Metrics>(emptyMetrics);
   const [prospects, setProspects] = useState<Prospect[]>([]);
   const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
   const [candidates, setCandidates] = useState<DiscoveryCandidate[]>([]);
   const [discoveryRuns, setDiscoveryRuns] = useState<DiscoveryRun[]>([]);
+  const [discoverySources, setDiscoverySources] = useState<DiscoverySource[]>([]);
+  const [discoverySourceSummary, setDiscoverySourceSummary] = useState<DiscoverySourceSummary>({ total: 0, enabled: 0, disabled: 0, failing: 0 });
+  const [updatingSourceKey, setUpdatingSourceKey] = useState<string | null>(null);
+  const [sourceManagementError, setSourceManagementError] = useState("");
   const [candidateRunFilter, setCandidateRunFilter] = useState("latest");
   const [candidateCategoryFilter, setCandidateCategoryFilter] = useState("all");
+  const [candidateSectorFilter, setCandidateSectorFilter] = useState("all");
   const latestRunId = useMemo(() => candidates.reduce<string | null>((latest, candidate) => {
     if (!candidate.run_id) return latest;
     if (!latest) return candidate.run_id;
@@ -196,9 +260,10 @@ export default function GrowthEngineDashboard() {
   const filteredCandidates = useMemo(
     () => runScopedCandidates.filter((candidate) =>
       candidateCategoryFilter === "all" ||
-      getCandidateCategories(candidate).includes(candidateCategoryFilter)
+      (candidateCategoryFilter === "all" || getCandidateCategories(candidate).includes(candidateCategoryFilter)) &&
+      (candidateSectorFilter === "all" || getCandidateSectorIntelligence(candidate)?.sectors.some((sector) => sector.sectorId === candidateSectorFilter))
     ),
-    [runScopedCandidates, candidateCategoryFilter],
+    [runScopedCandidates, candidateCategoryFilter, candidateSectorFilter],
   );
   const [showOpportunityForm, setShowOpportunityForm] = useState(false);
   const [opportunityForm, setOpportunityForm] = useState(initialOpportunityForm);
@@ -290,6 +355,25 @@ export default function GrowthEngineDashboard() {
       }
 
       setDiscoveryRuns(Array.isArray(runsData.runs) ? runsData.runs : []);
+      const sourcesResponse = await fetch("/api/admin/growth-engine/sources", {
+        credentials: "same-origin",
+        cache: "no-store",
+      });
+
+      if (sourcesResponse.status === 401 || sourcesResponse.status === 403) {
+        window.location.replace("/admin/login");
+        return;
+      }
+
+      const sourcesData = await sourcesResponse.json();
+
+      if (!sourcesResponse.ok) {
+        throw new Error(sourcesData.error || "Unable to load discovery sources.");
+      }
+
+      setDiscoverySources(Array.isArray(sourcesData.sources) ? sourcesData.sources : []);
+      setDiscoverySourceSummary(sourcesData.summary ?? { total: 0, enabled: 0, disabled: 0, failing: 0 });
+      setSourceManagementError("");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to load Growth Engine.");
     } finally {
@@ -306,6 +390,55 @@ export default function GrowthEngineDashboard() {
     return () => window.clearTimeout(timer);
   }, [loadData]);
 
+  async function toggleDiscoverySource(source: DiscoverySource) {
+    if (updatingSourceKey) return;
+
+    setUpdatingSourceKey(source.source_key);
+    setSourceManagementError("");
+
+    try {
+      const response = await fetch("/api/admin/growth-engine/sources", {
+        method: "PATCH",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          source_key: source.source_key,
+          enabled: !source.is_enabled,
+        }),
+      });
+
+      if (response.status === 401 || response.status === 403) {
+        window.location.replace("/admin/login");
+        return;
+      }
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Unable to update discovery source.");
+      }
+
+      setDiscoverySources((current) =>
+        current.map((item) =>
+          item.source_key === source.source_key
+            ? { ...item, is_enabled: data.source.is_enabled }
+            : item,
+        ),
+      );
+
+      setDiscoverySourceSummary((current) => ({
+        ...current,
+        enabled: current.enabled + (data.source.is_enabled ? 1 : -1),
+        disabled: current.disabled + (data.source.is_enabled ? -1 : 1),
+      }));
+    } catch (err) {
+      setSourceManagementError(
+        err instanceof Error ? err.message : "Unable to update discovery source.",
+      );
+    } finally {
+      setUpdatingSourceKey(null);
+    }
+  }
   async function queueNigeriaDiscovery() {
     if (queueingDiscovery) return;
 
@@ -1023,10 +1156,112 @@ export default function GrowthEngineDashboard() {
           )}
         </section>
         <section className="mt-6 overflow-hidden rounded-xl border border-blue-100 bg-white shadow-sm">
+          <div className="border-b border-slate-100 px-5 py-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="font-bold text-[#172554]">Discovery Sources Management</h2>
+                <p className="mt-1 text-sm text-slate-500">Monitor registered procurement and market-intelligence sources and control which sources the worker scans.</p>
+              </div>
+              <button type="button" onClick={() => void loadData(true)} disabled={refreshing} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50">
+                {refreshing ? "Refreshing..." : "Refresh sources"}
+              </button>
+            </div>
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {[
+                { label: "Registered sources", value: discoverySourceSummary.total },
+                { label: "Enabled", value: discoverySourceSummary.enabled },
+                { label: "Disabled", value: discoverySourceSummary.disabled },
+                { label: "With failures", value: discoverySourceSummary.failing },
+              ].map((item) => (
+                <div key={item.label} className="rounded-lg bg-slate-50 p-3">
+                  <p className="text-xs text-slate-500">{item.label}</p>
+                  <p className="mt-1 text-xl font-bold text-slate-900">{item.value}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {sourceManagementError && (
+            <p role="alert" className="mx-5 mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{sourceManagementError}</p>
+          )}
+
+          {discoverySources.length === 0 ? (
+            <p className="px-5 py-8 text-center text-sm text-slate-500">
+              {loading ? "Loading discovery sources..." : "No discovery sources are registered."}
+            </p>
+          ) : (
+            <div className="divide-y divide-slate-100">
+              {discoverySources.map((source) => {
+                const latest = source.recent_runs[0];
+                const failing = source.consecutive_failures > 0;
+                return (
+                  <article key={source.id} className="p-5">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h3 className="font-semibold text-slate-900">{source.source_name}</h3>
+                          <span className={`rounded-full px-2 py-1 text-xs font-semibold ${source.is_enabled ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>
+                            {source.is_enabled ? "Enabled" : "Disabled"}
+                          </span>
+                          {failing && <span className="rounded-full bg-red-50 px-2 py-1 text-xs font-semibold text-red-700">{source.consecutive_failures} consecutive failures</span>}
+                        </div>
+                        <p className="mt-1 break-all text-xs text-slate-500">{source.source_key} · {source.source_type.replaceAll("_", " ")}</p>
+                        <a href={source.source_url} target="_blank" rel="noreferrer" className="mt-1 inline-block break-all text-xs text-blue-700 hover:underline">{source.source_url}</a>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => void toggleDiscoverySource(source)}
+                        disabled={updatingSourceKey !== null}
+                        className={`rounded-lg px-3 py-2 text-xs font-semibold disabled:opacity-50 ${source.is_enabled ? "border border-red-200 text-red-700 hover:bg-red-50" : "bg-blue-700 text-white hover:bg-blue-800"}`}
+                      >
+                        {updatingSourceKey === source.source_key ? "Updating..." : source.is_enabled ? "Disable source" : "Enable source"}
+                      </button>
+                    </div>
+
+                    <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                      <div><p className="text-xs text-slate-500">Coverage</p><p className="mt-1 text-sm text-slate-800">{source.country_code} · {source.regions?.join(", ") || "Nationwide"}</p></div>
+                      <div><p className="text-xs text-slate-500">Sectors</p><p className="mt-1 text-sm text-slate-800">{source.sector_coverage?.join(", ") || "Not specified"}</p></div>
+                      <div><p className="text-xs text-slate-500">Scan interval</p><p className="mt-1 text-sm text-slate-800">{source.scan_interval_minutes} minutes</p></div>
+                      <div><p className="text-xs text-slate-500">Last attempt</p><p className="mt-1 text-sm text-slate-800">{source.last_attempt_at ? new Date(source.last_attempt_at).toLocaleString("en-NG") : "Not yet scanned"}</p></div>
+                      <div><p className="text-xs text-slate-500">Last successful scan</p><p className="mt-1 text-sm text-slate-800">{source.last_success_at ? new Date(source.last_success_at).toLocaleString("en-NG") : "No successful scan yet"}</p></div>
+                      <div><p className="text-xs text-slate-500">Total records fetched</p><p className="mt-1 text-sm font-semibold tabular-nums text-slate-900">{source.total_records_fetched.toLocaleString("en-NG")}</p></div>
+                      <div><p className="text-xs text-slate-500">Candidates accepted</p><p className="mt-1 text-sm font-semibold tabular-nums text-slate-900">{source.total_candidates_accepted.toLocaleString("en-NG")}</p></div>
+                      <div><p className="text-xs text-slate-500">Scan totals</p><p className="mt-1 text-sm text-slate-800">{source.total_attempts} attempts · {source.total_successes} successful · {source.total_failures} failed</p></div>
+                    </div>
+
+                    {source.last_error && (
+                      <p className="mt-3 rounded-lg bg-red-50 p-3 text-xs leading-5 text-red-700">Latest error: {source.last_error}</p>
+                    )}
+
+                    <div className="mt-4 rounded-lg border border-slate-100 p-3">
+                      <h4 className="text-xs font-bold uppercase tracking-wide text-slate-500">Recent scan history</h4>
+                      {!source.recent_runs.length ? (
+                        <p className="mt-2 text-xs text-slate-500">No scan history recorded yet.</p>
+                      ) : (
+                        <div className="mt-2 space-y-2">
+                          {source.recent_runs.map((run) => (
+                            <div key={run.id} className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                              <span className="text-slate-600">{run.started_at ? new Date(run.started_at).toLocaleString("en-NG") : "Time unavailable"}</span>
+                              <span className="text-slate-600">{run.records_fetched} records · {run.candidates_accepted} accepted</span>
+                              <span className={`font-semibold ${run.scan_status === "success" ? "text-emerald-700" : run.scan_status === "running" ? "text-blue-700" : "text-red-700"}`}>{run.scan_status.replaceAll("_", " ").toUpperCase()}</span>
+                              {run.error_message && <p className="w-full text-red-700">{run.error_message}</p>}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                    {latest?.finished_at && <p className="mt-2 text-right text-xs text-slate-400">Latest scan finished: {new Date(latest.finished_at).toLocaleString("en-NG")}</p>}
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </section>
+        <section className="mt-6 overflow-hidden rounded-xl border border-blue-100 bg-white shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
             <div>
-              <h2 className="font-bold text-[#172554]">Discovery candidate review</h2>
-              <p className="mt-1 text-sm text-slate-500">Review evidence from public procurement and project sources before qualification.</p>
+              <h2 className="font-bold text-[#172554]">Demand Radar</h2>
+              <p className="mt-1 text-sm text-slate-500">Identify and review evidenced buying signals across six engineering and energy sectors.</p>
             </div>
             <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">
               {candidates.filter((candidate) => candidate.review_status === "pending").length} pending
@@ -1075,6 +1310,17 @@ export default function GrowthEngineDashboard() {
                     </option>
                   ))}
                 </select>
+                </div>
+                <div>
+                  <label htmlFor="candidate-sector-filter" className="mr-3 text-sm font-medium text-slate-700">Sector</label>
+                  <select id="candidate-sector-filter" value={candidateSectorFilter} onChange={(event) => setCandidateSectorFilter(event.target.value)} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700">
+                    <option value="all">All sectors</option>
+                    {GROWTH_SECTORS.map((sector) => (
+                      <option key={sector.id} value={sector.id}>
+                        {sector.name} ({runScopedCandidates.filter((candidate) => getCandidateSectorIntelligence(candidate)?.sectors.some((item) => item.sectorId === sector.id)).length})
+                      </option>
+                    ))}
+                  </select>
                 </div>
               </div>
               <div className="divide-y divide-slate-100">
@@ -1155,6 +1401,31 @@ export default function GrowthEngineDashboard() {
                   )}
 
                   <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-600">
+                  {(() => {
+                    const intelligence = getCandidateSectorIntelligence(candidate);
+                    if (!intelligence) return null;
+                    return (
+                      <div className="mt-4 rounded-xl border border-blue-200 bg-blue-50/50 p-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <p className="text-xs font-bold uppercase tracking-wide text-blue-900">Demand intelligence</p>
+                          <span className="rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-blue-800">{intelligence.totalScore}/100 intelligence score</span>
+                        </div>
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          {intelligence.sectors.map((sector) => (
+                            <span key={sector.sectorId} className="rounded-full border border-blue-200 bg-white px-2.5 py-1 text-xs font-medium text-blue-900">{sector.sectorName} ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· {sector.score}</span>
+                          ))}
+                        </div>
+                        <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-700">
+                          <span>Buying signals: {intelligence.buyingSignalScore}/100</span>
+                          <span>Demand strength: {intelligence.demandStrength}</span>
+                          <span>Intent: {intelligence.intents.join(", ") || "Not established"}</span>
+                        </div>
+                        {intelligence.evidenceTerms.length > 0 && <p className="mt-2 text-xs text-slate-600">Intelligence evidence: {intelligence.evidenceTerms.join(", ")}</p>}
+                        <p className="mt-2 text-xs font-medium text-amber-800">Human verification required before prospect conversion.</p>
+                      </div>
+                    );
+                  })()}
+
                     <span>Matched terms: {candidate.matched_terms.join(", ") || "Not recorded"}</span>
                     {candidate.closing_date && <span>Closing date: {candidate.closing_date}</span>}
                     {candidate.published_at && <span>Published: {formatDate(candidate.published_at)}</span>}
